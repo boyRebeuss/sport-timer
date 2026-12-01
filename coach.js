@@ -311,6 +311,7 @@ const blockSec = (it) => it.phases.reduce((a, p) => a + p[1], 0);
 const shortDate = (t) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 
 function findSessionDef(id) {
+  if (/^p-\d+$/.test(id)) return typeof planSessionDef === 'function' ? planSessionDef(id) : null; // Mon programme (plan.js)
   for (const [lvl, p] of Object.entries(PROGRAMS)) {
     const s = p.sessions.find((x) => `${lvl}-${x.id}` === id);
     if (s) return { ...s, key: id, title: `${s.name} · ${p.name}` };
@@ -364,6 +365,12 @@ function lastText(exId) {
 /* ================= Écran Coaching ================= */
 
 function renderCoachCard() {
+  if (coach.plan) {
+    const p = coach.plan, over = p.done >= p.weeks * p.days;
+    $('#coach-card-sub').textContent = over ? 'Mon programme est terminé : refaites le bilan'
+      : `Mon programme · semaine ${Math.floor(p.done / p.days) + 1} / ${p.weeks} · prochaine : ${findSessionDef(`p-${p.done}`).name}`;
+    return;
+  }
   const def = findSessionDef(`${coach.level}-${PROGRAMS[coach.level].sessions[coach.next[coach.level] % 3].id}`);
   $('#coach-card-sub').textContent = `${PROGRAMS[coach.level].name} · prochaine : ${def.name}`;
 }
@@ -423,6 +430,7 @@ function openCoach() {
     }).join('')
     : '<div class="field"><span class="field-label"><small>Vos charges apparaîtront ici après votre première séance.</small></span></div>';
   renderProfile();
+  if (typeof renderPlan === 'function') renderPlan();
   show('coach');
 }
 
@@ -441,8 +449,11 @@ function openCoachDetail(key) {
   if (!def) return;
   coachViewing = key;
   $('#coach-detail-title').textContent = def.cardio ? 'Cardio' : def.name;
-  const sub = def.cardio ? def.name : def.target ? PROGRAMS[def.level].name : PROGRAMS[key.split('-')[0]].name;
-  let html = `<p class="muted desc">${sub} · environ ${fmtTotal(Math.round(estimate(def) / 60) * 60)}</p><div class="list">`;
+  const sub = def.plan ? def.sub : def.cardio ? def.name : def.target ? PROGRAMS[def.level].name : PROGRAMS[key.split('-')[0]].name;
+  let html = `<p class="muted desc">${esc(sub)} · environ ${fmtTotal(Math.round(estimate(def) / 60) * 60)}</p>`;
+  if (def.note) html += `<p class="note plan-note">${esc(def.note)}</p>`;
+  if (def.swaps?.length) html += `<p class="note plan-note">Adapté à vos douleurs : ${esc(def.swaps.join(' · '))}.</p>`;
+  html += '<div class="list">';
   def.items.forEach((it, i) => {
     if (it.type === 'force') {
       const ex = EX[it.ex], a = advice(it);
@@ -934,6 +945,7 @@ function finishCoach(natural) {
     const idx = PROGRAMS[lvl].sessions.findIndex((s) => s.id === letter);
     if (idx === coach.next[lvl] % 3) coach.next[lvl] = (idx + 1) % 3;
   }
+  const planNext = typeof planAdvance === 'function' ? planAdvance(cr.key, exercises.length >= Math.ceil(forceItems / 2) || (!forceItems && cardio.length > 0)) : null;
   const skipped = cr.def.items.filter((it, i) => it.type === 'force' && !cr.done[i].length).map((it) => EX[it.ex].name);
   saveCoach();
 
@@ -958,7 +970,7 @@ function finishCoach(natural) {
   const nm = cr.def.title;
   cr = null;
   const nextDef = PROGRAMS[lvl] ? PROGRAMS[lvl].sessions[coach.next[lvl] % 3] : null;
-  $('#done-name').textContent = nm + (nextDef ? ` · prochaine : ${nextDef.name}` : '');
+  $('#done-name').textContent = nm + (planNext ? ` · ${planNext}` : nextDef ? ` · prochaine : ${nextDef.name}` : '');
   $('#done [data-action="home"]').textContent = 'Retour au coaching';
   $('#stats').innerHTML = statsHtml(sessionStats(rec));
   $('#done-laps').innerHTML = '';
@@ -1105,5 +1117,4 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-renderCoachCard();
-restoreRun();
+// renderCoachCard() et restoreRun() sont lancés à la fin de plan.js, une fois « Mon programme » chargé.

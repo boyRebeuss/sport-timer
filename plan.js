@@ -1,0 +1,406 @@
+'use strict';
+/* Sport Timer — « Mon programme » : bilan de départ (objectif, douleurs, expérience, disponibilité, durée)
+   et programme personnalisé sur plusieurs semaines, avec un point chaque semaine.
+   Chargé après coach.js, dont il réutilise les données et fonctions. Tout reste sur l'appareil. */
+
+/* ================= Le bilan ================= */
+
+const GOALS = {
+  poids: { name: 'Perdre du poids', short: 'perte de poids', desc: 'Plus de cardio, des repos courts pour garder le cœur haut.' },
+  muscle: { name: 'Prendre du muscle', short: 'prise de muscle', desc: 'Plus de séries, des charges qui montent, un cardio court.' },
+  forme: { name: 'Être en forme', short: 'forme', desc: 'L’équilibre entre force et cardio.' },
+  dos: { name: 'Soulager et renforcer le dos', short: 'dos solide', desc: 'Gainage, muscles du dos et des fessiers, mouvements en douceur, cardio sans choc.' },
+};
+const PAINS = { dos: 'le dos', genoux: 'les genoux', epaules: 'les épaules' };
+const YOUR_PAIN = { dos: 'votre dos', genoux: 'vos genoux', epaules: 'vos épaules' };
+const andList = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} et ${a.at(-1)}` : a[0] || '');
+const MINUTES = { 45: '45 minutes', 60: '1 heure', 75: '1 h 15' };
+
+const BILAN = [
+  { id: 'goal', q: 'Quel est votre objectif ?', help: 'Choisissez le plus important pour vous.',
+    opts: Object.entries(GOALS).map(([v, g]) => [v, g.name, g.desc]) },
+  { id: 'pain', multi: true, q: 'Avez-vous mal quelque part ?', help: 'Une gêne ou une douleur qui revient quand vous bougez. Plusieurs réponses possibles.',
+    opts: [['dos', 'Au dos'], ['genoux', 'Aux genoux'], ['epaules', 'Aux épaules'], ['aucune', 'Nulle part']] },
+  { id: 'alert', when: (a) => a.pain?.length, q: 'Cette douleur est-elle forte, récente (moins de 6 semaines), vous réveille-t-elle la nuit, ou descend-elle dans une jambe ou un bras ?',
+    help: 'Ces signes demandent l’avis d’un professionnel avant de s’entraîner.',
+    opts: [['non', 'Non', 'Une gêne connue, supportable, qui ne s’aggrave pas'], ['oui', 'Oui, au moins un de ces signes']] },
+  { id: 'exp', q: 'Avez-vous déjà fait de la musculation ?',
+    opts: [['jamais', 'Jamais ou presque'], ['peu', 'Un peu', 'Quelques mois, ou il y a longtemps'], ['regulier', 'Régulièrement', 'Depuis plus de 6 mois, je connais le squat et le développé couché']] },
+  { id: 'days', q: 'Combien de fois par semaine pouvez-vous venir à la salle ?',
+    opts: [['2', '2 fois'], ['3', '3 fois', 'Le meilleur rythme pour progresser'], ['4', '4 fois']] },
+  { id: 'minutes', q: 'Combien de temps par séance ?', help: 'Échauffement et cardio compris.',
+    opts: [['45', '45 minutes'], ['60', '1 heure'], ['75', '1 h 15']] },
+  { id: 'weeks', q: 'Sur combien de semaines ?', help: 'À la fin, un nouveau bilan vous proposera la suite.',
+    opts: [['4', '4 semaines', 'Pour tester ou reprendre'], ['8', '8 semaines', 'Assez long pour voir des résultats'], ['12', '12 semaines', 'Une vraie transformation']] },
+];
+
+let bilan = null; // { step, a: réponses }
+
+function openBilan() {
+  const p = coach.plan;
+  bilan = { step: 0, a: p ? { goal: p.goal, pain: p.pain.length ? [...p.pain] : ['aucune'], exp: p.exp, days: String(p.days), minutes: String(p.minutes), weeks: String(p.weeks) } : {} };
+  document.documentElement.style.setProperty('--accent', COACH_COLOR);
+  renderBilan();
+  show('coach-bilan');
+}
+
+const bilanSteps = () => BILAN.filter((s) => !s.when || s.when(bilan.a));
+
+function renderBilan() {
+  const steps = bilanSteps(), s = steps[bilan.step];
+  const box = $('#bilan-body');
+  $('#bilan-actions').hidden = !s;
+  if (!s) return renderBilanEnd();
+  $('#bilan-progress').textContent = `Question ${bilan.step + 1} / ${steps.length}`;
+  $('#bilan-bar').style.width = `${(bilan.step / steps.length) * 100}%`;
+  const val = bilan.a[s.id];
+  box.innerHTML = `<h2 class="bilan-q" tabindex="-1">${esc(s.q)}</h2>${s.help ? `<p class="muted desc">${esc(s.help)}</p>` : ''}
+    <div class="list bilan-opts" role="${s.multi ? 'group' : 'radiogroup'}">${s.opts.map(([v, label, d]) => {
+      const on = s.multi ? (val || []).includes(v) : val === v;
+      return `<button class="item bilan-opt${on ? ' on' : ''}" data-action="bilan-pick" data-v="${v}" role="${s.multi ? 'checkbox' : 'radio'}" aria-checked="${on}">
+        <span class="bilan-check" aria-hidden="true">${on ? '✓' : ''}</span>
+        <span class="item-main"><span class="item-title">${esc(label)}</span>${d ? `<span class="item-sub">${esc(d)}</span>` : ''}</span></button>`;
+    }).join('')}</div>`;
+  $('#bilan-next').disabled = !(s.multi ? val?.length : val);
+  $('#bilan-prev').textContent = bilan.step ? 'Retour' : 'Annuler';
+}
+
+function bilanPick(v) {
+  const s = bilanSteps()[bilan.step];
+  if (s.multi) {
+    let cur = bilan.a[s.id] || [];
+    if (v === 'aucune') cur = cur.includes('aucune') ? [] : ['aucune'];
+    else cur = cur.includes(v) ? cur.filter((x) => x !== v) : [...cur.filter((x) => x !== 'aucune'), v];
+    bilan.a[s.id] = cur;
+    renderBilan();
+  } else {
+    bilan.a[s.id] = v;
+    renderBilan();
+    buzz(15);
+    setTimeout(() => { if (bilan && bilanSteps()[bilan.step] === s) bilanNext(); }, 220);
+  }
+}
+
+function bilanNext() {
+  const s = bilanSteps()[bilan.step];
+  if (s.id === 'pain' && bilan.a.pain?.includes('aucune')) delete bilan.a.alert;
+  // Signe d'alerte : on s'arrête là, inutile de poser la suite.
+  bilan.step = s.id === 'alert' && bilan.a.alert === 'oui' ? bilanSteps().length : bilan.step + 1;
+  renderBilan();
+  $('#bilan-body h2')?.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+function bilanPrev() {
+  if (!bilan.step) { bilan = null; return openCoach(); }
+  const steps = bilanSteps();
+  bilan.step = bilan.step >= steps.length && bilan.a.alert === 'oui' ? steps.findIndex((x) => x.id === 'alert') : bilan.step - 1;
+  renderBilan();
+  $('#bilan-body h2')?.focus({ preventScroll: true });
+}
+
+function bilanAnswers() {
+  const a = bilan.a;
+  return {
+    goal: GOALS[a.goal] ? a.goal : 'forme',
+    pain: (a.pain || []).filter((x) => PAINS[x]),
+    exp: ['jamais', 'peu', 'regulier'].includes(a.exp) ? a.exp : 'jamais',
+    days: clamp(+a.days || 3, 2, 4), minutes: [45, 60, 75].includes(+a.minutes) ? +a.minutes : 60, weeks: [4, 8, 12].includes(+a.weeks) ? +a.weeks : 8,
+  };
+}
+
+function renderBilanEnd() {
+  const box = $('#bilan-body');
+  $('#bilan-bar').style.width = '100%';
+  if (bilan.a.alert === 'oui') {
+    $('#bilan-progress').textContent = 'Avant de commencer';
+    box.innerHTML = `<h2 class="bilan-q" tabindex="-1">Faites d’abord voir cette douleur</h2>
+      <p class="desc">Une douleur forte, récente, qui réveille la nuit ou qui descend dans une jambe ou un bras doit être vue par un médecin ou un kinésithérapeute avant de s’entraîner. L’appli ne remplace pas leur avis.</p>
+      <p class="desc">Quand vous aurez leur accord, refaites le bilan : votre programme sera adapté à cette douleur.</p>
+      <div class="bilan-end"><button class="primary big" data-action="coach">Retour au coaching</button></div>`;
+    return;
+  }
+  const a = bilanAnswers();
+  $('#bilan-progress').textContent = 'Votre programme';
+  box.innerHTML = `<h2 class="bilan-q" tabindex="-1">${esc(GOALS[a.goal].name)} · ${a.weeks} semaines</h2>
+    <div class="card plan-summary">${planSummaryHtml(a)}</div>
+    ${coach.profile.bw ? '' : '<p class="note">Pensez à remplir « Mon profil » (votre poids) dans l’écran Coaching : l’appli proposera un poids de départ sur chaque machine.</p>'}
+    <p class="note">Vos réponses restent sur ce téléphone. Elles ne sont envoyées nulle part.</p>
+    <div class="bilan-end"><button class="primary big" data-action="plan-create">Commencer mon programme</button>
+    <button class="ghost" data-action="bilan-prev">Modifier mes réponses</button></div>`;
+}
+
+function planSummaryHtml(a) {
+  const lvl = a.exp === 'regulier' ? 'Intermédiaire' : 'Débutant';
+  const learn = a.weeks >= 8 ? 'Semaines 1 et 2' : 'Semaine 1';
+  const rows = [
+    `<b>${a.days} séances par semaine</b> d’environ ${MINUTES[a.minutes]}, niveau ${lvl}. Laissez un jour de repos entre deux séances de musculation.`,
+    `<b>${learn} : apprendre les gestes</b>, avec moins de séries et des charges légères.`,
+    a.weeks >= 8 ? '<b>Toutes les 4 semaines, une semaine plus légère</b> pour récupérer : c’est là que le corps progresse.' : '',
+    `<b>${GOALS[a.goal].desc}</b>`,
+    a.pain.length ? `<b>Adapté à ${andList(a.pain.map((p) => YOUR_PAIN[p]))}</b> : les exercices qui chargent ces zones sont remplacés par des exercices plus doux. Si un exercice fait mal, passez-le.` : '',
+    a.goal === 'poids' ? 'La perte de poids dépend surtout de l’alimentation : le sport aide, il ne suffit pas seul. Visez une perte lente, 0,5 kg par semaine au plus.' : '',
+    a.goal === 'muscle' ? 'Pour prendre du muscle, mangez assez de protéines (viande, poisson, œufs, laitages, légumineuses) et dormez bien.' : '',
+    'Chaque semaine, un point rapide : trop facile, trop dur, une douleur ? Le programme s’ajuste.',
+  ].filter(Boolean);
+  return `<ul class="plan-list">${rows.map((r) => `<li>${r}</li>`).join('')}</ul>`;
+}
+
+/* ================= Construction des séances ================= */
+
+// Remplaçants des exercices qui chargent une zone douloureuse, du meilleur au moins bon.
+const SUBS = {
+  dos: { squat: ['presse', 'legExt'], deadlift: ['hipThrust', 'pontFessier'], rdl: ['legCurl', 'pontFessier'], rowBarre: ['rowPoulie', 'tirageVert'],
+    militaire: ['epaulesMach', 'elevLat'], epaulesHalt: ['epaulesMach', 'elevLat'], goblet: ['presse', 'legExt'], bulgare: ['legExt', 'presse'],
+    roue: ['deadBug'], russianTwist: ['deadBug'], releveJambes: ['releveGenoux', 'deadBug'], crunch: ['deadBug'], crunchPoulie: ['deadBug'] },
+  genoux: { squat: ['hipThrust', 'pontFessier', 'legCurl'], goblet: ['pontFessier', 'hipThrust', 'legCurl'], fentes: ['pontFessier', 'legCurl'],
+    bulgare: ['hipThrust', 'pontFessier'], legExt: ['legCurl', 'pontFessier'], presse: ['hipThrust', 'legCurl', 'pontFessier'] },
+  epaules: { militaire: ['elevLat', 'facePull'], epaulesHalt: ['elevLat', 'facePull'], epaulesMach: ['elevLat', 'facePull'], dips: ['triceps'],
+    bench: ['pecMachine', 'pompes'], inclineHalt: ['pecMachine', 'pecDeck'], tractions: ['tirageVert', 'rowPoulie'], extNuque: ['triceps'],
+    releveJambes: ['releveGenoux'] },
+};
+
+const MACHINE_HINT = {
+  'Vélo': { warm: BIKE_EASY, easy: BIKE_EASY, cool: BIKE_EASY, hard: BIKE_HARD, steady: 'Résistance moyenne à forte : vous ne pouvez dire que quelques mots.' },
+  'Rameur': { warm: ROW_EASY, easy: ROW_EASY, cool: ROW_EASY, hard: ROW_HARD, steady: 'Allure régulière, 22–24 coups par minute.' },
+  'Elliptique': { warm: 'Résistance faible, allure tranquille.', easy: 'Résistance faible, allure tranquille.', cool: 'Résistance faible, ralentissez doucement.',
+    hard: 'Montez la résistance et accélérez : vous ne pouvez plus parler.', steady: ELLIP },
+};
+const PHASE_RENAME = { Sprint: 'Rapide', Footing: 'Échauffement', Marche: 'Facile', 'Côte': 'Fort', Plat: 'Facile', 'Marche rapide': 'Facile' };
+
+// Un bloc de cardio refait sur une autre machine (même durée, même intensité).
+function swapBlock(it, machine) {
+  const hint = MACHINE_HINT[machine];
+  const phases = it.phases.map(([n, s, k]) => [PHASE_RENAME[n] || (/^Côte/.test(n) ? 'Fort' : n), s, k, hint[k] || hint.easy]);
+  const name = it.warm ? `Échauffement · ${machine}` : `Cardio · ${machine.toLowerCase()}`;
+  return { ...it, name, machine, phases };
+}
+
+function adaptBlock(it, pain) {
+  if (pain.includes('genoux') && it.machine === 'Tapis de course') return swapBlock(it, 'Elliptique');
+  if (pain.includes('dos') && it.machine === 'Rameur') return swapBlock(it, 'Vélo');
+  if (pain.includes('dos') && it.phases.some((p) => p[0] === 'Sprint')) return swapBlock(it, 'Elliptique');
+  return it;
+}
+
+function adaptForPain(items, pain, swaps) {
+  const banned = new Set(pain.flatMap((p) => Object.keys(SUBS[p])));
+  const out = [];
+  items.forEach((it) => {
+    if (it.type !== 'force') { out.push(adaptBlock(it, pain)); return; }
+    if (!banned.has(it.ex)) { out.push(it); return; }
+    const cands = pain.flatMap((p) => SUBS[p][it.ex] || []);
+    const used = new Set([...items, ...out].filter((x) => x.type === 'force').map((x) => x.ex));
+    const rep = cands.find((c) => !banned.has(c) && !used.has(c));
+    swaps.push(rep ? `${EX[it.ex].name} → ${EX[rep].name}` : `${EX[it.ex].name} retiré`);
+    if (rep) out.push({ ...it, ex: rep });
+  });
+  return out;
+}
+
+const easyCardio = (machine, min) => timed(`Cardio · ${machine.toLowerCase()} tranquille`, machine, [['Allure régulière', min * 60, 'steady', MACHINE_HINT[machine]?.steady || ELLIP]]);
+
+// Séances « dos solide » : renforcement doux du dos, du ventre et des fessiers, cardio sans choc.
+const BACK = [
+  { id: 'D1', name: 'Dos solide 1', items: [
+    warmup('Elliptique', 6, 'Résistance faible, allure tranquille.'),
+    f('deadBug', 3, 8, 10, 45), f('pontFessier', 3, 12, 15, 60), f('rowPoulie', 3, 10, 12, 75), f('tirageVert', 3, 10, 12, 75),
+    f('legCurl', 2, 12, 15, 60), plank(3, 20), easyCardio('Elliptique', 12),
+  ] },
+  { id: 'D2', name: 'Dos solide 2', items: [
+    warmup('Vélo', 6, BIKE_EASY),
+    f('pontFessier', 3, 12, 15, 60), f('facePull', 3, 12, 15, 60), f('presse', 3, 10, 12, 90), f('pecMachine', 3, 10, 12, 75),
+    f('lombaires', 2, 10, 12, 60), f('deadBug', 2, 8, 10, 45), easyCardio('Vélo', 12),
+  ] },
+];
+
+// Séances « haut / bas » pour prendre du muscle 4 fois par semaine.
+function splitSessions(lvl) {
+  const t = (id) => TARGETS.find((x) => x.id === id).levels[lvl].filter((it) => it.type === 'force');
+  const w = lvl === 'debutant' ? warmup('Rameur', 5, ROW_EASY) : warmup('Rameur', 6, ROW_EASY);
+  return [
+    { id: 'H', name: 'Haut du corps', items: [w, ...t('pecs').slice(0, 2), ...t('dos').slice(0, 2), t('epaules')[1], ...t('bras').slice(0, 2), easyCardio('Vélo', 8)] },
+    { id: 'B', name: 'Bas du corps et abdos', items: [warmup('Vélo', 6, BIKE_EASY), ...t('jambes').slice(0, 5), ...t('abdos').slice(0, 2), easyCardio('Elliptique', 8)] },
+  ];
+}
+
+// Séances de musculation du programme, selon l'objectif.
+function planTemplates(p) {
+  const lvl = p.exp === 'regulier' ? 'intermediaire' : 'debutant';
+  const base = PROGRAMS[lvl].sessions;
+  if (p.goal === 'dos') return BACK;
+  if (p.goal === 'muscle') {
+    if (p.days === 4) return splitSessions(lvl);
+    // Cardio de fin raccourci : l'énergie va à la musculation.
+    return base.map((s) => ({ ...s, items: s.items.map((it) => (it.type === 'timed' && !it.warm ? easyCardio(it.machine === 'Tapis de course' ? 'Vélo' : it.machine, 8) : it)) }));
+  }
+  if (p.goal === 'poids') {
+    return base.map((s) => ({ ...s, name: s.name.replace('Corps entier', 'Brûle-calories'),
+      items: s.items.map((it) => (it.type === 'force' ? { ...it, rest: Math.max(45, Math.round((it.rest * 0.6) / 15) * 15) } : it)) }));
+  }
+  return base;
+}
+
+const PLAN_CARDIO = ['k-tapis', 'k-rameur', 'k-velo', 'k-ellip'];
+const planLevel = (p) => (p.exp === 'regulier' ? 'intermediaire' : 'debutant');
+const planWeek = (n) => Math.floor(n / coach.plan.days);
+
+// Phase de la semaine w (0 = première).
+function weekPhase(p, w) {
+  if (w === 0 || (w === 1 && p.weeks >= 8)) return { id: 'learn', name: 'Apprentissage', note: 'Semaine d’apprentissage : prenez des charges légères et soignez le geste. Une série de moins que d’habitude.' };
+  if (w % 4 === 3 && w !== p.weeks - 1) return { id: 'light', name: 'Semaine légère', note: 'Semaine légère : une série de moins et des charges environ 10 % plus légères. Le corps récupère et progresse.' };
+  if (w === p.weeks - 1) return { id: 'last', name: 'Dernière semaine', note: 'Dernière semaine : donnez le meilleur de vous-même, puis refaites le bilan pour la suite.' };
+  return { id: 'push', name: 'Progression', note: 'Semaine de progression : augmentez la charge dès que l’appli vous le propose.' };
+}
+
+// Séance n° n du programme (0 = première) : clé « p-n ».
+function planSessionDef(key) {
+  const p = coach.plan, n = +key.slice(2);
+  if (!p || !Number.isInteger(n) || n < 0 || n >= p.weeks * p.days) return null;
+  const w = planWeek(n), slot = n % p.days, phase = weekPhase(p, w);
+  const sub = `Mon programme · semaine ${w + 1} / ${p.weeks} · ${phase.name}`;
+  const swaps = [];
+  // 4 séances par semaine (sauf prise de muscle) : la 4e est une séance de cardio.
+  if (p.days === 4 && p.goal !== 'muscle' && slot === 3) {
+    const id = p.goal === 'dos' || p.pain.includes('dos') ? 'k-ellip' : p.pain.includes('genoux') ? ['k-velo', 'k-ellip'][w % 2] : PLAN_CARDIO[w % 4];
+    const k = CARDIO.find((x) => x.id === id);
+    const items = adaptForPain(k.items, p.pain, swaps);
+    return { id: key, name: `Cardio · ${k.name}`, items, key, title: `${k.name} · Mon programme`, plan: true, cardio: true, sub, note: '', swaps };
+  }
+  const tpl = planTemplates(p);
+  const strengthIdx = p.days === 4 && p.goal !== 'muscle' ? w * 3 + slot : n;
+  const s = tpl[strengthIdx % tpl.length];
+  let items = adaptForPain(s.items, p.pain, swaps).map((it) => ({ ...it }));
+  const force = () => items.filter((it) => it.type === 'force');
+  // Phase de la semaine et ajustements du point hebdomadaire.
+  if (phase.id === 'learn' || phase.id === 'light') force().forEach((it) => { it.sets = Math.max(2, it.sets - 1); });
+  if (phase.id === 'push' && p.goal === 'muscle' && w >= p.weeks / 2) force().slice(0, 2).forEach((it) => { it.sets += 1; });
+  if (p.adjust < 0) force().forEach((it) => { it.sets = Math.max(2, it.sets + p.adjust); it.rest += 15; });
+  if (p.adjust > 0 && phase.id !== 'learn') force().slice(0, 2).forEach((it) => { it.sets += 1; });
+  // Durée de séance demandée : on retire d'abord les derniers exercices (les moins importants), 3 au minimum.
+  const def = { items };
+  while (estimate(def) > p.minutes * 60 + 240 && force().length > 3) {
+    const last = items.map((it) => it.type).lastIndexOf('force');
+    items.splice(last, 1);
+    def.items = items;
+  }
+  return { id: key, name: s.name, items, key, title: `${s.name} · Mon programme`, plan: true, sub, note: phase.note, swaps };
+}
+
+/* ================= Mon programme (écran Coaching) ================= */
+
+const planNextKey = () => `p-${coach.plan.done}`;
+const planOver = () => coach.plan.done >= coach.plan.weeks * coach.plan.days;
+const checkDue = () => { const p = coach.plan; return p && p.done > 0 && p.done % p.days === 0 && !planOver() && !p.checks[planWeek(p.done)]; };
+
+function cleanPlan(p) {
+  if (!p || !GOALS[p.goal]) return null;
+  return {
+    goal: p.goal, pain: (Array.isArray(p.pain) ? p.pain : []).filter((x) => PAINS[x]),
+    exp: ['jamais', 'peu', 'regulier'].includes(p.exp) ? p.exp : 'jamais',
+    days: clamp(Math.round(+p.days) || 3, 2, 4), minutes: [45, 60, 75].includes(+p.minutes) ? +p.minutes : 60,
+    weeks: [4, 8, 12].includes(+p.weeks) ? +p.weeks : 8, start: num(p.start, 0, 1e13),
+    done: Math.round(num(p.done, 0, 200)), adjust: Math.round(num(p.adjust, -2, 1)),
+    checks: p.checks && typeof p.checks === 'object' ? p.checks : {},
+  };
+}
+coach.plan = cleanPlan(coach.plan);
+
+function renderPlan() {
+  const p = coach.plan, box = $('#coach-plan');
+  if (!p) {
+    box.innerHTML = `<div class="card plan-card">
+      <p class="plan-lead">Répondez à quelques questions (1 minute) : votre objectif, vos douleurs éventuelles, votre temps. L’appli vous construit un programme sur plusieurs semaines.</p>
+      <button class="primary" data-action="bilan">Faire mon bilan</button></div>`;
+    return;
+  }
+  if (planOver()) {
+    box.innerHTML = `<div class="card plan-card"><p class="plan-lead"><b>Programme terminé, bravo !</b> ${p.weeks} semaines de ${esc(GOALS[p.goal].short)} bouclées. Refaites le bilan pour la suite.</p>
+      <button class="primary" data-action="bilan">Refaire mon bilan</button></div>`;
+    return;
+  }
+  const w = planWeek(p.done), phase = weekPhase(p, w);
+  const next = planSessionDef(planNextKey());
+  const week = Array.from({ length: p.days }, (_, i) => w * p.days + i).map((n) => {
+    const d = planSessionDef(`p-${n}`), st = n < p.done ? 'done' : n === p.done ? 'next' : '';
+    return `<button class="item plan-sess ${st}" data-coach-open="p-${n}">
+      <span class="coach-letter">${st === 'done' ? '✓' : n % p.days + 1}</span>
+      <span class="item-main"><span class="item-title">${esc(d.name)}${st === 'next' ? ' <em>· à faire</em>' : ''}</span>
+      <span class="item-sub">${d.cardio ? 'Cardio' : `${d.items.filter((it) => it.type === 'force').length} exercices`} · ≈ ${fmtTotal(Math.round(estimate(d) / 300) * 300)}</span></span>
+      <span class="chev">›</span></button>`;
+  }).join('');
+  box.innerHTML = `
+    ${checkDue() ? checkHtml(w) : ''}
+    <div class="card plan-card">
+      <p class="plan-head"><b>${esc(GOALS[p.goal].name)}</b><span class="plan-wk">Semaine ${w + 1} sur ${p.weeks} · ${esc(phase.name.toLowerCase())}</span></p>
+      <div class="plan-weeks" aria-hidden="true">${Array.from({ length: p.weeks }, (_, i) => `<span class="${i < w ? 'past' : i === w ? 'now' : ''}${weekPhase(p, i).id === 'light' ? ' light' : ''}"></span>`).join('')}</div>
+      <p class="plan-phase">${esc(phase.note)}</p>
+      <button class="primary" data-coach-open="${next.key}">Séance à faire : ${esc(next.name)}</button>
+    </div>
+    <h4 class="plan-sub">Cette semaine</h4>
+    <div class="list">${week}</div>
+    <p class="note">${p.pain.length ? `Adapté à ${andList(p.pain.map((x) => YOUR_PAIN[x]))}. Si un exercice fait mal, passez-le ; si la douleur dure ou augmente, consultez. ` : ''}Seule la séance « à faire » fait avancer le programme. <button class="link-btn" data-action="bilan">Refaire mon bilan</button></p>`;
+}
+
+function checkHtml(w) {
+  const c = planCheck;
+  const pill = (k, v, label) => `<button class="pill${c[k] === v ? ' on' : ''}" data-action="plan-check" data-k="${k}" data-v="${v}" aria-pressed="${c[k] === v}">${label}</button>`;
+  return `<div class="card plan-check">
+    <p class="plan-head"><b>Point de la semaine ${w}</b></p>
+    <p>Comment se sont passées vos séances ?</p>
+    <div class="row">${pill('feel', 'easy', 'Trop faciles')}${pill('feel', 'ok', 'Bien')}${pill('feel', 'hard', 'Trop dures')}</div>
+    <p>Une douleur pendant ou après les séances ?</p>
+    <div class="row wrap">${pill('pain', 'non', 'Non')}${pill('pain', 'dos', 'Dos')}${pill('pain', 'genoux', 'Genoux')}${pill('pain', 'epaules', 'Épaules')}</div>
+    <button class="primary" data-action="plan-check-ok"${c.feel && c.pain ? '' : ' disabled'}>Valider</button>${c.feel && c.pain ? '' : '<p class="note">Répondez aux deux questions pour valider.</p>'}</div>`;
+}
+let planCheck = {};
+
+function validateCheck() {
+  const p = coach.plan, w = planWeek(p.done), c = planCheck;
+  if (c.feel === 'easy') p.adjust = Math.min(1, p.adjust + 1);
+  if (c.feel === 'hard') p.adjust = Math.max(-2, p.adjust - 1);
+  let msg = c.feel === 'easy' ? 'La semaine prochaine sera un peu plus dure.' : c.feel === 'hard' ? 'La semaine prochaine sera un peu plus douce : une série de moins et plus de repos.' : 'On continue comme ça.';
+  if (c.pain !== 'non') {
+    if (!p.pain.includes(c.pain)) { p.pain.push(c.pain); msg += ` Les exercices qui chargent ${PAINS[c.pain]} sont remplacés.`; }
+    msg += ' Si la douleur dure plus d’une semaine ou augmente, consultez un médecin ou un kinésithérapeute.';
+  }
+  p.checks[w] = { feel: c.feel, pain: c.pain, date: Date.now() };
+  planCheck = {};
+  saveCoach();
+  renderPlan();
+  const note = document.createElement('p');
+  note.className = 'note plan-msg';
+  note.setAttribute('role', 'status');
+  note.textContent = msg;
+  $('#coach-plan').prepend(note);
+}
+
+// Appelé à la fin d'une séance : le programme avance si c'est la séance « à faire », faite au moins à moitié.
+function planAdvance(key, enough) {
+  if (!coach.plan || key !== planNextKey() || !enough) return null;
+  coach.plan.done++;
+  saveCoach();
+  return planOver() ? 'programme terminé, bravo !' : `prochaine : ${planSessionDef(planNextKey()).name}`;
+}
+
+Object.assign(actions, {
+  bilan() { openBilan(); },
+  'bilan-pick'(el) { if (bilan) bilanPick(el.dataset.v); },
+  'bilan-next'() { if (bilan) bilanNext(); },
+  'bilan-prev'() { if (bilan) bilanPrev(); },
+  'plan-create'() {
+    if (!bilan) return;
+    const a = bilanAnswers();
+    coach.plan = { ...a, start: Date.now(), done: 0, adjust: 0, checks: {} };
+    coach.level = planLevel(a); // les poids de départ suivent le niveau du programme
+    bilan = null;
+    saveCoach();
+    renderCoachCard();
+    openCoach();
+  },
+  'plan-check'(el) { planCheck[el.dataset.k] = el.dataset.v; renderPlan(); },
+  'plan-check-ok'() { if (planCheck.feel && planCheck.pain) validateCheck(); },
+});
+
+renderCoachCard();
+restoreRun();

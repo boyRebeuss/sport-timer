@@ -593,3 +593,52 @@ button.item { width: 100%; }
 .video-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px;
   background: rgba(14,165,233,.16); color: #7dd3fc; font-weight: 700; text-decoration: none; margin: 2px 0 6px; }
 .guide .small, .ex-guide .small { font-size: 13px; }
+
+/* Mon programme et bilan */
+.bilan-progress { margin: 4px 0 6px; font-weight: 600; }
+.bilan-track { background: var(--card); margin-bottom: 18px; }
+#bilan-bar { height: 100%; width: 0; background: var(--accent); border-radius: 3px; transition: width .3s; }
+.bilan-q { font-size: 24px; line-height: 1.25; margin: 6px 0 8px; }
+.bilan-opts { margin-top: 14px; }
+.bilan-opt { min-height: 64px; text-align: left; border: 2px solid transparent; }
+.bilan-opt.on { border-color: var(--accent); }
+.bilan-check { flex: 0 0 28px; height: 28px; border-radius: 50%; border: 2px solid #6b7280; display: grid; place-items: center;
+  font-weight: 800; color: #0b0d12; margin-right: 12px; }
+.bilan-opt.on .bilan-check { background: var(--accent); border-color: var(--accent); }
+.bilan-actions { position: sticky; bottom: 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); }
+.bilan-actions .primary, .bilan-actions .ghost { min-height: 56px; }
+.bilan-actions .primary:disabled { opacity: .4; }
+.bilan-end { display: grid; gap: 10px; margin: 18px 0 24px; }
+.plan-card { padding: 16px; display: grid; gap: 12px; }
+.plan-card .primary { min-height: 52px; }
+.plan-lead, .plan-head, .plan-phase { margin: 0; line-height: 1.45; }
+.plan-head { font-size: 18px; }
+.plan-phase { color: #d1d5db; }
+.plan-weeks { display: flex; gap: 4px; }
+.plan-weeks span { flex: 1; height: 8px; border-radius: 4px; background: #374151; }
+.plan-weeks span.light { background: #4b5563; height: 5px; align-self: center; }
+.plan-weeks span.past { background: var(--accent); opacity: .55; }
+.plan-weeks span.now { background: var(--accent); }
+.plan-sub { margin: 16px 0 8px; font-size: 15px; color: #c4c9d4; }
+.plan-sess.done { opacity: .6; }
+.plan-sess.next { border: 2px solid var(--accent); }
+.plan-sess.done .coach-letter { background: #15803d; color: #fff; }
+.plan-summary { padding: 4px 16px; }
+.plan-list { margin: 0; padding-left: 18px; }
+.plan-list li { margin: 12px 0; line-height: 1.45; color: #d1d5db; }
+.plan-list b { color: #fff; }
+.plan-check { padding: 16px; margin-bottom: 12px; border: 2px solid var(--accent); }
+.plan-check p { margin: 10px 0 0; }
+.plan-check .row.wrap { flex-wrap: wrap; }
+.plan-check .row.wrap > * { flex: 1 1 40%; }
+.plan-check .pill { min-height: 48px; font-size: 15px; background: #262b36; color: #fff; }
+.plan-check .pill.on { background: #fff; color: #111; }
+.plan-check .primary { margin-top: 14px; min-height: 52px; width: 100%; }
+.plan-check .primary:disabled { opacity: .4; }
+.plan-msg { border-left: 3px solid var(--accent); padding-left: 10px; }
+.plan-note { margin-top: 0; }
+.link-btn { background: none; color: #7dd3fc; font-weight: 600; text-decoration: underline; padding: 0; min-height: 0; font: inherit; }
+.plan-card .primary, .plan-check .primary, .bilan-actions .primary, .bilan-end .primary { color: #0b0d12; }
+.bilan-q:focus { outline: none; }
+.plan-wk { display: block; font-size: 15px; color: #c4c9d4; margin-top: 2px; }
+.bilan-opt .item-title, .plan-sess .item-title { white-space: normal; }

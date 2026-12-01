@@ -207,6 +207,8 @@
       <h2>Coaching salle</h2>
       <span class="icon-btn-spacer"></span>
     </header>
+    <h3>Mon programme</h3>
+    <div id="coach-plan"></div>
     <h3>Mon niveau
       <span class="seg"><button data-action="coach-level" data-level="debutant" id="coach-seg-debutant">Débutant</button><button data-action="coach-level" data-level="intermediaire" id="coach-seg-intermediaire">Intermédiaire</button></span></h3>
     <p id="coach-level-desc" class="muted desc"></p>
@@ -248,6 +250,22 @@
   </section>
 
   <!-- Détail d'une séance de coaching -->
+  <!-- Bilan de départ (Mon programme) -->
+  <section id="coach-bilan" class="screen" hidden>
+    <header class="topbar">
+      <button class="icon-btn" data-action="coach" aria-label="Fermer le bilan">✕</button>
+      <h2>Mon bilan</h2>
+      <span class="icon-btn-spacer"></span>
+    </header>
+    <p id="bilan-progress" class="muted bilan-progress"></p>
+    <div class="bar bilan-track"><div id="bilan-bar"></div></div>
+    <div id="bilan-body" aria-live="polite"></div>
+    <div id="bilan-actions" class="row bilan-actions">
+      <button class="ghost" id="bilan-prev" data-action="bilan-prev">Retour</button>
+      <button class="primary" id="bilan-next" data-action="bilan-next">Suivant</button>
+    </div>
+  </section>
+
   <section id="coach-detail" class="screen" hidden>
     <header class="topbar">
       <button class="icon-btn" data-action="coach-back" aria-label="Retour">‹</button>
@@ -372,5 +390,6 @@
 
   <script src="app.js"></script>
   <script src="coach.js"></script>
+  <script src="plan.js"></script>
 </body>
 </html>
