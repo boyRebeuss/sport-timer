@@ -270,7 +270,7 @@ function openCoachDetail(key) {
         <span class="item-main">
           <span class="item-title">${ex.name}</span>
           <span class="item-sub">${it.sets} séries × ${repsText(it)} rép.${ex.side ? ' par côté' : ''} · repos ${fmtDur(it.rest)} · ${ex.equip}</span>
-          ${lastOf(it.ex) ? `<span class="item-sub${a.up ? ' up' : ''}">${a.up ? '↑ ' : ''}${a.kg != null && !(ex.bw && !a.kg) ? 'Charge proposée : ' + fkg(a.kg) : esc(lastText(it.ex))}</span>` : ''}
+          ${lastOf(it.ex) ? `<span class="item-sub${a.up ? ' up' : ''}">${a.up && a.kg ? '↑ ' : ''}${a.kg != null && !(ex.bw && !a.kg) ? 'Charge proposée : ' + fkg(a.kg) : esc(lastText(it.ex))}</span>` : ''}
         </span></div>`;
     } else {
       html += `<div class="item coach-ex">
@@ -300,10 +300,10 @@ function phaseSummary(it) {
 /* ================= Séance guidée ================= */
 // Étapes : une par série de force, une par bloc chronométré. Vues : set (série à faire), rest (repos), ready (avant un bloc), timer.
 
-function startCoach(key) {
+function startCoach(key, fresh = true) {
   const def = findSessionDef(key);
   if (!def) return;
-  initAudio();
+  if (fresh) initAudio();
   const steps = [];
   def.items.forEach((it, i) => {
     if (it.type === 'force') for (let s = 1; s <= it.sets; s++) steps.push({ item: i, set: s });
@@ -322,7 +322,26 @@ function startCoach(key) {
   $('#coach-sheet').hidden = true;
   requestWakeLock();
   show('coach-run');
-  enterStep(0, false);
+  if (fresh) { enterStep(0, false); saveRun(0); }
+}
+
+// Séance en cours gardée sur l'appareil après chaque série / bloc : si le téléphone recharge la page, on la reprend.
+const RUN_KEY = 'coachRun';
+function saveRun(nextStep) {
+  if (!cr) return;
+  store.set(RUN_KEY, { key: cr.key, step: nextStep, done: cr.done, input: cr.input, start: cr.start, pausedTotal: cr.pausedTotal, saved: Date.now() });
+}
+function restoreRun() {
+  const r = store.get(RUN_KEY, null);
+  if (!r) return;
+  const def = findSessionDef(r.key);
+  if (!def || Date.now() - r.saved > 4 * 3600e3) return localStorage.removeItem(RUN_KEY);
+  startCoach(r.key, false);
+  Object.assign(cr, { done: r.done, input: r.input || {}, start: r.start, pausedTotal: r.pausedTotal || 0 });
+  if (r.step >= cr.steps.length) return finishCoach(true);
+  cr.i = r.step;
+  const st = cr.steps[r.step];
+  if (crItem().type === 'force' && st.set > 1) setView('set'); else enterStep(r.step, false);
 }
 
 const crItem = () => cr.def.items[cr.steps[cr.i].item];
@@ -370,6 +389,8 @@ function setView(v) {
     $('#cs-kg-label').innerHTML = ex.bw ? 'Lest<small>0 = poids du corps</small>' : `Charge${ex.side ? '<small>par haltère</small>' : ''}`;
     $('#cs-kg').value = cr.input.kg ? String(cr.input.kg) : '';
     $('#cs-kg').placeholder = ex.bw ? '0' : '—';
+    $('#cs-kg-label').closest('.field').classList.remove('missing');
+    $('#cs-missing').hidden = true;
     $('#cs-reps').textContent = cr.input.reps;
   } else if (v === 'rest') {
     cr.t0 = clock(); cr.dur = it.rest; cr.cues.clear();
@@ -462,9 +483,16 @@ function drawCoach() {
 function setDone() {
   const it = crItem(), st = cr.steps[cr.i];
   const kg = Math.max(0, parseFloat(String($('#cs-kg').value).replace(',', '.')) || 0);
+  if (!kg && !EX[it.ex].bw) {
+    $('#cs-kg').focus();
+    $('#cs-kg-label').closest('.field').classList.add('missing');
+    $('#cs-missing').hidden = false;
+    return;
+  }
   cr.input.kg = kg;
   cr.done[st.item].push({ kg, reps: cr.input.reps });
   buzz(40);
+  saveRun(cr.i + 1);
   const nx = cr.steps[cr.i + 1];
   if (!nx) return finishCoach(true);
   // Repos avant toute série (la suivante reprend la charge et les répétitions qu'on vient de faire) ; pas avant un bloc cardio.
@@ -482,6 +510,7 @@ function endRest() {
 }
 
 function endBlock(announce = true) {
+  saveRun(cr.i + 1);
   if (cr.i + 1 >= cr.steps.length) return finishCoach(true);
   enterStep(cr.i + 1, announce);
 }
@@ -509,6 +538,7 @@ function skipExercise() {
   if (cr.view === 'timer') cr.done[item] += Math.min(crElapsed(), cr.dur) + crItem().phases.slice(0, cr.phase).reduce((a, p) => a + p[1], 0);
   cr.pausedAt = null;
   if (j >= cr.steps.length) return finishCoach(false);
+  saveRun(j);
   enterStep(j);
 }
 
@@ -516,6 +546,7 @@ function skipExercise() {
 
 function finishCoach(natural) {
   if (!cr) return;
+  localStorage.removeItem(RUN_KEY);
   clearInterval(cr.timer);
   const end = clock();
   if (cr.pausedAt) { cr.pausedTotal += end - cr.pausedAt; cr.pausedAt = null; }
@@ -571,6 +602,7 @@ function finishCoach(natural) {
 }
 
 function quitCoach() {
+  localStorage.removeItem(RUN_KEY);
   if (cr) clearInterval(cr.timer);
   cr = null;
   releaseWakeLock();
@@ -598,7 +630,7 @@ Object.assign(actions, {
   'coach-start'() { if (coachViewing) startCoach(coachViewing); },
   'coach-go'() { if (cr?.view === 'ready') { setView('timer'); } },
   'coach-set-done'() { if (cr?.view === 'set') setDone(); },
-  'coach-reps'(el) { if (!cr) return; cr.input.reps = clamp(cr.input.reps + +el.dataset.step, 0, 99); $('#cs-reps').textContent = cr.input.reps; },
+  'coach-reps'(el) { if (!cr) return; cr.input.reps = clamp(cr.input.reps + +el.dataset.step, 1, 99); $('#cs-reps').textContent = cr.input.reps; },
   'coach-kg'(el) {
     if (!cr) return;
     const ex = EX[crItem().ex];
@@ -648,6 +680,8 @@ document.addEventListener('click', (e) => {
 });
 
 $('#cs-kg').addEventListener('input', (e) => {
+  $('#cs-kg-label').closest('.field').classList.remove('missing');
+  $('#cs-missing').hidden = true;
   if (cr) cr.input.kg = Math.max(0, parseFloat(String(e.target.value).replace(',', '.')) || 0);
 });
 
@@ -656,3 +690,4 @@ document.addEventListener('visibilitychange', () => {
 });
 
 renderCoachCard();
+restoreRun();
