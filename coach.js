@@ -364,15 +364,39 @@ function lastText(exId) {
 
 /* ================= Écran Coaching ================= */
 
+// Bloc « séance du jour » en haut de l'accueil : un appui ouvre directement la prochaine séance.
 function renderCoachCard() {
+  const card = $('#coach-today');
+  const fill = (sub, title, meta, key) => {
+    $('#coach-card-sub').textContent = sub;
+    $('#coach-card-title').textContent = title;
+    $('#coach-card-meta').textContent = meta;
+    $('#coach-card-go').textContent = key ? 'Ouvrir' : 'Voir';
+    if (key) { card.dataset.coachOpen = key; delete card.dataset.action; } else { delete card.dataset.coachOpen; card.dataset.action = 'coach'; }
+  };
+  const meta = (def) => {
+    const n = def.items.filter((it) => it.type === 'force').length;
+    return `${def.cardio || !n ? 'Cardio' : plural(n, 'exercice')} · environ ${fmtTotal(Math.round(estimate(def) / 300) * 300)}`;
+  };
   if (coach.plan) {
     const p = coach.plan, over = p.done >= p.weeks * p.days;
-    $('#coach-card-sub').textContent = over ? 'Mon programme est terminé : refaites le bilan'
-      : `Mon programme · semaine ${Math.floor(p.done / p.days) + 1} / ${p.weeks} · prochaine : ${findSessionDef(`p-${p.done}`).name}`;
-    return;
+    if (over) return fill('Coaching salle · mon programme', 'Programme terminé', 'Refaites le bilan pour la suite', null);
+    const def = findSessionDef(`p-${p.done}`);
+    return fill(`Coaching salle · semaine ${Math.floor(p.done / p.days) + 1} sur ${p.weeks}`, def.name, meta(def), def.key);
   }
   const def = findSessionDef(`${coach.level}-${PROGRAMS[coach.level].sessions[coach.next[coach.level] % 3].id}`);
-  $('#coach-card-sub').textContent = `${PROGRAMS[coach.level].name} · prochaine : ${def.name}`;
+  fill(`Coaching salle · ${PROGRAMS[coach.level].name.toLowerCase()}`, def.name, meta(def), def.key);
+}
+
+// Les trois volets de l'écran Coaching.
+let coachTab = 'plan';
+function showCoachTab(t = coachTab) {
+  coachTab = t;
+  document.querySelectorAll('#coach [data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== t; });
+  document.querySelectorAll('#coach-tabs button').forEach((b) => {
+    b.classList.toggle('on', b.dataset.t === t);
+    b.setAttribute('aria-pressed', b.dataset.t === t);
+  });
 }
 
 function openCoach() {
@@ -435,6 +459,7 @@ function openCoach() {
     : '<div class="field"><span class="field-label"><small>Vos charges apparaîtront ici après votre première séance.</small></span></div>';
   renderProfile();
   if (typeof renderPlan === 'function') renderPlan();
+  showCoachTab();
   show('coach');
 }
 
@@ -522,7 +547,7 @@ function startCoach(key, fresh = true) {
   };
   document.documentElement.style.setProperty('--accent', COACH_COLOR);
   $('#coach-run-title').textContent = def.title;
-  $('#coach-mute').textContent = muted ? '🔇' : '🔊';
+  showMute($('#coach-mute'));
   $('#coach-sheet').hidden = true;
   requestWakeLock();
   show('coach-run');
@@ -760,9 +785,8 @@ function drawCoach() {
   if (cr.view !== 'rest' && cr.view !== 'timer') return;
   const el = Math.min(crElapsed(), cr.dur);
   const text = fmt(Math.ceil(cr.dur - el));
-  $('#ct-time').textContent = text;
-  $('#ct-time').classList.toggle('long', text.length > 5);
-  $('#ct-ring').style.strokeDashoffset = RING_C * clamp(el / cr.dur, 0, 1);
+  setClock($('#ct-time'), text);
+  $('#ct-fill').style.width = (1 - clamp(el / cr.dur, 0, 1)) * 100 + '%';
   $('#ct-paused').hidden = !cr.pausedAt;
   $('#coach-run').classList.toggle('paused', !!cr.pausedAt);
   document.title = `${text} · ${$('#ct-label').textContent}`;
@@ -1014,6 +1038,7 @@ function coachSummaryHtml(s) {
 
 Object.assign(actions, {
   coach() { openCoach(); },
+  'coach-tab'(el) { showCoachTab(el.dataset.t); window.scrollTo(0, 0); },
   'coach-level'(el) { coach.level = el.dataset.level; saveCoach(); renderCoachCard(); openCoach(); },
   'coach-back'() { openCoach(); },
   'coach-start'() { if (coachViewing) startCoach(coachViewing); },
@@ -1079,7 +1104,7 @@ Object.assign(actions, {
   'coach-sex'(el) { coach.profile.sex = el.dataset.sex; saveCoach(); renderProfile(); },
   'coach-mute'() {
     muted = !muted;
-    $('#coach-mute').textContent = muted ? '🔇' : '🔊';
+    showMute($('#coach-mute'));
     if (muted) window.speechSynthesis?.cancel();
   },
 });

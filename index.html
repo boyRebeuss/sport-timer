@@ -15,30 +15,51 @@
 </head>
 <body>
 
+  <!-- Pictogrammes de l'appli (dessinés pour Sport Timer, tracés au trait sur une grille de 24) -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-tabata" viewBox="0 0 24 24"><path d="M5 5v14M10 10v9M14.5 5v14M19.5 10v9"/></symbol>
+    <symbol id="i-hiit" viewBox="0 0 24 24"><path d="M2.5 17.5 7 7l4 10.5L14.5 10l3 7.5L21.5 7"/></symbol>
+    <symbol id="i-emom" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9M9.5 2.5h5M12 2.5V6"/></symbol>
+    <symbol id="i-amrap" viewBox="0 0 24 24"><path d="M4.5 11a7.5 7.5 0 0 1 13-4.2L20 9M20 4v5h-5M19.5 13a7.5 7.5 0 0 1-13 4.2L4 15M4 20v-5h5"/></symbol>
+    <symbol id="i-fortime" viewBox="0 0 24 24"><path d="M5.5 21V3.5M5.5 4.5H19l-3 4 3 4H5.5"/></symbol>
+    <symbol id="i-circuit" viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.6"/><circle cx="18" cy="6.5" r="2.6"/><circle cx="12" cy="17.5" r="2.6"/><path d="M8.6 6.5h6.8M16.7 8.8l-3.4 6.4M7.3 8.8l3.4 6.4"/></symbol>
+    <symbol id="i-countdown" viewBox="0 0 24 24"><path d="M6.5 3h11M6.5 21h11M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></symbol>
+    <symbol id="i-coach" viewBox="0 0 24 24"><path d="M2.5 9.5v5M6 6v12M18 6v12M21.5 9.5v5M6 12h12"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3.5 9.5v5h4l5 4v-13l-5 4zM16 9.5a3.6 3.6 0 0 1 0 5M18.8 6.8a7.4 7.4 0 0 1 0 10.4"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3.5 9.5v5h4l5 4v-13l-5 4zM16.5 9.5l5 5M21.5 9.5l-5 5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.5h16M8 3v5M16 3v5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3.5 7h9M19 7h1.5M3.5 17h1.5M11.5 17h9"/><circle cx="15.5" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-done" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></symbol>
+  </svg>
+
   <!-- Accueil -->
-  <section id="home" class="screen">
+  <section id="home" class="screen tabbed">
     <header class="brand">
-      <h1>Sport Timer</h1>
-      <p class="muted">Choisissez votre entraînement</p>
+      <h1>Sport Timer<i aria-hidden="true">.</i></h1>
     </header>
 
-    <button class="coach-card" data-action="coach">
-      <span class="mode-icon">💪</span>
-      <span class="coach-card-text"><span class="mode-name">Coaching salle</span>
-      <span class="mode-desc">Corps entier, cardio sur machines et suivi des charges</span>
-      <small id="coach-card-sub"></small></span>
-      <span class="chev">›</span>
+    <button class="today-card" id="coach-today" data-action="coach">
+      <span class="today-text"><small id="coach-card-sub"></small><b id="coach-card-title"></b><small id="coach-card-meta"></small></span>
+      <span class="today-go" id="coach-card-go">Ouvrir</span>
     </button>
 
+    <h3>Minuteurs</h3>
     <div id="modes" class="modes"></div>
 
     <h3>Favoris</h3>
     <div id="favs" class="list"></div>
 
-    <h3>Mes séances</h3>
+    <h3>Cette semaine</h3>
     <button id="week" class="week-card" data-action="calendar"></button>
 
-    <h3>Réglages</h3>
+    <p class="note"><a class="link" href="https://sport-timer-2iv.pages.dev/?depuis=web&amp;version=2.5#avis" target="_blank" rel="noopener">Donner mon avis · Infos sur l’appli</a></p>
+  </section>
+
+  <!-- Réglages -->
+  <section id="settings" class="screen tabbed" hidden>
+    <header class="topbar"><h2>Réglages</h2></header>
     <div class="card settings">
       <label class="toggle"><span>Bips sonores</span><input type="checkbox" role="switch" data-setting="sound"><i></i></label>
       <label class="toggle"><span>Annonces vocales</span><input type="checkbox" role="switch" data-setting="voice"><i></i></label>
@@ -49,7 +70,6 @@
     </div>
     <p id="settings-note" class="note warn" hidden></p>
     <p class="note">Quitter l’appli ne met pas la séance en pause : le minuteur continue et se recale à votre retour. Avec « Garder ma musique », les sons ne sont joués que quand l’appli est à l’écran (l’écran reste allumé) ; sans, les bips continuent écran verrouillé mais coupent la musique. La voix et les vibrations ne marchent que quand l’appli est ouverte.</p>
-    <p class="note"><a class="link" href="https://sport-timer-2iv.pages.dev/?depuis=web&amp;version=2.5#avis" target="_blank" rel="noopener">💬 Donner mon avis · Infos sur l’appli</a></p>
   </section>
 
   <!-- Configuration -->
@@ -74,7 +94,7 @@
 
     <div class="save-row">
       <input id="fav-name" type="text" placeholder="Nom du favori" maxlength="40">
-      <button class="ghost" data-action="save-fav">☆ Enregistrer</button>
+      <button class="ghost" data-action="save-fav"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg> Enregistrer</button>
     </div>
 
     <div class="sticky-start">
@@ -88,7 +108,7 @@
     <header class="topbar">
       <button class="icon-btn" data-action="stop" aria-label="Arrêter">✕</button>
       <div id="run-title" class="run-title"></div>
-      <button class="icon-btn" id="mute-btn" data-action="mute" aria-label="Couper le son">🔊</button>
+      <button class="icon-btn" id="mute-btn" data-action="mute" aria-label="Couper le son"></button>
     </header>
 
     <div class="phase">
@@ -96,15 +116,10 @@
       <div id="phase-info" class="phase-info"></div>
     </div>
 
-    <div class="ring-wrap" data-action="toggle">
-      <svg viewBox="0 0 200 200" class="ring">
-        <circle class="ring-bg" cx="100" cy="100" r="90"/>
-        <circle class="ring-fg" id="ring" cx="100" cy="100" r="90"/>
-      </svg>
-      <div class="ring-center">
-        <div id="time" class="time">00:00</div>
-        <div id="paused-tag" class="paused-tag" hidden>PAUSE</div>
-      </div>
+    <div class="clock" data-action="toggle">
+      <div id="time" class="time">00:00</div>
+      <div id="paused-tag" class="paused-tag" hidden>PAUSE</div>
+      <div class="seg-bar"><div id="seg-fill"></div></div>
     </div>
 
     <div id="next" class="next"></div>
@@ -154,7 +169,7 @@
   <!-- Fin de séance -->
   <section id="done" class="screen" hidden>
     <div class="done-head">
-      <div class="done-emoji">🎉</div>
+      <svg class="done-ico" aria-hidden="true"><use href="#i-done"/></svg>
       <h2>Bravo !</h2>
       <p id="done-name" class="muted"></p>
     </div>
@@ -166,7 +181,7 @@
   </section>
 
   <!-- Calendrier des séances -->
-  <section id="calendar" class="screen" hidden>
+  <section id="calendar" class="screen tabbed" hidden>
     <header class="topbar">
       <button class="icon-btn close" data-action="home" aria-label="Fermer le calendrier">✕</button>
       <h2>Calendrier</h2>
@@ -201,18 +216,37 @@
   </section>
 
   <!-- Coaching salle -->
-  <section id="coach" class="screen" hidden>
+  <section id="coach" class="screen tabbed" hidden>
     <header class="topbar">
       <button class="icon-btn" data-action="home" aria-label="Retour">‹</button>
       <h2>Coaching salle</h2>
       <span class="icon-btn-spacer"></span>
     </header>
-    <h3>Mon programme</h3>
+    <div class="seg wide" id="coach-tabs">
+      <button data-action="coach-tab" data-t="plan">Mon programme</button><button data-action="coach-tab" data-t="free">Séances libres</button><button data-action="coach-tab" data-t="suivi">Mon suivi</button>
+    </div>
+    <div data-pane="plan">
     <div id="coach-plan"></div>
+    </div>
+    <div data-pane="free" hidden>
     <h3>Mon niveau
       <span class="seg"><button data-action="coach-level" data-level="debutant" id="coach-seg-debutant">Débutant</button><button data-action="coach-level" data-level="intermediaire" id="coach-seg-intermediaire">Intermédiaire</button></span></h3>
     <p id="coach-level-desc" class="muted desc"></p>
     <p class="note level-note">Changer de niveau garde vos charges ; chaque niveau a sa propre suite A, B, C.</p>
+    <h3 id="coach-sessions-title">Corps entier · 3 séances par semaine</h3>
+    <div id="coach-sessions" class="list"></div>
+    <p class="note">Faites A, B puis C en laissant un jour de repos entre deux séances (par exemple lundi, mercredi, vendredi). L’appli vous propose la suivante.</p>
+    <h3>Séances ciblées</h3>
+    <div id="coach-target" class="list"></div>
+    <p class="note">Pour travailler une partie du corps : un jour de plus dans la semaine, ou à la place d’une séance corps entier. Évitez de cibler le même muscle deux jours de suite.</p>
+    <h3>Cardio sur machine</h3>
+    <div id="coach-cardio" class="list"></div>
+    <p class="note">Pour un jour sans musculation, ou en plus d’une séance courte.</p>
+    </div>
+    <div data-pane="suivi" hidden>
+    <h3>Mes charges</h3>
+    <div id="coach-loads" class="card"></div>
+    <p class="note">À chaque série, notez la charge et les répétitions réussies. Quand toutes les séries atteignent le haut de la fourchette, l’appli vous propose d’augmenter la charge la fois suivante.</p>
     <h3>Mon profil</h3>
     <div class="card">
       <div class="field"><span class="field-label">Poids de corps</span>
@@ -223,18 +257,6 @@
         <label class="kg-box pf"><input id="pf-age" type="text" inputmode="numeric" autocomplete="off" placeholder="—" aria-label="Âge"><span>ans</span></label></div>
     </div>
     <p id="pf-note" class="note"></p>
-    <h3 id="coach-sessions-title">Corps entier · 3 séances par semaine</h3>
-    <div id="coach-sessions" class="list"></div>
-    <p class="note">Faites A, B puis C en laissant un jour de repos entre deux séances (par exemple lundi, mercredi, vendredi). L’appli vous propose la suivante.</p>
-    <h3>Séances ciblées</h3>
-    <div id="coach-target" class="list"></div>
-    <p class="note">Pour travailler une partie du corps : un jour de plus dans la semaine, ou à la place d’une séance corps entier. Évitez de cibler le même muscle deux jours de suite.</p>
-    <h3>Cardio sur machine</h3>
-    <div id="coach-cardio" class="list"></div>
-    <p class="note">Pour un jour sans musculation, ou en plus d’une séance courte.</p>
-    <h3>Mes charges</h3>
-    <div id="coach-loads" class="card"></div>
-    <p class="note">À chaque série, notez la charge et les répétitions réussies. Quand toutes les séries atteignent le haut de la fourchette, l’appli vous propose d’augmenter la charge la fois suivante.</p>
     <h3>Les mots de la salle</h3>
     <div class="card lexique">
       <details><summary>Série, répétition, repos</summary><p>Une <b>répétition</b> est un mouvement complet (descendre puis remonter). Une <b>série</b> est un groupe de répétitions enchaînées sans s’arrêter, par exemple 12. Le <b>repos</b> est la pause entre deux séries, pour récupérer. « 3 séries × 10 à 12 » veut dire : 3 fois 10 à 12 répétitions, avec un repos entre chaque.</p></details>
@@ -245,6 +267,7 @@
       <details><summary>Gainage, abdos, obliques, lombaires</summary><p>Le <b>gainage</b> consiste à tenir une position immobile, le corps bien droit (la <b>planche</b>), pour renforcer le ventre et le dos. Les <b>abdos</b> sont les muscles du ventre, les <b>obliques</b> ceux des côtés de la taille, les <b>lombaires</b> ceux du bas du dos.</p></details>
       <details><summary>Échauffement, fractionné, retour au calme</summary><p>L’<b>échauffement</b> prépare le cœur et les muscles (5 à 6 minutes tranquilles). Le <b>fractionné</b> alterne des moments rapides et lents sur une machine de cardio. Le <b>retour au calme</b> ralentit doucement à la fin. Le <b>cardio</b>, c’est l’effort qui fait travailler le cœur et le souffle (tapis, vélo, rameur, elliptique).</p></details>
       <details><summary>Les noms des muscles</summary><p><b>Pectoraux</b> : la poitrine. <b>Dorsaux</b> : les grands muscles du dos, sous les bras. <b>Trapèzes</b> : haut du dos et cou. <b>Biceps</b> : avant du bras. <b>Triceps</b> : arrière du bras. <b>Quadriceps</b> : avant des cuisses. <b>Ischio-jambiers</b> : arrière des cuisses. <b>Fessiers</b>, <b>mollets</b> : comme leur nom l’indique.</p></details>
+    </div>
     </div>
 
   </section>
@@ -283,7 +306,7 @@
     <header class="topbar">
       <button class="icon-btn" data-action="coach-stop" aria-label="Arrêter la séance">✕</button>
       <div class="run-title coach-title"><span id="coach-run-title"></span><small id="coach-progress"></small></div>
-      <button class="icon-btn" id="coach-mute" data-action="coach-mute" aria-label="Couper le son">🔊</button>
+      <button class="icon-btn" id="coach-mute" data-action="coach-mute" aria-label="Couper le son"></button>
     </header>
     <div class="bar coach-bar"><div id="coach-bar"></div></div>
 
@@ -329,15 +352,10 @@
         <div id="ct-label" class="phase-label"></div>
         <div id="ct-hint" class="phase-info ct-hint"></div>
       </div>
-      <div class="ring-wrap" data-action="coach-toggle">
-        <svg viewBox="0 0 200 200" class="ring">
-          <circle class="ring-bg" cx="100" cy="100" r="90"/>
-          <circle class="ring-fg" id="ct-ring" cx="100" cy="100" r="90"/>
-        </svg>
-        <div class="ring-center">
-          <div id="ct-time" class="time">00:00</div>
-          <div id="ct-paused" class="paused-tag" hidden>PAUSE</div>
-        </div>
+      <div class="clock" data-action="coach-toggle">
+        <div id="ct-time" class="time">00:00</div>
+        <div id="ct-paused" class="paused-tag" hidden>PAUSE</div>
+        <div class="seg-bar"><div id="ct-fill"></div></div>
       </div>
       <div id="ct-fix" class="ct-fix" hidden><span id="ct-fix-text"></span><button class="fix-btn" data-action="coach-fix">Corriger</button></div>
       <div id="ct-feel" class="ct-feel" hidden>
@@ -355,7 +373,7 @@
     <!-- Barre d'action : toujours au même endroit, en bas -->
     <div class="coach-actions">
       <div class="ca ca-set">
-        <button class="primary big" data-action="coach-set-done">Série faite ✓</button>
+        <button class="primary big" data-action="coach-set-done">Série faite</button>
         <div class="row">
           <button class="ghost" id="ca-later" data-action="coach-later">Plus tard <small>machine prise</small></button>
           <button class="ghost" id="ca-skip-set" data-action="coach-skip-ex">Passer l’exercice</button>
@@ -387,6 +405,14 @@
       </div>
     </div>
   </section>
+
+  <!-- Barre d'onglets (accueil, coaching, calendrier, réglages) -->
+  <nav id="tabs" class="tabs" aria-label="Rubriques">
+    <button data-action="home" data-tab="home" class="on" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-emom"/></svg>Minuteurs</button>
+    <button data-action="coach" data-tab="coach"><svg class="ico" aria-hidden="true"><use href="#i-coach"/></svg>Coaching</button>
+    <button data-action="calendar" data-tab="calendar"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Calendrier</button>
+    <button data-action="settings" data-tab="settings"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg>Réglages</button>
+  </nav>
 
   <script src="app.js"></script>
   <script src="coach.js"></script>

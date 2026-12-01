@@ -1,5 +1,6 @@
 const CACHE = 'sport-timer-v20';
-const ASSETS = ['./', './index.html', './style.css', './app.js', './coach.js', './plan.js', './manifest.json', './icon.svg'];
+const ASSETS = ['./', './index.html', './style.css', './app.js', './coach.js', './plan.js', './manifest.json', './icon.svg',
+  './fonts/saira-condensed-500.woff2', './fonts/saira-condensed-700.woff2', './fonts/saira-condensed-800.woff2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));

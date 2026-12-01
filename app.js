@@ -20,37 +20,37 @@ const INTERVAL_FIELDS = ['prepare', 'work', 'rest', 'rounds', 'sets', 'setRest',
 
 const MODES = {
   tabata: {
-    name: 'Tabata', icon: '🔥', color: '#ef4444', desc: '20 s / 10 s · 4 × 4',
+    name: 'Tabata', color: '#ef4444', desc: '20 s / 10 s · 4 × 4',
     long: '4 séries de 4 rounds : 20 s d’effort maximal, 10 s de repos, 1 min de récupération entre les séries.',
     fields: INTERVAL_FIELDS,
     defaults: { prepare: 10, work: 20, rest: 10, rounds: 4, sets: 4, setRest: 60, cooldown: 0 },
   },
   hiit: {
-    name: 'HIIT', icon: '⚡', color: '#f97316', desc: 'Intervalles effort / repos',
+    name: 'HIIT', color: '#f97316', desc: 'Intervalles effort / repos',
     long: 'Alternez effort et repos, en rounds et en séries.',
     fields: INTERVAL_FIELDS,
     defaults: { prepare: 10, work: 20, rest: 10, rounds: 4, sets: 4, setRest: 90, cooldown: 0 },
   },
   emom: {
-    name: 'EMOM', icon: '⏱️', color: '#eab308', deep: '#a16207', desc: 'Un exercice à chaque minute',
+    name: 'EMOM', color: '#eab308', deep: '#a16207', desc: 'Un exercice à chaque minute',
     long: 'Démarrez l’exercice au début de chaque intervalle ; le temps restant sert de repos.',
     fields: ['prepare', 'interval', 'rounds'],
     defaults: { prepare: 10, interval: 60, rounds: 10 },
   },
   amrap: {
-    name: 'AMRAP', icon: '🔁', color: '#22c55e', deep: '#15803d', desc: 'Max de tours dans le temps',
+    name: 'AMRAP', color: '#22c55e', deep: '#15803d', desc: 'Max de tours dans le temps',
     long: 'As Many Rounds As Possible : enchaînez un maximum de tours. Comptez-les d’un appui.',
     fields: ['prepare', 'duration'],
     defaults: { prepare: 10, duration: 720 },
   },
   fortime: {
-    name: 'For Time', icon: '🏁', color: '#3b82f6', deep: '#1d4ed8', desc: 'Chrono avec temps limite',
+    name: 'For Time', color: '#3b82f6', deep: '#1d4ed8', desc: 'Chrono avec temps limite',
     long: 'Terminez le travail le plus vite possible et enregistrez vos temps de passage.',
     fields: ['prepare', 'cap'],
     defaults: { prepare: 10, cap: 0 },
   },
   circuit: {
-    name: 'Circuit', icon: '🏋️', color: '#a855f7', desc: 'Vos exercices, enchaînés',
+    name: 'Circuit', color: '#a855f7', desc: 'Vos exercices, enchaînés',
     long: 'Composez votre enchaînement : chaque exercice est annoncé à voix haute.',
     fields: ['prepare', 'rounds', 'roundRest', 'cooldown'],
     labels: { rounds: 'Tours' },
@@ -69,15 +69,19 @@ const MODES = {
     },
   },
   countdown: {
-    name: 'Minuteur', icon: '⏳', color: '#14b8a6', deep: '#0f766e', desc: 'Compte à rebours simple',
+    name: 'Minuteur', color: '#14b8a6', deep: '#0f766e', desc: 'Compte à rebours simple',
     long: 'Un simple compte à rebours, avec bips sur les dernières secondes.',
     fields: ['duration'],
     defaults: { duration: 300 },
   },
 };
 
+// Pictogramme dessiné (symboles SVG de index.html) ; « box » le pose sur un carré de la couleur du mode.
+const ico = (name) => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const icoBox = (mode) => `<span class="mode-ic" style="--c:${modeOf(mode)?.color ?? 'var(--muted)'}">${ico(modeOf(mode) ? mode : 'countdown')}</span>`;
+
 // Séances qui ne sont pas des modes du minuteur (coaching salle, coach.js).
-const OTHER_MODES = { coach: { name: 'Coaching salle', icon: '💪', color: '#0ea5e9', fields: [] } };
+const OTHER_MODES = { coach: { name: 'Coaching salle', color: '#0ea5e9', fields: [] } };
 const modeOf = (k) => MODES[k] ?? OTHER_MODES[k];
 
 // Couleurs de phase assez profondes pour que le texte clair se lise dessus (contraste d'au moins 4,5).
@@ -90,7 +94,6 @@ const PHASES = {
   cooldown: { label: 'Retour au calme', color: '#6d28d9' },
 };
 
-const RING_C = 2 * Math.PI * 90;
 
 // Derniers réglages de chaque mode. Clé changée (« last2_ ») quand les valeurs par défaut changent, pour qu'elles s'appliquent.
 const LAST_KEY = 'last2_';
@@ -461,30 +464,52 @@ document.addEventListener('visibilitychange', () => {
 
 /* ================= Écrans ================= */
 
+// Écrans qui gardent la barre d'onglets en bas.
+const TABBED = ['home', 'coach', 'calendar', 'settings'];
+
 function show(id) {
   document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== id; });
+  $('#tabs').hidden = !TABBED.includes(id);
+  document.querySelectorAll('#tabs button').forEach((b) => {
+    b.classList.toggle('on', b.dataset.tab === id);
+    if (b.dataset.tab === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
   window.scrollTo(0, 0);
   if (id !== 'run') document.title = 'Sport Timer';
 }
 
+// Ce que le mode va lancer avec ses derniers réglages (« 20 s / 10 s × 16 »), affiché sur l'accueil.
+function recipe(mode) {
+  const c = { ...MODES[mode].defaults, ...store.get(LAST_KEY + mode, {}) };
+  switch (mode) {
+    case 'tabata':
+    case 'hiit': return `${fmtDur(c.work)} / ${fmtDur(c.rest)} × ${c.rounds * c.sets}`;
+    case 'emom': return `${c.rounds} × ${fmtDur(c.interval)}`;
+    case 'fortime': return c.cap > 0 ? `limite ${fmtTotal(c.cap)}` : 'chrono libre';
+    case 'circuit': { const n = (c.steps || []).filter((st) => st.kind === 'work' && st.dur > 0).length; return `${plural(n, 'exercice')} × ${c.rounds}`; }
+    default: return fmtTotal(c.duration);
+  }
+}
+
 function renderHome() {
   $('#modes').innerHTML = Object.entries(MODES).map(([key, m]) => `
-    <button class="mode-card" data-mode="${key}" style="--c:${m.color}">
-      <span class="mode-icon">${m.icon}</span>
+    <button class="mode" data-mode="${key}" aria-label="${m.name} : ${m.desc}">
+      ${icoBox(key)}
       <span class="mode-name">${m.name}</span>
-      <span class="mode-desc">${m.desc}</span>
+      <span class="mode-recipe">${esc(recipe(key))}</span>
+      <span class="chev">›</span>
     </button>`).join('');
 
   $('#favs').innerHTML = favorites.length
     ? favorites.map((f) => `
       <div class="item">
-        <span class="item-icon">${MODES[f.mode].icon}</span>
+        ${icoBox(f.mode)}
         <button class="item-main" data-fav-open="${f.id}">
           <div class="item-title">${esc(f.name)}</div>
           <div class="item-sub">${MODES[f.mode].name} · ${fmtTotal(totalOf(buildSegments(f.mode, f.cfg)))}</div>
         </button>
         <button class="icon-btn" data-fav-del="${f.id}" aria-label="Supprimer">✕</button>
-        <button class="icon-btn go" data-fav-start="${f.id}" aria-label="Démarrer">▶</button>
+        <button class="icon-btn go" data-fav-start="${f.id}" aria-label="Démarrer">${ico('play')}</button>
       </div>`).join('')
     : '<div class="empty">Configurez une séance puis enregistrez-la ici.</div>';
 
@@ -561,7 +586,7 @@ function sessionItem(s) {
   const stopped = s.complete === false ? ` · <span class="warn">arrêtée à ${s.progress} %</span>` : '';
   return `
     <button class="item" data-session="${s.date}">
-      <span class="item-icon">${modeOf(s.mode)?.icon ?? '⏱️'}</span>
+      ${icoBox(s.mode)}
       <span class="item-main">
         <span class="item-title">${esc(s.name)}</span>
         <span class="item-sub">${when} · ${fmt(s.active)}${extra}${stopped}</span>
@@ -679,7 +704,7 @@ function openSession(id, from) {
   if (!s) return;
   viewing = s;
   viewingFrom = from;
-  const m = modeOf(s.mode) ?? { icon: '⏱️', name: s.mode, fields: [] };
+  const m = modeOf(s.mode) ?? { name: s.mode, fields: [] };
   if (m.color) document.documentElement.style.setProperty('--accent', m.color);
   const d = new Date(s.date);
   const day = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -692,8 +717,8 @@ function openSession(id, from) {
   if (s.complete === false && s.sets > 1) reached.push(`série ${s.set}/${s.sets}`);
 
   let html = `
-    <div class="session-head" style="--c:${m.color ?? 'var(--muted)'}">
-      <span class="session-icon">${m.icon}</span>
+    <div class="session-head">
+      ${icoBox(s.mode)}
       <div>
         <h2>${esc(s.name)}</h2>
         <p class="muted">${m.name !== s.name ? m.name + ' · ' : ''}${day[0].toUpperCase() + day.slice(1)}<br>${hours}</p>
@@ -735,7 +760,7 @@ function openConfig(mode, cfg, name = '') {
   const m = MODES[mode];
   current = { mode, name, cfg: clone({ ...m.defaults, ...(cfg || store.get(LAST_KEY + mode, {})) }) };
   document.documentElement.style.setProperty('--accent', m.color);
-  $('#config-title').textContent = `${m.icon} ${m.name}`;
+  $('#config-title').textContent = m.name;
   $('#config-desc').textContent = m.long;
   $('#fav-name').value = name;
 
@@ -841,7 +866,7 @@ function startRun() {
   $('#stop-sheet').hidden = true;
   $('#laps').innerHTML = '';
   $('#reps').textContent = '0';
-  $('#mute-btn').textContent = muted ? '🔇' : '🔊';
+  showMute($('#mute-btn'));
   show('run');
 
   enterSegment(0, now);
@@ -892,7 +917,7 @@ function enterSegment(i, at, announce = true) {
   const n = run.segs[i + 1];
   $('#next').textContent = n
     ? `Ensuite : ${n.label || PHASES[n.kind].label}${isFinite(n.dur) ? ' · ' + fmt(n.dur) : ''}`
-    : run.segs.length > 1 ? 'Dernier intervalle' : '';
+    : run.segs.filter((s) => s.kind === 'work').length > 1 ? 'Dernier intervalle' : '';
 
   $('#counter').hidden = !seg.reps;
   $('#laps-box').hidden = !seg.laps;
@@ -950,20 +975,28 @@ function cues(seg, el) {
   if (seg.dur >= 20 && seg.kind === 'work' && el >= seg.dur / 2) cue('half', () => speak('Mi-parcours'));
 }
 
+// Affiche le temps chiffre par chiffre (cases de largeur fixe dans la feuille de style), seulement quand il change.
+function setClock(el, text) {
+  if (el.dataset.t === text) return;
+  el.dataset.t = text;
+  el.innerHTML = [...text].map((ch) => `<span${ch === ':' ? ' class="sep"' : ''}>${ch}</span>`).join('');
+  el.classList.toggle('long', text.length > 5);
+  el.setAttribute('aria-label', text);
+}
+
 function draw() {
   const seg = cur();
   const el = segElapsed();
   const shown = seg.countUp ? Math.floor(el) : Math.ceil(seg.dur - el);
   const text = fmt(shown);
-  const timeEl = $('#time');
-  timeEl.textContent = text;
-  timeEl.classList.toggle('long', text.length > 5);
+  setClock($('#time'), text);
 
   let frac;
   if (seg.countUp) frac = isFinite(seg.dur) ? el / seg.dur : (el % 60) / 60;
   else frac = el / seg.dur;
   frac = clamp(frac, 0, 1);
-  $('#ring').style.strokeDashoffset = seg.countUp ? RING_C * (1 - frac) : RING_C * frac;
+  // Barre sous le temps : elle se vide pendant un compte à rebours, se remplit pendant un chrono.
+  $('#seg-fill').style.width = (seg.countUp ? frac : 1 - frac) * 100 + '%';
 
   const done = run.before[run.idx] + Math.min(el, seg.dur);
   if (isFinite(run.total)) {
@@ -1103,8 +1136,15 @@ function lapsHtml(laps = []) {
 
 /* ================= Actions ================= */
 
+// Bouton du son : pictogramme et libellé selon l'état.
+function showMute(btn) {
+  btn.innerHTML = ico(muted ? 'mute' : 'sound');
+  btn.setAttribute('aria-label', muted ? 'Remettre le son' : 'Couper le son');
+}
+
 const actions = {
   home() { renderHome(); show('home'); },
+  settings() { renderHome(); show('settings'); },
   start: startRun,
   restart: startRun,
 
@@ -1156,7 +1196,7 @@ const actions = {
   quit,
   mute() {
     muted = !muted;
-    $('#mute-btn').textContent = muted ? '🔇' : '🔊';
+    showMute($('#mute-btn'));
     trackEl.muted = muted;
     if (muted && 'speechSynthesis' in window) speechSynthesis.cancel();
   },
