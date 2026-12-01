@@ -135,7 +135,7 @@ const store = {
 /* ================= Journal des erreurs ================= */
 
 // Plantages envoyés au site d'information (page /admin de l'organisateur) : message, écran et type d'appareil seulement.
-const APP_VERSION = '1.8';
+const APP_VERSION = '1.9';
 const SITE = 'https://sport-timer-2iv.pages.dev';
 
 function deviceId() {
@@ -183,7 +183,7 @@ window.addEventListener('unhandledrejection', (e) => report('plantage', e.reason
 
 /* ================= État ================= */
 
-const settings = { sound: true, voice: true, vibrate: true, notify: false, volume: 1, ...store.get('settings', {}) };
+const settings = { sound: true, voice: true, vibrate: true, notify: false, volume: 1, mix: true, ...store.get('settings', {}) };
 let favorites = store.get('favorites', []);
 let sessions = store.get('sessions', []);
 let current = null; // { mode, cfg, name }
@@ -255,6 +255,9 @@ function buildSegments(mode, c) {
   return segs;
 }
 
+// Horloge réelle (Date.now) : elle avance même quand le téléphone endort la page, la séance n'est donc jamais figée.
+const clock = () => Date.now();
+
 const totalOf = (segs) => segs.reduce((a, s) => a + s.dur, 0);
 
 /* ================= Son, voix, vibrations ================= */
@@ -262,7 +265,13 @@ const totalOf = (segs) => segs.reduce((a, s) => a + s.dur, 0);
 let audioCtx = null;
 let frVoice = null;
 
+// « Garder ma musique » : les sons de l'appli se mêlent à la musique (Spotify, Musique…) au lieu de la couper.
+function applyAudioSession() {
+  try { if (navigator.audioSession) navigator.audioSession.type = settings.mix ? 'ambient' : 'playback'; } catch {}
+}
+
 function initAudio() {
+  applyAudioSession();
   try {
     audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -300,11 +309,20 @@ function beep(freq = 880, dur = 0.15, when = 0, vol = 0.6) {
   osc.stop(t + dur + 0.05);
 }
 
+// Temps (s) que met la voix du téléphone à démarrer : les chiffres du décompte sont lancés d'autant en avance
+// pour tomber pile avec l'affichage et les bips. Mesuré à chaque annonce et ajusté.
+let speechLead = 0.35;
+
 function speak(text) {
   // Voix impossible en arrière-plan : les phrases s'accumuleraient et sortiraient toutes au retour.
   if (!settings.voice || muted || !text || document.hidden || !('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
+  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
+  const asked = clock();
+  u.onstart = () => {
+    const d = (clock() - asked) / 1000;
+    if (d >= 0 && d < 1.5) speechLead = clamp(speechLead * 0.7 + d * 0.3, 0.05, 0.9);
+  };
   u.lang = 'fr-FR';
   if (frVoice) u.voice = frVoice;
   u.rate = 1.05;
@@ -381,29 +399,13 @@ function syncTrack() {
   }
 }
 
-// Au retour dans l'appli : la piste a continué (ou a été interrompue, par un appel par exemple), on s'y recale.
-function syncFromTrack() {
-  if (!run || run.finished || !run.track || trackEl.ended) return;
-  const t = trackEl.currentTime;
-  if (t >= run.track.length) return;
-  const i = run.segs.findIndex((s, k) => t < run.before[k] + s.dur);
-  if (i < 0) return;
-  const el = t - run.before[i];
-  const now = performance.now();
-  if (i > run.idx) for (let k = run.idx; k < i; k++) credit(k, Infinity);
-  if (i !== run.idx) enterSegment(i, now, false);
-  run.startedAt = now - el * 1000;
-  if (run.paused) run.pauseElapsed = el;
-  else if (trackEl.paused) pause();
-  draw();
+// Quitter l'appli (pour lancer sa musique, répondre…) ne met jamais la séance en pause : elle suit l'horloge.
+// Au retour, le timer rattrape les intervalles passés (sans sons en retard) et la piste se recale dessus.
+function catchUp() {
+  if (!run || run.finished || run.paused) return;
+  tick();
+  if (run && !run.finished && run.track) syncTrack();
 }
-
-trackEl.addEventListener('pause', () => {
-  // Pause imposée par le téléphone (appel, autre appli audio) pendant que l'appli est en arrière-plan.
-  if (!run || run.finished || run.paused || trackEl.ended || !document.hidden) return;
-  if (performance.now() - run.trackSetAt < 1000) return;
-  pause();
-});
 
 if ('mediaSession' in navigator) {
   const ms = navigator.mediaSession;
@@ -447,7 +449,7 @@ document.addEventListener('visibilitychange', () => {
   clearNotifications();
   if (run && !run.finished) {
     requestWakeLock();
-    syncFromTrack();
+    catchUp();
   }
 });
 
@@ -783,7 +785,7 @@ function bump(btn) {
 /* ================= Moteur du timer ================= */
 
 const cur = () => run.segs[run.idx];
-const segElapsed = (now = performance.now()) => (run.paused ? run.pauseElapsed : (now - run.startedAt) / 1000);
+const segElapsed = (now = clock()) => (run.paused ? run.pauseElapsed : (now - run.startedAt) / 1000);
 
 function startRun() {
   const segs = buildSegments(current.mode, current.cfg);
@@ -794,7 +796,7 @@ function startRun() {
   const before = [];
   segs.reduce((acc, s, i) => { before[i] = acc; return acc + s.dur; }, 0);
 
-  const now = performance.now();
+  const now = clock();
   run = {
     mode: current.mode,
     name: current.name || MODES[current.mode].name,
@@ -806,13 +808,14 @@ function startRun() {
     cues: new Set(), reps: 0, laps: [], result: null,
     spent: [], pauses: 0, skipped: 0,
     finished: false, timer: null,
-    track: null, trackSetAt: now, lastSyncCheck: now,
+    track: null, lastSyncCheck: now,
   };
 
   // Piste audio (générée et lancée dans le geste « Démarrer », obligatoire sur iPhone)
   if (trackEl.src) URL.revokeObjectURL(trackEl.src);
   trackEl.removeAttribute('src');
-  if (settings.sound) {
+  applyAudioSession();
+  if (settings.sound && !settings.mix) {
     try {
       run.track = buildTrack(segs, before, run.total);
       trackEl.src = run.track.url;
@@ -885,7 +888,7 @@ function enterSegment(i, at, announce = true) {
 
 function tick() {
   if (!run || run.finished) return;
-  const now = performance.now();
+  const now = clock();
   if (!run.paused) {
     run.active += now - run.lastTick;
     let seg = cur();
@@ -926,9 +929,12 @@ function cue(key, fn) {
 function cues(seg, el) {
   if (!isFinite(seg.dur)) return;
   const left = Math.ceil(seg.dur - el);
-  if (left <= 3 && left >= 1) cue('c' + left, () => { if (!trackCovers(planTime())) beep(880, 0.12); buzz(40); speak(String(left)); });
-  if (seg.dur >= 30 && left === 10) cue('10', () => speak('10 secondes'));
-  if (seg.dur >= 180 && left === 60) cue('60', () => speak('Plus qu’une minute'));
+  // La voix part un peu en avance (speechLead) pour être entendue au moment où le chiffre s'affiche.
+  const said = Math.ceil(seg.dur - el - speechLead);
+  if (left <= 3 && left >= 1) cue('c' + left, () => { if (!trackCovers(planTime())) beep(880, 0.12); buzz(40); });
+  if (said <= 3 && said >= 1) cue('v' + said, () => speak(String(said)));
+  if (seg.dur >= 30 && said === 10) cue('10', () => speak('10 secondes'));
+  if (seg.dur >= 180 && said === 60) cue('60', () => speak('Plus qu’une minute'));
   if (seg.dur >= 20 && seg.kind === 'work' && el >= seg.dur / 2) cue('half', () => speak('Mi-parcours'));
 }
 
@@ -965,7 +971,7 @@ function draw() {
 function pause() {
   if (run.paused) return;
   run.pauseElapsed = segElapsed();
-  run.active += performance.now() - run.lastTick;
+  run.active += clock() - run.lastTick;
   run.paused = true;
   run.pauses++;
   $('#run').classList.add('paused');
@@ -978,7 +984,7 @@ function resume() {
   if (!run.paused) return;
   run.stopPaused = false;
   initAudio();
-  const now = performance.now();
+  const now = clock();
   run.startedAt = now - run.pauseElapsed * 1000;
   run.lastTick = now;
   run.paused = false;
@@ -988,7 +994,7 @@ function resume() {
 }
 
 function goTo(i) {
-  const now = performance.now();
+  const now = clock();
   if (!run.paused) run.active += now - run.lastTick;
   run.lastTick = now;
   credit(run.idx, segElapsed(now));
@@ -1002,8 +1008,8 @@ function goTo(i) {
 function finish(natural = false) {
   if (!run || run.finished) return;
   const seg = cur();
-  if (!run.paused) run.active += performance.now() - run.lastTick;
-  run.lastTick = performance.now();
+  if (!run.paused) run.active += clock() - run.lastTick;
+  run.lastTick = clock();
   // Arrêtée moins de 10 s après le départ : pas une vraie séance, rien n'est enregistré.
   if (!natural && run.active < MIN_ACTIVE * 1000) return quit();
   if (seg.countUp) run.result = Math.floor(Math.min(segElapsed(), seg.dur));
