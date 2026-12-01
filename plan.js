@@ -102,8 +102,8 @@ function bilanPrev() {
 function bilanAnswers() {
   const a = bilan.a;
   return {
-    goal: GOALS[a.goal] ? a.goal : 'forme',
-    pain: (a.pain || []).filter((x) => PAINS[x]),
+    goal: Object.hasOwn(GOALS, a.goal) ? a.goal : 'forme',
+    pain: (a.pain || []).filter((x) => Object.hasOwn(PAINS, x)),
     exp: ['jamais', 'peu', 'regulier'].includes(a.exp) ? a.exp : 'jamais',
     days: clamp(+a.days || 3, 2, 4), minutes: [45, 60, 75].includes(+a.minutes) ? +a.minutes : 60, weeks: [4, 8, 12].includes(+a.weeks) ? +a.weeks : 8,
   };
@@ -304,14 +304,14 @@ const planOver = () => coach.plan.done >= coach.plan.weeks * coach.plan.days;
 const checkDue = () => { const p = coach.plan; return p && p.done > 0 && p.done % p.days === 0 && !planOver() && !p.checks[planWeek(p.done)]; };
 
 function cleanPlan(p) {
-  if (!p || !GOALS[p.goal]) return null;
+  if (!p || !Object.hasOwn(GOALS, p.goal)) return null;
   return {
-    goal: p.goal, pain: (Array.isArray(p.pain) ? p.pain : []).filter((x) => PAINS[x]),
+    goal: p.goal, pain: (Array.isArray(p.pain) ? p.pain : []).filter((x) => Object.hasOwn(PAINS, x)),
     exp: ['jamais', 'peu', 'regulier'].includes(p.exp) ? p.exp : 'jamais',
     days: clamp(Math.round(+p.days) || 3, 2, 4), minutes: [45, 60, 75].includes(+p.minutes) ? +p.minutes : 60,
     weeks: [4, 8, 12].includes(+p.weeks) ? +p.weeks : 8, start: num(p.start, 0, 1e13),
     done: Math.round(num(p.done, 0, 200)), adjust: Math.round(num(p.adjust, -2, 1)),
-    checks: p.checks && typeof p.checks === 'object' ? p.checks : {},
+    checks: Object.fromEntries(Object.entries(p.checks && typeof p.checks === 'object' ? p.checks : {}).filter(([k]) => /^\d+$/.test(k)).map(([k, v]) => [k, { feel: String(v?.feel ?? ''), pain: String(v?.pain ?? '') }])),
   };
 }
 coach.plan = cleanPlan(coach.plan);
