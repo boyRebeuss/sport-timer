@@ -139,7 +139,7 @@ const store = {
 /* ================= Journal des erreurs ================= */
 
 // Plantages envoyés au site d'information (page /admin de l'organisateur) : message, écran et type d'appareil seulement.
-const APP_VERSION = '2.2';
+const APP_VERSION = '2.3';
 const SITE = 'https://sport-timer-2iv.pages.dev';
 
 function deviceId() {
@@ -645,9 +645,9 @@ function sessionStats(s) {
   const st = [[fmt(s.active), 'Durée active']];
   if (s.wall != null && s.wall - s.active >= 5) st.push([fmt(s.wall), 'Durée avec les pauses']);
   if (s.coach) {
-    st.push([s.coach.sets, s.coach.sets > 1 ? 'Séries' : 'Série']);
+    if (s.coach.sets) st.push([s.coach.sets, s.coach.sets > 1 ? 'Séries' : 'Série']);
     if (s.coach.tonnage) st.push([`${s.coach.tonnage.toLocaleString('fr-FR')} kg`, 'Charge totale soulevée']);
-    if (s.work) st.push([fmt(s.work), 'Cardio']);
+    if (s.work) st.push([fmt(s.work), 'Temps chronométré (cardio, gainage)']);
   } else if (s.work) st.push([fmt(s.work), 'Temps d’effort']);
   if (s.rest) st.push([fmt(s.rest), 'Temps de repos']);
   if (s.intervals) st.push([`${s.intervals.done}/${s.intervals.total}`, 'Intervalles d’effort']);

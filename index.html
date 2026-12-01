@@ -49,7 +49,7 @@
     </div>
     <p id="settings-note" class="note warn" hidden></p>
     <p class="note">Quitter l’appli ne met pas la séance en pause : le minuteur continue et se recale à votre retour. Avec « Garder ma musique », les sons ne sont joués que quand l’appli est à l’écran (l’écran reste allumé) ; sans, les bips continuent écran verrouillé mais coupent la musique. La voix et les vibrations ne marchent que quand l’appli est ouverte.</p>
-    <p class="note"><a class="link" href="https://sport-timer-2iv.pages.dev/?depuis=web&amp;version=2.2#avis" target="_blank" rel="noopener">💬 Donner mon avis · Infos sur l’appli</a></p>
+    <p class="note"><a class="link" href="https://sport-timer-2iv.pages.dev/?depuis=web&amp;version=2.3#avis" target="_blank" rel="noopener">💬 Donner mon avis · Infos sur l’appli</a></p>
   </section>
 
   <!-- Configuration -->
@@ -210,6 +210,7 @@
     <h3>Mon niveau
       <span class="seg"><button data-action="coach-level" data-level="debutant" id="coach-seg-debutant">Débutant</button><button data-action="coach-level" data-level="intermediaire" id="coach-seg-intermediaire">Intermédiaire</button></span></h3>
     <p id="coach-level-desc" class="muted desc"></p>
+    <p class="note level-note">Changer de niveau garde vos charges ; chaque niveau a sa propre suite A, B, C.</p>
     <h3>Mon profil</h3>
     <div class="card">
       <div class="field"><span class="field-label">Poids de corps</span>
@@ -229,6 +230,9 @@
     <h3>Cardio sur machine</h3>
     <div id="coach-cardio" class="list"></div>
     <p class="note">Pour un jour sans musculation, ou en plus d’une séance courte.</p>
+    <h3>Mes charges</h3>
+    <div id="coach-loads" class="card"></div>
+    <p class="note">À chaque série, notez la charge et les répétitions réussies. Quand toutes les séries atteignent le haut de la fourchette, l’appli vous propose d’augmenter la charge la fois suivante.</p>
     <h3>Les mots de la salle</h3>
     <div class="card lexique">
       <details><summary>Série, répétition, repos</summary><p>Une <b>répétition</b> est un mouvement complet (descendre puis remonter). Une <b>série</b> est un groupe de répétitions enchaînées sans s’arrêter, par exemple 12. Le <b>repos</b> est la pause entre deux séries, pour récupérer. « 3 séries × 10 à 12 » veut dire : 3 fois 10 à 12 répétitions, avec un repos entre chaque.</p></details>
@@ -241,9 +245,6 @@
       <details><summary>Les noms des muscles</summary><p><b>Pectoraux</b> : la poitrine. <b>Dorsaux</b> : les grands muscles du dos, sous les bras. <b>Trapèzes</b> : haut du dos et cou. <b>Biceps</b> : avant du bras. <b>Triceps</b> : arrière du bras. <b>Quadriceps</b> : avant des cuisses. <b>Ischio-jambiers</b> : arrière des cuisses. <b>Fessiers</b>, <b>mollets</b> : comme leur nom l’indique.</p></details>
     </div>
 
-    <h3>Mes charges</h3>
-    <div id="coach-loads" class="card"></div>
-    <p class="note">À chaque série, notez la charge et les répétitions réussies. Quand toutes les séries atteignent le haut de la fourchette, l’appli vous propose d’augmenter la charge la fois suivante.</p>
   </section>
 
   <!-- Détail d'une séance de coaching -->
@@ -262,45 +263,36 @@
   <!-- Séance de coaching en cours -->
   <section id="coach-run" class="screen" hidden>
     <header class="topbar">
-      <button class="icon-btn" data-action="coach-stop" aria-label="Arrêter">✕</button>
-      <div id="coach-run-title" class="run-title"></div>
+      <button class="icon-btn" data-action="coach-stop" aria-label="Arrêter la séance">✕</button>
+      <div class="run-title coach-title"><span id="coach-run-title"></span><small id="coach-progress"></small></div>
       <button class="icon-btn" id="coach-mute" data-action="coach-mute" aria-label="Couper le son">🔊</button>
     </header>
-    <div class="coach-progress"><span id="coach-progress"></span><div class="bar"><div id="coach-bar"></div></div></div>
+    <div class="bar coach-bar"><div id="coach-bar"></div></div>
 
     <!-- Série à faire -->
     <div class="cv cv-set">
       <div class="cs-head">
         <div id="cs-set" class="cs-set"></div>
         <h2 id="cs-name" class="cs-name"></h2>
-        <div id="cs-equip" class="muted"></div>
         <p id="cs-what" class="cs-what"></p>
+        <div id="cs-target" class="cs-target"></div>
       </div>
-      <div class="cs-target"><span id="cs-target"></span></div>
       <p id="cs-advice" class="cs-advice"></p>
       <p id="cs-last" class="cs-last"></p>
-      <div class="card cs-inputs">
-        <div class="field">
-          <span class="field-label" id="cs-kg-label">Charge</span>
-          <div class="stepper">
-            <button data-action="coach-kg" data-step="-1" aria-label="Moins lourd">−</button>
-            <label class="kg-box"><input id="cs-kg" type="text" inputmode="decimal" autocomplete="off" aria-label="Charge en kg"><span>kg</span></label>
-            <button data-action="coach-kg" data-step="1" aria-label="Plus lourd">+</button>
-          </div>
-        </div>
-        <div class="field">
-          <span class="field-label">Répétitions faites</span>
-          <div class="stepper">
-            <button data-action="coach-reps" data-step="-1" aria-label="Une de moins">−</button>
-            <output id="cs-reps">10</output>
-            <button data-action="coach-reps" data-step="1" aria-label="Une de plus">+</button>
-          </div>
+      <div class="cs-box" id="cs-kg-box">
+        <div class="cs-box-label" id="cs-kg-label">Charge</div>
+        <div class="kg-row">
+          <button class="big-step" data-action="coach-kg" data-step="-1" aria-label="Moins lourd">−</button>
+          <label class="kg-box big"><input id="cs-kg" type="text" inputmode="decimal" autocomplete="off" aria-label="Charge en kg"><span>kg</span></label>
+          <button class="big-step" data-action="coach-kg" data-step="1" aria-label="Plus lourd">+</button>
         </div>
       </div>
-      <p id="cs-missing" class="cs-missing" hidden>Indiquez la charge utilisée pour que l’appli suive vos progrès.</p>
-      <button class="primary big" data-action="coach-set-done">Série faite ✓</button>
-      <details class="cs-tip"><summary>Comment bien le faire</summary><p id="cs-tip"></p></details>
-      <button class="link" data-action="coach-skip-ex">Passer cet exercice (machine prise…)</button>
+      <div class="cs-box">
+        <div class="cs-box-label">Répétitions faites <small>touchez le nombre</small></div>
+        <div id="cs-reps-grid" class="reps-grid"></div>
+      </div>
+      <p id="cs-missing" class="cs-missing" hidden></p>
+      <details class="cs-tip" id="cs-tipbox"><summary>Comment bien le faire</summary><p id="cs-what2"></p><p id="cs-tip"></p><p id="cs-equip" class="muted"></p></details>
     </div>
 
     <!-- Avant un bloc cardio ou gainage -->
@@ -308,11 +300,9 @@
       <div class="cs-head">
         <div class="cs-set">À suivre</div>
         <h2 id="cr-name" class="cs-name"></h2>
-        <div id="cr-machine" class="muted"></div>
+        <div id="cr-machine" class="cr-machine"></div>
       </div>
       <p id="cr-phases" class="cr-phases"></p>
-      <button class="primary big light" data-action="coach-go">C’est parti</button>
-      <button class="link" data-action="coach-skip-ex">Passer ce bloc</button>
     </div>
 
     <!-- Repos ou bloc chronométré -->
@@ -331,6 +321,7 @@
           <div id="ct-paused" class="paused-tag" hidden>PAUSE</div>
         </div>
       </div>
+      <div id="ct-fix" class="ct-fix" hidden><span id="ct-fix-text"></span><button class="fix-btn" data-action="coach-fix">Corriger</button></div>
       <div id="ct-feel" class="ct-feel" hidden>
         <span>Cette série était…</span>
         <div class="row">
@@ -341,12 +332,31 @@
       </div>
       <div id="ct-next" class="next"></div>
       <div id="ct-total" class="next small"></div>
-      <div class="row ct-rest-btns">
-        <button class="pill" data-action="coach-rest-add" data-d="-15">−15 s</button>
-        <button class="pill" data-action="coach-rest-add" data-d="15">+15 s</button>
+    </div>
+
+    <!-- Barre d'action : toujours au même endroit, en bas -->
+    <div class="coach-actions">
+      <div class="ca ca-set">
+        <button class="primary big" data-action="coach-set-done">Série faite ✓</button>
+        <div class="row">
+          <button class="ghost" id="ca-later" data-action="coach-later">Plus tard <small>machine prise</small></button>
+          <button class="ghost" id="ca-skip-set" data-action="coach-skip-ex">Passer l’exercice</button>
+        </div>
       </div>
-      <div class="row">
-        <button class="pill solid" data-action="coach-skip">Passer</button>
+      <div class="ca ca-ready">
+        <button class="primary big light" data-action="coach-go">C’est parti</button>
+        <div class="row"><button class="ghost" data-action="coach-skip-ex">Passer ce bloc</button></div>
+      </div>
+      <div class="ca ca-timer">
+        <div class="ctrl-row">
+          <button class="ctrl rest-only" data-action="coach-rest-add" data-d="-15" aria-label="15 secondes de moins">−15 s</button>
+          <button class="ctrl play" data-action="coach-toggle" aria-label="Pause ou reprise">
+            <svg viewBox="0 0 24 24" class="ico-pause"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+            <svg viewBox="0 0 24 24" class="ico-play"><path d="M7 4v16l13-8z"/></svg>
+          </button>
+          <button class="ctrl rest-only" data-action="coach-rest-add" data-d="15" aria-label="15 secondes de plus">+15 s</button>
+        </div>
+        <button class="pill solid wide" id="ca-skip" data-action="coach-skip">Passer</button>
       </div>
     </div>
 
@@ -355,7 +365,7 @@
         <h3>Séance en pause</h3>
         <button class="primary big" data-action="coach-resume">Reprendre</button>
         <button class="ghost big" data-action="coach-finish">Terminer et enregistrer</button>
-        <button class="link danger" data-action="coach-quit">Quitter sans enregistrer</button>
+        <button class="link danger" id="coach-quit-btn" data-action="coach-quit">Quitter sans enregistrer</button>
       </div>
     </div>
   </section>
