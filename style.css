@@ -642,3 +642,12 @@ button.item { width: 100%; }
 .bilan-q:focus { outline: none; }
 .plan-wk { display: block; font-size: 15px; color: #c4c9d4; margin-top: 2px; }
 .bilan-opt .item-title, .plan-sess .item-title { white-space: normal; }
+/* Petits écrans (≈ iPhone SE) : la barre d'action suit le contenu au lieu de le recouvrir. */
+@media (max-height: 600px) {
+  .coach-actions { position: static; }
+  .coach-actions .primary.big { min-height: 56px; }
+}
+/* Zones à toucher d'au moins 44 px */
+#coach .seg button, #coach-detail .seg button { min-height: 44px; }
+.link-btn { display: inline-flex; align-items: center; min-height: 44px; }
+.bilan-end .ghost { min-height: 48px; }
