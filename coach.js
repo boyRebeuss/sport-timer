@@ -151,6 +151,12 @@ const CARDIO = [
 /* ================= État ================= */
 
 const coach = { level: 'debutant', next: { debutant: 0, intermediaire: 0 }, log: {}, ...store.get('coach', {}) };
+if (!PROGRAMS[coach.level]) coach.level = 'debutant'; // mémoire abîmée : on repart en débutant
+
+// Nombres relus de la mémoire de l'appareil : jamais autre chose qu'un nombre raisonnable.
+const num = (v, min, max) => clamp(Number(v) || 0, min, max);
+const cleanSets = (sets) => (Array.isArray(sets) ? sets : []).map((x) => ({ kg: num(x?.kg, 0, 1000), reps: num(x?.reps, 0, 99) }));
+
 const saveCoach = () => store.set('coach', coach);
 let cr = null; // séance de coaching en cours
 
@@ -337,9 +343,14 @@ function restoreRun() {
   const def = findSessionDef(r.key);
   if (!def || Date.now() - r.saved > 4 * 3600e3) return localStorage.removeItem(RUN_KEY);
   startCoach(r.key, false);
-  Object.assign(cr, { done: r.done, input: r.input || {}, start: r.start, pausedTotal: r.pausedTotal || 0 });
-  if (r.step >= cr.steps.length) return finishCoach(true);
-  cr.i = r.step;
+  const done = cr.def.items.map((it, i) => (it.type === 'force' ? cleanSets(r.done?.[i]) : num(r.done?.[i], 0, 36000)));
+  Object.assign(cr, {
+    done, input: { kg: num(r.input?.kg, 0, 1000), reps: num(r.input?.reps, 1, 99) },
+    start: num(r.start, 0, Date.now()) || Date.now(), pausedTotal: num(r.pausedTotal, 0, 864e5),
+  });
+  const step = Math.floor(num(r.step, 0, cr.steps.length));
+  if (step >= cr.steps.length) return finishCoach(true);
+  cr.i = r.step = step;
   const st = cr.steps[r.step];
   if (crItem().type === 'force' && st.set > 1) setView('set'); else enterStep(r.step, false);
 }
@@ -482,7 +493,7 @@ function drawCoach() {
 
 function setDone() {
   const it = crItem(), st = cr.steps[cr.i];
-  const kg = Math.max(0, parseFloat(String($('#cs-kg').value).replace(',', '.')) || 0);
+  const kg = num(parseFloat(String($('#cs-kg').value).replace(',', '.')), 0, 1000);
   if (!kg && !EX[it.ex].bw) {
     $('#cs-kg').focus();
     $('#cs-kg-label').closest('.field').classList.add('missing');
@@ -616,8 +627,8 @@ function coachSummaryHtml(s) {
   const rows = s.coach.exercises.map((e) => {
     const kgs = [...new Set(e.sets.map((x) => x.kg))];
     const sets = e.sets.map((x) => (kgs.length === 1 ? x.reps : `${x.reps}×${String(x.kg).replace('.', ',')}`)).join(' · ');
-    return `<div class="field"><span class="field-label">${esc(e.name)}<small>${sets} rép.</small></span><b>${kgs.length === 1 ? (kgs[0] ? fkg(kgs[0]) : 'Corps') : ''}</b></div>`;
-  }).concat(s.coach.cardio.map((c) => `<div class="field"><span class="field-label">${esc(c.name)}</span><b>${fmt(c.sec)}</b></div>`));
+    return `<div class="field"><span class="field-label">${esc(e.name)}<small>${esc(sets)} rép.</small></span><b>${kgs.length === 1 ? (kgs[0] ? esc(fkg(kgs[0])) : 'Corps') : ''}</b></div>`;
+  }).concat(s.coach.cardio.map((c) => `<div class="field"><span class="field-label">${esc(c.name)}</span><b>${esc(fmt(c.sec))}</b></div>`));
   return rows.length ? `<h3>Exercices</h3><div class="card">${rows.join('')}</div>` : '';
 }
 
@@ -682,7 +693,7 @@ document.addEventListener('click', (e) => {
 $('#cs-kg').addEventListener('input', (e) => {
   $('#cs-kg-label').closest('.field').classList.remove('missing');
   $('#cs-missing').hidden = true;
-  if (cr) cr.input.kg = Math.max(0, parseFloat(String(e.target.value).replace(',', '.')) || 0);
+  if (cr) cr.input.kg = num(parseFloat(String(e.target.value).replace(',', '.')), 0, 1000);
 });
 
 document.addEventListener('visibilitychange', () => {

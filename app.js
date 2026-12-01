@@ -639,7 +639,7 @@ function renderCalendar() {
 
 /* ================= Détail d'une séance ================= */
 
-const statsHtml = (stats) => stats.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+const statsHtml = (stats) => stats.map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
 
 function sessionStats(s) {
   const st = [[fmt(s.active), 'Durée active']];
