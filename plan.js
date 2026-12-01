@@ -21,7 +21,8 @@ const BILAN = [
     opts: Object.entries(GOALS).map(([v, g]) => [v, g.name, g.desc]) },
   { id: 'pain', multi: true, q: 'Avez-vous mal quelque part ?', help: 'Une gêne ou une douleur qui revient quand vous bougez. Plusieurs réponses possibles.',
     opts: [['dos', 'Au dos'], ['genoux', 'Aux genoux'], ['epaules', 'Aux épaules'], ['aucune', 'Nulle part']] },
-  { id: 'alert', when: (a) => a.pain?.length, q: 'Cette douleur est-elle forte, récente (moins de 6 semaines), vous réveille-t-elle la nuit, ou descend-elle dans une jambe ou un bras ?',
+  { id: 'alert', when: (a) => a.pain?.some((x) => x !== 'aucune'), // pas de question sur « cette douleur » après « Nulle part »
+    q: 'Cette douleur est-elle forte, récente (moins de 6 semaines), vous réveille-t-elle la nuit, ou descend-elle dans une jambe ou un bras ?',
     help: 'Ces signes demandent l’avis d’un professionnel avant de s’entraîner.',
     opts: [['non', 'Non', 'Une gêne connue, supportable, qui ne s’aggrave pas'], ['oui', 'Oui, au moins un de ces signes']] },
   { id: 'exp', q: 'Avez-vous déjà fait de la musculation ?',

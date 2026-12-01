@@ -11,7 +11,7 @@ const FIELDS = {
   setRest:   { label: 'Repos entre séries', type: 'time', min: 0, max: 900 },
   interval:  { label: 'Toutes les', type: 'time', min: 10, max: 900 },
   duration:  { label: 'Durée', type: 'time', min: 10, max: 7200 },
-  cap:       { label: 'Time cap', hint: '0 = sans limite', type: 'time', min: 0, max: 7200 },
+  cap:       { label: 'Temps limite', hint: '0 = sans limite', type: 'time', min: 0, max: 7200 },
   roundRest: { label: 'Repos entre tours', type: 'time', min: 0, max: 900 },
   cooldown:  { label: 'Retour au calme', type: 'time', min: 0, max: 1800 },
 };
@@ -32,19 +32,19 @@ const MODES = {
     defaults: { prepare: 10, work: 20, rest: 10, rounds: 4, sets: 4, setRest: 90, cooldown: 0 },
   },
   emom: {
-    name: 'EMOM', icon: '⏱️', color: '#eab308', desc: 'Every Minute On the Minute',
+    name: 'EMOM', icon: '⏱️', color: '#eab308', deep: '#a16207', desc: 'Un exercice à chaque minute',
     long: 'Démarrez l’exercice au début de chaque intervalle ; le temps restant sert de repos.',
     fields: ['prepare', 'interval', 'rounds'],
     defaults: { prepare: 10, interval: 60, rounds: 10 },
   },
   amrap: {
-    name: 'AMRAP', icon: '🔁', color: '#22c55e', desc: 'Max de tours dans le temps',
-    long: 'As Many Rounds As Possible : enchaînez un maximum de tours. Comptez-les d’un tap.',
+    name: 'AMRAP', icon: '🔁', color: '#22c55e', deep: '#15803d', desc: 'Max de tours dans le temps',
+    long: 'As Many Rounds As Possible : enchaînez un maximum de tours. Comptez-les d’un appui.',
     fields: ['prepare', 'duration'],
     defaults: { prepare: 10, duration: 720 },
   },
   fortime: {
-    name: 'For Time', icon: '🏁', color: '#3b82f6', desc: 'Chrono avec time cap',
+    name: 'For Time', icon: '🏁', color: '#3b82f6', deep: '#1d4ed8', desc: 'Chrono avec temps limite',
     long: 'Terminez le travail le plus vite possible et enregistrez vos temps de passage.',
     fields: ['prepare', 'cap'],
     defaults: { prepare: 10, cap: 0 },
@@ -69,7 +69,7 @@ const MODES = {
     },
   },
   countdown: {
-    name: 'Minuteur', icon: '⏳', color: '#14b8a6', desc: 'Compte à rebours simple',
+    name: 'Minuteur', icon: '⏳', color: '#14b8a6', deep: '#0f766e', desc: 'Compte à rebours simple',
     long: 'Un simple compte à rebours, avec bips sur les dernières secondes.',
     fields: ['duration'],
     defaults: { duration: 300 },
@@ -80,12 +80,14 @@ const MODES = {
 const OTHER_MODES = { coach: { name: 'Coaching salle', icon: '💪', color: '#0ea5e9', fields: [] } };
 const modeOf = (k) => MODES[k] ?? OTHER_MODES[k];
 
+// Couleurs de phase assez profondes pour que le texte clair se lise dessus (contraste d'au moins 4,5).
+// Les mêmes servent au coaching (KIND_COLOR dans coach.js) et à la feuille de style (--work, --rest).
 const PHASES = {
-  prepare:  { label: 'Préparation', color: '#f59e0b' },
-  work:     { label: 'Effort', color: '#ef4444' },
-  rest:     { label: 'Repos', color: '#16a34a' },
-  setRest:  { label: 'Récupération', color: '#2563eb' },
-  cooldown: { label: 'Retour au calme', color: '#7c3aed' },
+  prepare:  { label: 'Préparation', color: '#b45309' },
+  work:     { label: 'Effort', color: '#c81e1e' },
+  rest:     { label: 'Repos', color: '#15803d' },
+  setRest:  { label: 'Récupération', color: '#1d4ed8' },
+  cooldown: { label: 'Retour au calme', color: '#6d28d9' },
 };
 
 const RING_C = 2 * Math.PI * 90;
@@ -139,7 +141,7 @@ const store = {
 /* ================= Journal des erreurs ================= */
 
 // Plantages envoyés au site d'information (page /admin de l'organisateur) : message, écran et type d'appareil seulement.
-const APP_VERSION = '2.4';
+const APP_VERSION = '2.5';
 const SITE = 'https://sport-timer-2iv.pages.dev';
 
 function deviceId() {
@@ -199,7 +201,7 @@ let muted = false;
 function buildSegments(mode, c) {
   const segs = [];
   const add = (kind, dur, extra = {}) => { if (dur > 0) segs.push({ kind, dur, ...extra }); };
-  const color = MODES[mode].color;
+  const color = MODES[mode].deep || MODES[mode].color; // fond de l'écran de séance : version foncée de la couleur du mode
 
   add('prepare', c.prepare || 0, { say: 'Préparez-vous' });
 
@@ -655,7 +657,7 @@ function sessionStats(s) {
     st.push([s.reps, 'Rounds']);
     if (s.reps) st.push([fmt(Math.round((s.work || s.active) / s.reps)), 'Moyenne / round']);
   }
-  if (s.result != null) st.push([fmt(s.result), s.capped ? 'Time cap atteint' : 'Temps final']);
+  if (s.result != null) st.push([fmt(s.result), s.capped ? 'Temps limite atteint' : 'Temps final']);
   if (s.laps?.length) st.push([s.laps.length, s.laps.length > 1 ? 'Tours notés' : 'Tour noté']);
   if (s.complete === false && s.progress != null) st.push([`${s.progress} %`, 'De la séance prévue']);
   if (s.pauses) st.push([s.pauses, s.pauses > 1 ? 'Pauses' : 'Pause']);
@@ -890,7 +892,7 @@ function enterSegment(i, at, announce = true) {
   const n = run.segs[i + 1];
   $('#next').textContent = n
     ? `Ensuite : ${n.label || PHASES[n.kind].label}${isFinite(n.dur) ? ' · ' + fmt(n.dur) : ''}`
-    : 'Dernier intervalle';
+    : run.segs.length > 1 ? 'Dernier intervalle' : '';
 
   $('#counter').hidden = !seg.reps;
   $('#laps-box').hidden = !seg.laps;

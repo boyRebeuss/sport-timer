@@ -146,7 +146,7 @@ const kgStep = (exId) => START[exId]?.[2] ?? (EX[exId].inc >= 5 ? 5 : EX[exId].i
 /* ================= Blocs chronométrés (cardio, gainage) ================= */
 // Phases : [nom, secondes, type, consigne]. Types : warm (échauffement), hard (fort), easy (facile), steady (soutenu), cool (retour au calme).
 // Un cran plus foncées que celles du minuteur : le texte blanc reste lisible de loin.
-const KIND_COLOR = { warm: '#b45309', hard: '#dc2626', easy: '#15803d', steady: '#1d4ed8', cool: '#6d28d9' };
+const KIND_COLOR = { warm: '#b45309', hard: '#c81e1e', easy: '#15803d', steady: '#1d4ed8', cool: '#6d28d9' };
 const COACH_COLOR = '#0ea5e9';
 
 const repeat = (n, ...phases) => Array.from({ length: n }, () => phases).flat();
@@ -492,7 +492,7 @@ function phaseSummary(it) {
   const same = hard.every((p) => p[1] === hard[0][1]);
   return same && hard.length > 1 && easy
     ? `${hard.length} × (${fmtDur(hard[0][1])} ${hard[0][0].toLowerCase()} / ${fmtDur(easy[1])} ${easy[0].toLowerCase()})`
-    : `${hard.length} effort${hard.length > 1 ? 's' : ''}`;
+    : hard.length > 1 ? `${hard.length} efforts` : 'en continu';
 }
 
 /* ================= Séance guidée ================= */
@@ -623,7 +623,7 @@ function setView(v, at) {
   el.dataset.view = v;
   el.classList.remove('paused');
   cr.pausedAt = null;
-  $('#coach-progress').textContent = `Étape ${cr.i + 1} / ${cr.steps.length}`;
+  $('#coach-progress').textContent = `Étape ${cr.i + 1} sur ${cr.steps.length}`;
   $('#coach-bar').style.width = `${(cr.i / cr.steps.length) * 100}%`;
 
   if (v === 'set') {
@@ -641,7 +641,7 @@ function setView(v, at) {
     $('#cs-advice').textContent = first ? a.text : '';
     $('#cs-advice').hidden = !first;
     $('#cs-advice').classList.toggle('up', !!a.up);
-    $('#cs-kg-label').innerHTML = ex.bw ? 'Lest <small>0 = poids du corps</small>' : `Charge${ex.side ? ' <small>par haltère</small>' : ''}`;
+    $('#cs-kg-label').innerHTML = ex.bw ? 'Poids ajouté <small>0 = sans poids</small>' : `Charge${ex.side ? ' <small>par haltère</small>' : ''}`;
     showKg(cr.input.kg);
     $('#cs-kg').placeholder = ex.bw ? '0' : '—';
     $('#cs-kg-box').classList.remove('missing');
@@ -674,11 +674,11 @@ function setView(v, at) {
   } else if (v === 'ready') {
     el.style.setProperty('--phase', KIND_COLOR[it.phases[0][2]]);
     $('#cr-name').textContent = it.name;
-    $('#cr-machine').textContent = `${it.machine} · ${fmtTotal(blockSec(it))}`;
+    // Le nom du bloc contient souvent déjà la machine (« Échauffement · Vélo ») : on ne la répète pas.
+    $('#cr-machine').textContent = it.name.includes(it.machine) ? fmtTotal(blockSec(it)) : `${it.machine} · ${fmtTotal(blockSec(it))}`;
     $('#cr-phases').innerHTML = it.phases.length > 1 ? esc(phaseSummary(it)) + '<br>' + esc(it.phases.find((p) => p[2] === 'hard' || p[2] === 'steady')?.[3] || '') : esc(it.phases[0][3] || '');
   } else if (v === 'timer') {
     cr.blockStart = at ?? clock();
-    $('#ca-skip').textContent = 'Partie suivante';
     enterPhase(0, cr.blockStart, at == null);
     blockTrack();
   }
@@ -710,7 +710,8 @@ function enterPhase(p, at = clock(), announce = true) {
   $('#ct-label').textContent = ph[0];
   $('#ct-hint').textContent = ph[3] || '';
   const n = it.phases[p + 1];
-  $('#ct-next').textContent = n ? `Ensuite : ${n[0]} · ${fmt(n[1])}` : 'Dernière partie';
+  $('#ct-next').textContent = n ? `Ensuite : ${n[0]} · ${fmt(n[1])}` : it.phases.length > 1 ? 'Dernière partie' : '';
+  $('#ca-skip').textContent = n ? 'Partie suivante' : 'Terminer ce bloc';
   if (announce) {
     const hard = ph[2] === 'hard' || ph[2] === 'steady';
     if (!cr.track) beep(hard ? 1175 : 660, 0.5);
@@ -998,8 +999,10 @@ function coachSummaryHtml(s) {
   if (!s.coach) return '';
   const rows = s.coach.exercises.map((e) => {
     const kgs = [...new Set(e.sets.map((x) => x.kg))];
-    const sets = e.sets.map((x) => (kgs.length === 1 ? `${x.reps}` : `${x.reps} × ${fkg(x.kg)}`)).join(' · ');
-    return `<div class="field"><span class="field-label">${esc(e.name)}<small>${esc(sets)} (répétitions)</small></span><b>${kgs.length === 1 ? (kgs[0] ? esc(fkg(kgs[0])) : 'Corps') : ''}</b></div>`;
+    const sets = kgs.length === 1
+      ? `${plural(e.sets.length, 'série')} : ${e.sets.map((x) => x.reps).join(', ')} rép.`
+      : e.sets.map((x) => `${x.reps} × ${x.kg ? fkg(x.kg) : 'poids du corps'}`).join(' · ');
+    return `<div class="field"><span class="field-label">${esc(e.name)}<small>${esc(sets)}</small></span><b>${kgs.length === 1 ? (kgs[0] ? esc(fkg(kgs[0])) : 'Corps') : ''}</b></div>`;
   }).concat(s.coach.cardio.map((c) => `<div class="field"><span class="field-label">${esc(c.name)}</span><b>${esc(fmt(c.sec))}</b></div>`));
   if (Array.isArray(s.coach.skipped) && s.coach.skipped.length) {
     rows.push(`<div class="field"><span class="field-label">Non fait<small>${esc(s.coach.skipped.join(', '))}</small></span></div>`);

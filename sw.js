@@ -1,4 +1,4 @@
-const CACHE = 'sport-timer-v19';
+const CACHE = 'sport-timer-v20';
 const ASSETS = ['./', './index.html', './style.css', './app.js', './coach.js', './plan.js', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
