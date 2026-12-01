@@ -1,0 +1,658 @@
+'use strict';
+// Coaching salle : programmes corps entier (débutant, intermédiaire), cardio sur machines et suivi des charges.
+// S'appuie sur app.js (sons, voix, calendrier, réglages), chargé avant.
+
+/* ================= Exercices ================= */
+// inc = progression proposée (kg) ; bw = poids du corps (la charge est un lest, 0 par défaut) ; side = par côté.
+const EX = {
+  presse:       { name: 'Presse à cuisses', equip: 'Machine', inc: 5, tip: 'Pieds largeur d’épaules au milieu du plateau. Descendez jusqu’à 90° aux genoux, poussez par les talons sans verrouiller les genoux en haut.' },
+  pecMachine:   { name: 'Développé poitrine à la machine', equip: 'Machine', inc: 5, tip: 'Dos collé au dossier, poignées à hauteur du milieu de la poitrine. Poussez en soufflant, revenez lentement sans laisser claquer les charges.' },
+  tirageVert:   { name: 'Tirage vertical', equip: 'Poulie haute, barre large', inc: 5, tip: 'Mains un peu plus larges que les épaules. Tirez la barre vers le haut de la poitrine, coudes vers le bas, sans balancer le buste.' },
+  legCurl:      { name: 'Leg curl', equip: 'Machine (assis ou allongé)', inc: 5, tip: 'Genoux alignés avec l’axe de la machine. Ramenez les talons vers les fesses, remontez lentement.' },
+  elevLat:      { name: 'Élévations latérales', equip: 'Haltères', inc: 1, tip: 'Bras presque tendus, montez les haltères sur les côtés jusqu’à hauteur d’épaules, sans hausser les épaules ni balancer.' },
+  goblet:       { name: 'Squat goblet', equip: 'Un haltère ou kettlebell', inc: 2, tip: 'Haltère tenu contre la poitrine. Descendez en poussant les fesses en arrière, dos droit, genoux dans l’axe des pieds.' },
+  rowPoulie:    { name: 'Rowing assis à la poulie', equip: 'Poulie basse, poignée serrée', inc: 5, tip: 'Buste droit, tirez la poignée vers le nombril en serrant les omoplates. Revenez sans arrondir le dos.' },
+  epaulesMach:  { name: 'Développé épaules à la machine', equip: 'Machine', inc: 5, tip: 'Dos collé au dossier, poignées à hauteur des oreilles. Poussez vers le haut sans cambrer le bas du dos.' },
+  legExt:       { name: 'Leg extension', equip: 'Machine', inc: 5, tip: 'Tendez les jambes en contrôlant, marquez une seconde en haut, redescendez lentement.' },
+  curl:         { name: 'Curl biceps', equip: 'Haltères', inc: 1, tip: 'Coudes collés au corps, montez sans balancer le buste, redescendez lentement.' },
+  triceps:      { name: 'Extension triceps à la poulie', equip: 'Poulie haute, corde', inc: 2.5, tip: 'Coudes fixes le long du corps, poussez la corde vers le bas et écartez les mains en fin de mouvement.' },
+  rdl:          { name: 'Soulevé de terre jambes tendues', equip: 'Haltères', inc: 2, tip: 'Genoux légèrement fléchis. Descendez les haltères le long des cuisses en poussant les fesses en arrière, dos bien plat. Remontez en serrant les fessiers.' },
+  pompes:       { name: 'Pompes', equip: 'Poids du corps', bw: true, inc: 0, tip: 'Mains sous les épaules, corps gainé en planche. Trop dur : posez les genoux. Trop facile : pieds surélevés.' },
+  rowHaltere:   { name: 'Rowing un bras', equip: 'Haltère et banc', inc: 2, side: true, tip: 'Un genou et une main sur le banc, dos plat. Tirez l’haltère vers la hanche, coude près du corps.' },
+  fentes:       { name: 'Fentes marchées', equip: 'Haltères', inc: 2, side: true, tip: 'Grand pas en avant, le genou arrière frôle le sol, buste droit. Poussez sur le talon avant pour avancer.' },
+  crunch:       { name: 'Crunch', equip: 'Tapis', bw: true, inc: 0, tip: 'Bas du dos au sol, enroulez le haut du dos en soufflant, sans tirer sur la nuque.' },
+  squat:        { name: 'Squat à la barre', equip: 'Barre, cage à squat', inc: 5, tip: 'Barre sur le haut du dos, pieds largeur d’épaules. Descendez cuisses parallèles au sol, dos droit, genoux vers l’extérieur. Réglez les sécurités de la cage.' },
+  bench:        { name: 'Développé couché', equip: 'Barre, banc', inc: 2.5, tip: 'Omoplates serrées, pieds au sol. Descendez la barre au bas de la poitrine, coudes à 45°, poussez en soufflant. Avec un partenaire ou des sécurités.' },
+  rowBarre:     { name: 'Rowing barre', equip: 'Barre', inc: 2.5, tip: 'Buste penché à 45°, dos plat. Tirez la barre vers le nombril, coudes le long du corps.' },
+  epaulesHalt:  { name: 'Développé épaules haltères', equip: 'Haltères, banc à dossier droit', inc: 2, tip: 'Assis, dos contre le dossier. Poussez les haltères au-dessus de la tête sans cambrer, redescendez à hauteur des oreilles.' },
+  facePull:     { name: 'Face pull', equip: 'Poulie haute, corde', inc: 2.5, tip: 'Tirez la corde vers le visage en écartant les mains, coudes hauts. Excellent pour la santé des épaules.' },
+  deadlift:     { name: 'Soulevé de terre', equip: 'Barre', inc: 5, tip: 'Barre contre les tibias, dos plat, poitrine sortie. Poussez dans le sol avec les jambes, la barre frôle les cuisses. Jamais le dos rond.' },
+  inclineHalt:  { name: 'Développé incliné haltères', equip: 'Haltères, banc incliné à 30°', inc: 2, tip: 'Omoplates serrées, descendez les haltères au haut de la poitrine, poussez en les rapprochant.' },
+  tractions:    { name: 'Tractions', equip: 'Barre fixe (ou machine assistée)', bw: true, inc: 2.5, tip: 'Partez bras tendus, tirez jusqu’au menton au-dessus de la barre. Pas encore possible : machine à tractions assistées ou tirage vertical.' },
+  bulgare:      { name: 'Fentes bulgares', equip: 'Haltères, banc', inc: 2, side: true, tip: 'Pied arrière posé sur le banc. Descendez droit, genou avant au-dessus du pied, remontez en poussant sur le talon.' },
+  dips:         { name: 'Dips', equip: 'Barres parallèles (ou machine assistée)', bw: true, inc: 2.5, tip: 'Buste légèrement penché en avant, descendez jusqu’à 90° aux coudes, poussez jusqu’en haut.' },
+  hipThrust:    { name: 'Hip thrust', equip: 'Barre, banc, mousse de protection', inc: 5, tip: 'Haut du dos contre le banc, barre sur les hanches. Montez le bassin jusqu’à l’alignement épaules-genoux, serrez les fessiers une seconde.' },
+  militaire:    { name: 'Développé militaire', equip: 'Barre', inc: 2.5, tip: 'Debout, fessiers et abdos serrés. Poussez la barre au-dessus de la tête, la tête passe sous la barre en fin de mouvement.' },
+};
+
+/* ================= Blocs chronométrés (cardio, gainage) ================= */
+// Phases : [nom, secondes, type, consigne]. Types : warm (échauffement), hard (fort), easy (facile), steady (soutenu), cool (retour au calme).
+const KIND_COLOR = { warm: '#f59e0b', hard: '#ef4444', easy: '#16a34a', steady: '#2563eb', cool: '#7c3aed' };
+const COACH_COLOR = '#0ea5e9';
+
+const repeat = (n, ...phases) => Array.from({ length: n }, () => phases).flat();
+const timed = (name, machine, phases, extra = {}) => ({ type: 'timed', name, machine, phases, ...extra });
+const warmup = (machine, min, hint) => timed(`Échauffement · ${machine}`, machine, [['Échauffement', min * 60, 'warm', hint]], { warm: true });
+const plank = (n, sec) => timed('Gainage · planche', 'Tapis', [
+  ...repeat(n - 1, ['Planche', sec, 'hard', 'Sur les avant-bras, corps bien droit, fessiers et abdos serrés.'], ['Repos', 30, 'easy', 'Respirez.']),
+  ['Planche', sec, 'hard', 'Sur les avant-bras, corps bien droit, fessiers et abdos serrés.'],
+]);
+
+const ROW_EASY = 'Ramez souple, 18–20 coups par minute.';
+const ROW_HARD = 'Poussez fort avec les jambes, 26–28 coups par minute.';
+const BIKE_EASY = 'Résistance légère, 80–90 tours par minute.';
+const BIKE_HARD = 'Montez la résistance, pédalez vite : vous ne pouvez plus parler.';
+const ELLIP = 'Résistance moyenne, vous pouvez encore parler.';
+
+/* ================= Programmes ================= */
+// Exercice de force : { ex, sets, reps: [min, max], rest (s) }.
+const f = (ex, sets, min, max, rest) => ({ type: 'force', ex, sets, reps: [min, max], rest });
+
+const PROGRAMS = {
+  debutant: {
+    name: 'Débutant', desc: 'Machines guidées et mouvements simples · environ 50 min',
+    sessions: [
+      { id: 'A', name: 'Corps entier A', items: [
+        warmup('Vélo', 6, BIKE_EASY),
+        f('presse', 3, 10, 12, 90), f('pecMachine', 3, 10, 12, 90), f('tirageVert', 3, 10, 12, 90),
+        f('legCurl', 2, 12, 15, 60), f('elevLat', 2, 12, 15, 60),
+        plank(3, 30),
+        timed('Cardio · rameur fractionné', 'Rameur', [['Facile', 120, 'warm', ROW_EASY],
+          ...repeat(5, ['Soutenu', 60, 'hard', ROW_HARD], ['Facile', 60, 'easy', ROW_EASY]), ['Retour au calme', 120, 'cool', ROW_EASY]]),
+      ] },
+      { id: 'B', name: 'Corps entier B', items: [
+        warmup('Rameur', 5, ROW_EASY),
+        f('goblet', 3, 10, 12, 90), f('rowPoulie', 3, 10, 12, 90), f('epaulesMach', 3, 10, 12, 90),
+        f('legExt', 2, 12, 15, 60), f('curl', 2, 10, 12, 60), f('triceps', 2, 10, 12, 60),
+        timed('Cardio · tapis, marche inclinée', 'Tapis de course', [['Marche', 120, 'warm', '5 km/h, inclinaison 2 %.'],
+          ...repeat(6, ['Côte', 60, 'hard', '6 km/h, inclinaison 8 à 10 %, sans tenir les barres.'], ['Plat', 60, 'easy', '5 km/h, inclinaison 2 %.']),
+          ['Retour au calme', 120, 'cool', '4,5 km/h, à plat.']]),
+      ] },
+      { id: 'C', name: 'Corps entier C', items: [
+        warmup('Elliptique', 6, ELLIP),
+        f('rdl', 3, 10, 12, 90), f('pompes', 3, 8, 12, 90), f('rowHaltere', 3, 10, 12, 60),
+        f('fentes', 2, 10, 12, 90), f('crunch', 2, 12, 15, 60),
+        timed('Cardio · vélo fractionné', 'Vélo', [['Facile', 180, 'warm', BIKE_EASY],
+          ...repeat(8, ['Rapide', 30, 'hard', BIKE_HARD], ['Facile', 60, 'easy', BIKE_EASY]), ['Retour au calme', 180, 'cool', BIKE_EASY]]),
+      ] },
+    ],
+  },
+  intermediaire: {
+    name: 'Intermédiaire', desc: 'Barres et haltères, charges plus lourdes · environ 1 h 10',
+    sessions: [
+      { id: 'A', name: 'Corps entier A', items: [
+        warmup('Rameur', 6, 'Démarrez souple puis accélérez un peu chaque minute.'),
+        f('squat', 4, 6, 8, 150), f('bench', 4, 6, 8, 150), f('rowBarre', 3, 8, 10, 120),
+        f('epaulesHalt', 3, 8, 10, 90), f('legCurl', 3, 10, 12, 75), f('facePull', 3, 12, 15, 60),
+        timed('Cardio · rameur fractionné', 'Rameur', [['Facile', 120, 'warm', ROW_EASY],
+          ...repeat(8, ['Fort', 40, 'hard', ROW_HARD], ['Facile', 80, 'easy', ROW_EASY]), ['Retour au calme', 120, 'cool', ROW_EASY]]),
+      ] },
+      { id: 'B', name: 'Corps entier B', items: [
+        warmup('Vélo', 6, BIKE_EASY),
+        f('deadlift', 4, 5, 6, 180), f('inclineHalt', 3, 8, 10, 120), f('tractions', 4, 6, 10, 120),
+        f('bulgare', 3, 8, 10, 90), f('dips', 3, 8, 12, 90), f('curl', 3, 8, 12, 60),
+        timed('Cardio · tapis, sprints', 'Tapis de course', [['Footing', 180, 'warm', '7 à 8 km/h.'],
+          ...repeat(10, ['Sprint', 30, 'hard', '11 à 13 km/h, inclinaison 1 %.'], ['Marche', 60, 'easy', '5,5 km/h.']),
+          ['Retour au calme', 120, 'cool', 'Marche 5 km/h.']]),
+      ] },
+      { id: 'C', name: 'Corps entier C', items: [
+        warmup('Elliptique', 6, ELLIP),
+        f('presse', 4, 10, 12, 120), f('militaire', 4, 6, 8, 150), f('rowHaltere', 3, 8, 10, 90),
+        f('hipThrust', 3, 8, 12, 120), f('elevLat', 3, 12, 15, 60),
+        plank(3, 45),
+        timed('Cardio · vélo au seuil', 'Vélo', [['Facile', 180, 'warm', BIKE_EASY],
+          ...repeat(3, ['Soutenu', 240, 'steady', 'Résistance moyenne à forte : vous ne pouvez dire que quelques mots.'], ['Facile', 120, 'easy', BIKE_EASY]),
+          ['Retour au calme', 120, 'cool', BIKE_EASY]]),
+      ] },
+    ],
+  },
+};
+
+// Cardio seul, pour les jours sans musculation (tous niveaux : réglez la vitesse et la résistance selon la consigne).
+const CARDIO = [
+  { id: 'k-tapis', name: 'Tapis · marche en côte', items: [timed('Tapis · marche en côte', 'Tapis de course', [
+    ['Échauffement', 300, 'warm', '5 km/h, inclinaison 1 %.'],
+    ['Côte 8 %', 300, 'steady', '5,5 km/h, inclinaison 8 %, sans tenir les barres.'],
+    ['Côte 10 %', 300, 'hard', '5,5 km/h, inclinaison 10 %.'],
+    ['Côte 12 %', 300, 'hard', '5,5 km/h, inclinaison 12 %. Raccourcissez le pas.'],
+    ['Côte 8 %', 300, 'steady', '5,5 km/h, inclinaison 8 %.'],
+    ['Retour au calme', 300, 'cool', '4,5 km/h, à plat.']])] },
+  { id: 'k-rameur', name: 'Rameur · fractionné court', items: [timed('Rameur · fractionné court', 'Rameur', [
+    ['Échauffement', 240, 'warm', ROW_EASY], ...repeat(8, ['Fort', 30, 'hard', ROW_HARD], ['Facile', 60, 'easy', ROW_EASY]),
+    ['Retour au calme', 240, 'cool', ROW_EASY]])] },
+  { id: 'k-velo', name: 'Vélo · pyramide', items: [timed('Vélo · pyramide', 'Vélo', [
+    ['Échauffement', 300, 'warm', BIKE_EASY],
+    ['Fort 1 min', 60, 'hard', BIKE_HARD], ['Facile', 60, 'easy', BIKE_EASY],
+    ['Fort 2 min', 120, 'hard', 'Un peu moins dur que le sprint : tenez les 2 minutes.'], ['Facile', 60, 'easy', BIKE_EASY],
+    ['Fort 3 min', 180, 'steady', 'Allure que vous tenez 3 minutes, pas plus.'], ['Facile', 90, 'easy', BIKE_EASY],
+    ['Fort 2 min', 120, 'hard', BIKE_HARD], ['Facile', 60, 'easy', BIKE_EASY],
+    ['Fort 1 min', 60, 'hard', 'Tout ce qui reste !'], ['Retour au calme', 240, 'cool', BIKE_EASY]])] },
+  { id: 'k-ellip', name: 'Elliptique · endurance', items: [timed('Elliptique · endurance', 'Elliptique', [
+    ['Échauffement', 300, 'warm', 'Résistance faible.'],
+    ['Endurance', 1200, 'steady', ELLIP + ' Gardez la même allure jusqu’au bout.'],
+    ['Retour au calme', 300, 'cool', 'Résistance faible.']])] },
+  { id: 'k-mix', name: 'Trois machines · 30 min', items: [
+    timed('Vélo', 'Vélo', [['Vélo progressif', 600, 'steady', 'Montez la résistance d’un cran toutes les 2 minutes.']]),
+    timed('Rameur', 'Rameur', [...repeat(5, ['Fort', 60, 'hard', ROW_HARD], ['Facile', 60, 'easy', ROW_EASY])]),
+    timed('Tapis de course', 'Tapis de course', [['Côte', 480, 'steady', '5,5 km/h, inclinaison 10 %.'], ['Retour au calme', 120, 'cool', '4,5 km/h, à plat.']]),
+  ] },
+];
+
+/* ================= État ================= */
+
+const coach = { level: 'debutant', next: { debutant: 0, intermediaire: 0 }, log: {}, ...store.get('coach', {}) };
+const saveCoach = () => store.set('coach', coach);
+let cr = null; // séance de coaching en cours
+
+const fkg = (kg) => `${String(Math.round(kg * 10) / 10).replace('.', ',')} kg`;
+const repsText = (it) => (it.reps[0] === it.reps[1] ? `${it.reps[0]}` : `${it.reps[0]} à ${it.reps[1]}`);
+const blockSec = (it) => it.phases.reduce((a, p) => a + p[1], 0);
+const shortDate = (t) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+
+function findSessionDef(id) {
+  for (const [lvl, p] of Object.entries(PROGRAMS)) {
+    const s = p.sessions.find((x) => `${lvl}-${x.id}` === id);
+    if (s) return { ...s, key: id, title: `${s.name} · ${p.name}` };
+  }
+  const k = CARDIO.find((x) => x.id === id);
+  return k && { ...k, key: id, title: k.name, cardio: true };
+}
+
+// Durée estimée : ~40 s par série + repos, plus 1 min d'installation par exercice.
+function estimate(def) {
+  return def.items.reduce((a, it) => a + (it.type === 'timed' ? blockSec(it) + 30 : it.sets * 40 + (it.sets - 1) * it.rest + 60), 0);
+}
+
+/* ================= Progression des charges ================= */
+
+function lastOf(exId) { return coach.log[exId]?.at(-1) || null; }
+
+function advice(it) {
+  const ex = EX[it.ex], last = lastOf(it.ex), [min, max] = it.reps;
+  if (!last) {
+    return ex.bw
+      ? { kg: 0, text: 'Première fois : au poids du corps. Notez le nombre de répétitions réussies.' }
+      : { kg: null, text: 'Première fois : choisissez une charge avec laquelle les 2 dernières répétitions sont dures mais propres. Notez-la, l’appli s’en souviendra.' };
+  }
+  const kg = Math.max(...last.sets.map((s) => s.kg));
+  const top = last.sets.filter((s) => s.kg === kg);
+  const allTop = last.sets.length >= it.sets && top.length === last.sets.length && last.sets.every((s) => s.reps >= max);
+  const failed = last.sets.filter((s) => s.reps < min).length >= 2;
+  if (allTop) {
+    if (ex.bw && !ex.inc) return { kg: 0, up: true, text: `Toutes vos séries ont atteint ${max} : descendez plus lentement (3 secondes) ou passez à une version plus dure.` };
+    return { kg: kg + ex.inc, up: true, text: `Toutes vos séries ont atteint ${max} répétitions : passez à ${fkg(kg + ex.inc)}${ex.side ? ' par haltère' : ''}.` };
+  }
+  if (failed && kg > 0) return { kg: Math.max(0, kg - ex.inc), text: `Plusieurs séries sous ${min} répétitions : redescendez à ${fkg(Math.max(0, kg - ex.inc))} et reconstruisez.` };
+  return { kg, text: `Gardez ${ex.bw && !kg ? 'le poids du corps' : fkg(kg)} et visez ${max} répétitions à chaque série.` };
+}
+
+function lastText(exId) {
+  const last = lastOf(exId);
+  if (!last) return '';
+  const kgs = [...new Set(last.sets.map((s) => s.kg))];
+  const load = kgs.length === 1 ? (kgs[0] ? `à ${fkg(kgs[0])}` : 'au poids du corps') : '';
+  const reps = last.sets.map((s) => (kgs.length === 1 ? s.reps : `${s.reps}×${String(s.kg).replace('.', ',')}`)).join(' · ');
+  return `Dernière fois (${shortDate(last.date)}) : ${reps} ${load}`.trim();
+}
+
+/* ================= Écran Coaching ================= */
+
+function renderCoachCard() {
+  const def = findSessionDef(`${coach.level}-${PROGRAMS[coach.level].sessions[coach.next[coach.level] % 3].id}`);
+  $('#coach-card-sub').textContent = `${PROGRAMS[coach.level].name} · prochaine : ${def.name}`;
+}
+
+function openCoach() {
+  const lvl = coach.level, prog = PROGRAMS[lvl], nextIdx = coach.next[lvl] % 3;
+  document.documentElement.style.setProperty('--accent', COACH_COLOR);
+  $('#coach-seg-debutant').classList.toggle('on', lvl === 'debutant');
+  $('#coach-seg-intermediaire').classList.toggle('on', lvl === 'intermediaire');
+  $('#coach-level-desc').textContent = prog.desc;
+
+  $('#coach-sessions').innerHTML = prog.sessions.map((s, i) => {
+    const def = findSessionDef(`${lvl}-${s.id}`);
+    const n = s.items.filter((it) => it.type === 'force').length;
+    return `
+    <button class="item coach-item${i === nextIdx ? ' next' : ''}" data-coach-open="${def.key}">
+      <span class="coach-letter">${s.id}</span>
+      <span class="item-main">
+        <span class="item-title">${s.name}${i === nextIdx ? ' <em>· à faire</em>' : ''}</span>
+        <span class="item-sub">${n} exercices + cardio · ≈ ${fmtTotal(Math.round(estimate(def) / 300) * 300)}</span>
+      </span>
+      <span class="chev">›</span>
+    </button>`;
+  }).join('');
+
+  $('#coach-cardio').innerHTML = CARDIO.map((k) => `
+    <button class="item" data-coach-open="${k.id}">
+      <span class="item-main">
+        <span class="item-title">${k.name}</span>
+        <span class="item-sub">${[...new Set(k.items.map((it) => it.machine))].join(', ')} · ${fmtTotal(k.items.reduce((a, it) => a + blockSec(it), 0))}</span>
+      </span>
+      <span class="chev">›</span>
+    </button>`).join('');
+
+  const done = Object.entries(coach.log).filter(([id]) => EX[id]).sort((a, b) => b[1].at(-1).date - a[1].at(-1).date);
+  $('#coach-loads').innerHTML = done.length
+    ? done.map(([id, hist]) => {
+      const ex = EX[id], last = hist.at(-1), first = hist[0];
+      const kg = Math.max(...last.sets.map((s) => s.kg)), kg0 = Math.max(...first.sets.map((s) => s.kg));
+      const best = Math.max(...last.sets.filter((s) => s.kg === kg).map((s) => s.reps));
+      const diff = kg - kg0;
+      return `<div class="field"><span class="field-label">${ex.name}<small>${hist.length} séance${hist.length > 1 ? 's' : ''} · dernière le ${shortDate(last.date)}${diff > 0 ? ` · <span class="up">+${fkg(diff)} depuis le ${shortDate(first.date)}</span>` : ''}</small></span>
+        <b>${kg ? fkg(kg) : 'Corps'} × ${best}</b></div>`;
+    }).join('')
+    : '<div class="field"><span class="field-label"><small>Vos charges apparaîtront ici après votre première séance.</small></span></div>';
+  show('coach');
+}
+
+function openCoachDetail(key) {
+  const def = findSessionDef(key);
+  if (!def) return;
+  coachViewing = key;
+  $('#coach-detail-title').textContent = def.cardio ? 'Cardio' : def.name;
+  let html = `<p class="muted desc">${def.cardio ? def.name + ' · ' : PROGRAMS[key.split('-')[0]].name + ' · '}environ ${fmtTotal(Math.round(estimate(def) / 60) * 60)}</p><div class="list">`;
+  def.items.forEach((it, i) => {
+    if (it.type === 'force') {
+      const ex = EX[it.ex], a = advice(it);
+      html += `<div class="item coach-ex">
+        <span class="coach-num">${i + 1}</span>
+        <span class="item-main">
+          <span class="item-title">${ex.name}</span>
+          <span class="item-sub">${it.sets} séries × ${repsText(it)} rép.${ex.side ? ' par côté' : ''} · repos ${fmtDur(it.rest)} · ${ex.equip}</span>
+          ${lastOf(it.ex) ? `<span class="item-sub${a.up ? ' up' : ''}">${a.up ? '↑ ' : ''}${a.kg != null && !(ex.bw && !a.kg) ? 'Charge proposée : ' + fkg(a.kg) : esc(lastText(it.ex))}</span>` : ''}
+        </span></div>`;
+    } else {
+      html += `<div class="item coach-ex">
+        <span class="coach-num t">${i + 1}</span>
+        <span class="item-main">
+          <span class="item-title">${esc(it.name)}</span>
+          <span class="item-sub">${fmtTotal(blockSec(it))} · ${phaseSummary(it)}</span>
+        </span></div>`;
+    }
+  });
+  html += '</div>';
+  $('#coach-detail-body').innerHTML = html;
+  show('coach-detail');
+}
+let coachViewing = null;
+
+function phaseSummary(it) {
+  const hard = it.phases.filter((p) => p[2] === 'hard' || p[2] === 'steady');
+  if (it.warm || !hard.length) return it.phases[0][3] || it.machine;
+  const easy = it.phases.find((p) => p[2] === 'easy');
+  const same = hard.every((p) => p[1] === hard[0][1]);
+  return same && hard.length > 1 && easy
+    ? `${hard.length} × (${fmtDur(hard[0][1])} ${hard[0][0].toLowerCase()} / ${fmtDur(easy[1])} ${easy[0].toLowerCase()})`
+    : `${hard.length} bloc${hard.length > 1 ? 's' : ''} d’effort`;
+}
+
+/* ================= Séance guidée ================= */
+// Étapes : une par série de force, une par bloc chronométré. Vues : set (série à faire), rest (repos), ready (avant un bloc), timer.
+
+function startCoach(key) {
+  const def = findSessionDef(key);
+  if (!def) return;
+  initAudio();
+  const steps = [];
+  def.items.forEach((it, i) => {
+    if (it.type === 'force') for (let s = 1; s <= it.sets; s++) steps.push({ item: i, set: s });
+    else steps.push({ item: i });
+  });
+  const now = clock();
+  cr = {
+    key, def, steps, i: 0, view: null, start: now,
+    pausedAt: null, pausedTotal: 0,
+    t0: now, dur: 0, phase: 0, cues: new Set(),
+    done: def.items.map((it) => (it.type === 'force' ? [] : 0)), // séries faites, ou secondes de cardio
+    input: {}, timer: setInterval(coachTick, 100),
+  };
+  $('#coach-run-title').textContent = def.title;
+  $('#coach-mute').textContent = muted ? '🔇' : '🔊';
+  $('#coach-sheet').hidden = true;
+  requestWakeLock();
+  show('coach-run');
+  enterStep(0, false);
+}
+
+const crItem = () => cr.def.items[cr.steps[cr.i].item];
+const exCount = () => cr.def.items.length;
+
+function enterStep(i, announce = true) {
+  cr.i = i;
+  const st = cr.steps[i], it = crItem();
+  if (it.type === 'force') {
+    const ex = EX[it.ex];
+    if (st.set === 1) {
+      const a = advice(it);
+      cr.input = { kg: a.kg ?? 0, reps: it.reps[1] };
+      if (announce) speak(ex.name);
+    }
+    setView('set');
+  } else {
+    setView('ready');
+    if (announce) speak(it.name.replace('·', ','));
+  }
+}
+
+function setView(v) {
+  cr.view = v;
+  const it = crItem(), st = cr.steps[cr.i];
+  const el = $('#coach-run');
+  el.dataset.view = v;
+  el.classList.remove('paused');
+  $('#coach-progress').textContent = `Exercice ${st.item + 1}/${exCount()}`;
+  $('#coach-bar').style.width = `${(cr.i / cr.steps.length) * 100}%`;
+
+  if (v === 'set') {
+    const ex = EX[it.ex], a = advice(it), last = lastText(it.ex);
+    el.style.setProperty('--phase', '#1f2430');
+    $('#cs-name').textContent = ex.name;
+    $('#cs-equip').textContent = ex.equip;
+    $('#cs-set').textContent = `Série ${st.set} / ${it.sets}`;
+    $('#cs-target').textContent = `${repsText(it)} répétitions${ex.side ? ' par côté' : ''}`;
+    $('#cs-tip').textContent = ex.tip;
+    $('#cs-last').textContent = last;
+    $('#cs-last').hidden = !last;
+    $('#cs-advice').textContent = st.set === 1 ? a.text : '';
+    $('#cs-advice').hidden = st.set !== 1;
+    $('#cs-advice').classList.toggle('up', !!a.up);
+    $('#cs-kg-label').innerHTML = ex.bw ? 'Lest<small>0 = poids du corps</small>' : `Charge${ex.side ? '<small>par haltère</small>' : ''}`;
+    $('#cs-kg').value = cr.input.kg ? String(cr.input.kg) : '';
+    $('#cs-kg').placeholder = ex.bw ? '0' : '—';
+    $('#cs-reps').textContent = cr.input.reps;
+  } else if (v === 'rest') {
+    cr.t0 = clock(); cr.dur = it.rest; cr.cues.clear();
+    const nx = cr.steps[cr.i + 1], nIt = cr.def.items[nx.item];
+    el.style.setProperty('--phase', '#16a34a');
+    $('#ct-label').textContent = 'Repos';
+    $('#ct-hint').textContent = '';
+    $('#ct-next').textContent = nIt.type === 'force'
+      ? `Ensuite : ${EX[nIt.ex].name} · série ${nx.set}/${nIt.sets}`
+      : `Ensuite : ${nIt.name}`;
+  } else if (v === 'ready') {
+    el.style.setProperty('--phase', KIND_COLOR[it.phases[0][2]]);
+    $('#cr-name').textContent = it.name;
+    $('#cr-machine').textContent = `${it.machine} · ${fmtTotal(blockSec(it))}`;
+    $('#cr-phases').innerHTML = it.phases.length > 1 ? phaseSummary(it) + '<br>' + esc(it.phases.find((p) => p[2] === 'hard' || p[2] === 'steady')?.[3] || '') : esc(it.phases[0][3] || '');
+  } else if (v === 'timer') {
+    cr.phase = 0;
+    enterPhase(0);
+  }
+  drawCoach();
+}
+
+function enterPhase(p, at = clock(), announce = true) {
+  const it = crItem(), ph = it.phases[p];
+  cr.phase = p; cr.t0 = at; cr.dur = ph[1]; cr.cues.clear();
+  $('#coach-run').style.setProperty('--phase', KIND_COLOR[ph[2]]);
+  $('#ct-label').textContent = ph[0];
+  $('#ct-hint').textContent = ph[3] || '';
+  const n = it.phases[p + 1];
+  $('#ct-next').textContent = n ? `Ensuite : ${n[0]} · ${fmt(n[1])}` : 'Dernière partie';
+  if (announce) {
+    const hard = ph[2] === 'hard' || ph[2] === 'steady';
+    beep(hard ? 1175 : 660, 0.5); buzz(hard ? [250] : [120, 80, 120]);
+    speak(ph[0]);
+  }
+}
+
+const crElapsed = (now = clock()) => ((cr.pausedAt ?? now) - cr.t0) / 1000;
+
+function coachTick() {
+  if (!cr || cr.pausedAt) return;
+  const now = clock();
+  if (cr.view === 'rest') {
+    const el = crElapsed(now);
+    if (el >= cr.dur) return endRest();
+    countdownCues(el);
+  } else if (cr.view === 'timer') {
+    const it = crItem();
+    let el = crElapsed(now);
+    // Rattrape les phases passées si l'appli a été quittée.
+    while (el >= cr.dur) {
+      cr.done[cr.steps[cr.i].item] += cr.dur;
+      const at = cr.t0 + cr.dur * 1000;
+      if (cr.phase + 1 >= it.phases.length) return endBlock(now - at < 1500);
+      enterPhase(cr.phase + 1, at, now - at < 1500);
+      el = crElapsed(now);
+    }
+    countdownCues(el);
+  }
+  drawCoach();
+}
+
+function countdownCues(el) {
+  const left = Math.ceil(cr.dur - el), said = Math.ceil(cr.dur - el - speechLead);
+  const once = (k, fn) => { if (!cr.cues.has(k)) { cr.cues.add(k); fn(); } };
+  if (cr.dur >= 10 && left <= 3 && left >= 1) once('c' + left, () => { beep(880, 0.12); buzz(40); });
+  if (cr.dur >= 10 && said <= 3 && said >= 1) once('v' + said, () => speak(String(said)));
+  if (cr.dur >= 30 && said === 10) once('10', () => speak('10 secondes'));
+  if (cr.dur >= 180 && said === 60) once('60', () => speak('Plus qu’une minute'));
+  if (cr.view === 'timer' && cr.dur >= 120 && el >= cr.dur / 2) once('half', () => speak('Mi-parcours'));
+}
+
+function drawCoach() {
+  if (!cr) return;
+  if (cr.view !== 'rest' && cr.view !== 'timer') return;
+  const el = Math.min(crElapsed(), cr.dur);
+  const text = fmt(Math.ceil(cr.dur - el));
+  $('#ct-time').textContent = text;
+  $('#ct-time').classList.toggle('long', text.length > 5);
+  $('#ct-ring').style.strokeDashoffset = RING_C * clamp(el / cr.dur, 0, 1);
+  $('#ct-paused').hidden = !cr.pausedAt;
+  document.title = `${text} · ${$('#ct-label').textContent}`;
+  if (cr.view === 'timer') {
+    const it = crItem();
+    const done = it.phases.slice(0, cr.phase).reduce((a, p) => a + p[1], 0) + el, total = blockSec(it);
+    $('#ct-total').textContent = `Restant sur ce bloc : ${fmt(Math.ceil(total - done))}`;
+  } else $('#ct-total').textContent = '';
+}
+
+function setDone() {
+  const it = crItem(), st = cr.steps[cr.i];
+  const kg = Math.max(0, parseFloat(String($('#cs-kg').value).replace(',', '.')) || 0);
+  cr.input.kg = kg;
+  cr.done[st.item].push({ kg, reps: cr.input.reps });
+  buzz(40);
+  const nx = cr.steps[cr.i + 1];
+  if (!nx) return finishCoach(true);
+  // Repos avant toute série (la suivante reprend la charge et les répétitions qu'on vient de faire) ; pas avant un bloc cardio.
+  if (cr.def.items[nx.item].type === 'force') setView('rest');
+  else enterStep(cr.i + 1);
+}
+
+function endRest() {
+  const nx = cr.i + 1;
+  beep(1175, 0.5); buzz([250]);
+  if (cr.steps[nx].set === 1) return enterStep(nx);
+  cr.i = nx;
+  speak(`Série ${cr.steps[nx].set}`);
+  setView('set');
+}
+
+function endBlock(announce = true) {
+  if (cr.i + 1 >= cr.steps.length) return finishCoach(true);
+  enterStep(cr.i + 1, announce);
+}
+
+function pauseCoach() {
+  if (!cr || cr.pausedAt) return;
+  cr.pausedAt = clock();
+  $('#coach-run').classList.add('paused');
+  window.speechSynthesis?.cancel();
+  drawCoach();
+}
+
+function resumeCoach() {
+  if (!cr || !cr.pausedAt) return;
+  const d = clock() - cr.pausedAt;
+  cr.t0 += d; cr.pausedTotal += d; cr.pausedAt = null;
+  $('#coach-run').classList.remove('paused');
+  drawCoach();
+}
+
+function skipExercise() {
+  const item = cr.steps[cr.i].item;
+  let j = cr.i;
+  while (j < cr.steps.length && cr.steps[j].item === item) j++;
+  if (cr.view === 'timer') cr.done[item] += Math.min(crElapsed(), cr.dur) + crItem().phases.slice(0, cr.phase).reduce((a, p) => a + p[1], 0);
+  cr.pausedAt = null;
+  if (j >= cr.steps.length) return finishCoach(false);
+  enterStep(j);
+}
+
+/* ================= Fin de séance ================= */
+
+function finishCoach(natural) {
+  if (!cr) return;
+  clearInterval(cr.timer);
+  const end = clock();
+  if (cr.pausedAt) { cr.pausedTotal += end - cr.pausedAt; cr.pausedAt = null; }
+  releaseWakeLock();
+  const exercises = [], cardio = [];
+  cr.def.items.forEach((it, i) => {
+    const d = cr.done[i];
+    if (it.type === 'force' && d.length) exercises.push({ ex: it.ex, name: EX[it.ex].name, sets: d });
+    if (it.type === 'timed' && d >= 5) cardio.push({ name: it.name, sec: Math.round(d) });
+  });
+  const active = Math.round((end - cr.start - cr.pausedTotal) / 1000);
+  if (!exercises.length && !cardio.length) { quitCoach(); return; }
+
+  // Journal des charges (30 dernières séances par exercice).
+  exercises.forEach((e) => {
+    (coach.log[e.ex] ??= []).push({ date: cr.start, sets: e.sets });
+    coach.log[e.ex] = coach.log[e.ex].slice(-30);
+  });
+  const forceItems = cr.def.items.filter((it) => it.type === 'force').length;
+  const [lvl, letter] = cr.key.split('-');
+  if (PROGRAMS[lvl] && exercises.length >= Math.ceil(forceItems / 2)) {
+    const idx = PROGRAMS[lvl].sessions.findIndex((s) => s.id === letter);
+    coach.next[lvl] = (idx + 1) % 3;
+  }
+  saveCoach();
+
+  const totalSets = cr.def.items.reduce((a, it) => a + (it.type === 'force' ? it.sets : 0), 0);
+  const setsDone = exercises.reduce((a, e) => a + e.sets.length, 0);
+  const cardioSec = cardio.reduce((a, c) => a + c.sec, 0);
+  const cardioPlanned = cr.def.items.reduce((a, it) => a + (it.type === 'timed' ? blockSec(it) : 0), 0);
+  const progress = Math.min(100, Math.round(((setsDone + cardioSec / 60) / (totalSets + cardioPlanned / 60)) * 100));
+  const rec = {
+    date: cr.start, end, mode: 'coach', name: cr.def.title, key: cr.key,
+    active, wall: Math.round((end - cr.start) / 1000),
+    progress, complete: natural || progress >= 95, work: cardioSec || undefined,
+    coach: { exercises, cardio, sets: setsDone, tonnage: Math.round(exercises.reduce((a, e) => a + e.sets.reduce((b, s) => b + s.kg * s.reps * (EX[e.ex].side ? 2 : 1), 0), 0)) },
+  };
+  sessions.unshift(rec);
+  sessions = sessions.slice(0, MAX_SESSIONS);
+  saveSessions();
+
+  beep(1046, 0.18, 0); beep(1318, 0.18, 0.2); beep(1568, 0.6, 0.4);
+  buzz([200, 100, 200, 100, 400]);
+  speak('Séance terminée ! Bravo !');
+  const nm = cr.def.title;
+  cr = null;
+  $('#done-name').textContent = nm;
+  $('#stats').innerHTML = statsHtml(sessionStats(rec));
+  $('#done-laps').innerHTML = '';
+  $('#done-journal').innerHTML = coachSummaryHtml(rec) + journalHtml(rec);
+  $('#done').dataset.coach = '1';
+  show('done');
+}
+
+function quitCoach() {
+  if (cr) clearInterval(cr.timer);
+  cr = null;
+  releaseWakeLock();
+  window.speechSynthesis?.cancel();
+  openCoach();
+}
+
+// Détail d'une séance de coaching (fin de séance et calendrier).
+function coachSummaryHtml(s) {
+  if (!s.coach) return '';
+  const rows = s.coach.exercises.map((e) => {
+    const kgs = [...new Set(e.sets.map((x) => x.kg))];
+    const sets = e.sets.map((x) => (kgs.length === 1 ? x.reps : `${x.reps}×${String(x.kg).replace('.', ',')}`)).join(' · ');
+    return `<div class="field"><span class="field-label">${esc(e.name)}<small>${sets} rép.</small></span><b>${kgs.length === 1 ? (kgs[0] ? fkg(kgs[0]) : 'Corps') : ''}</b></div>`;
+  }).concat(s.coach.cardio.map((c) => `<div class="field"><span class="field-label">${esc(c.name)}</span><b>${fmt(c.sec)}</b></div>`));
+  return rows.length ? `<h3>Exercices</h3><div class="card">${rows.join('')}</div>` : '';
+}
+
+/* ================= Actions et événements ================= */
+
+Object.assign(actions, {
+  coach() { openCoach(); },
+  'coach-level'(el) { coach.level = el.dataset.level; saveCoach(); renderCoachCard(); openCoach(); },
+  'coach-back'() { openCoach(); },
+  'coach-start'() { if (coachViewing) startCoach(coachViewing); },
+  'coach-go'() { if (cr?.view === 'ready') { setView('timer'); } },
+  'coach-set-done'() { if (cr?.view === 'set') setDone(); },
+  'coach-reps'(el) { if (!cr) return; cr.input.reps = clamp(cr.input.reps + +el.dataset.step, 0, 99); $('#cs-reps').textContent = cr.input.reps; },
+  'coach-kg'(el) {
+    if (!cr) return;
+    const ex = EX[crItem().ex];
+    const step = ex.inc >= 5 ? 5 : ex.inc >= 2 ? (ex.inc === 2.5 ? 2.5 : 2) : 1;
+    const v = parseFloat(String($('#cs-kg').value).replace(',', '.')) || 0;
+    const n = Math.max(0, Math.round((v + step * +el.dataset.step) * 10) / 10);
+    $('#cs-kg').value = n ? String(n) : '';
+    cr.input.kg = n;
+  },
+  'coach-rest-add'(el) { if (cr?.view === 'rest') { cr.dur = Math.max(5, cr.dur + +el.dataset.d); cr.cues.clear(); drawCoach(); } },
+  'coach-skip'() {
+    if (!cr) return;
+    if (cr.view === 'rest') { cr.pausedAt = null; return endRest(); }
+    if (cr.view === 'timer') {
+      // Passer à la partie suivante du bloc.
+      const it = crItem();
+      cr.done[cr.steps[cr.i].item] += Math.min(crElapsed(), cr.dur);
+      cr.pausedAt = null;
+      $('#coach-run').classList.remove('paused');
+      if (cr.phase + 1 >= it.phases.length) return endBlock();
+      return enterPhase(cr.phase + 1);
+    }
+  },
+  'coach-skip-ex'() { if (cr) skipExercise(); },
+  'coach-toggle'() { if (!cr || (cr.view !== 'rest' && cr.view !== 'timer')) return; cr.pausedAt ? resumeCoach() : pauseCoach(); },
+  'coach-stop'() { if (!cr) return; cr.stopPaused = !cr.pausedAt; pauseCoach(); $('#coach-sheet').hidden = false; },
+  'coach-resume'() { $('#coach-sheet').hidden = true; if (cr?.stopPaused) resumeCoach(); },
+  'coach-finish'() { $('#coach-sheet').hidden = true; finishCoach(false); },
+  'coach-quit'() { $('#coach-sheet').hidden = true; quitCoach(); },
+  'coach-mute'() {
+    muted = !muted;
+    $('#coach-mute').textContent = muted ? '🔇' : '🔊';
+    if (muted) window.speechSynthesis?.cancel();
+  },
+});
+
+// « Accueil » depuis la fin d'une séance de coaching ramène au coaching.
+const homeAction = actions.home;
+actions.home = () => {
+  if (!$('#done').hidden && $('#done').dataset.coach) { delete $('#done').dataset.coach; return openCoach(); }
+  homeAction();
+};
+
+document.addEventListener('click', (e) => {
+  const o = e.target.closest('[data-coach-open]');
+  if (o) openCoachDetail(o.dataset.coachOpen);
+});
+
+$('#cs-kg').addEventListener('input', (e) => {
+  if (cr) cr.input.kg = Math.max(0, parseFloat(String(e.target.value).replace(',', '.')) || 0);
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && cr) { requestWakeLock(); coachTick(); }
+});
+
+renderCoachCard();

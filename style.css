@@ -441,3 +441,82 @@ button.item { width: 100%; }
 }
 .session-note:focus { border-color: #3a4150; }
 .icon-btn.close { font-size: 18px; }
+
+/* ---------- Coaching salle ---------- */
+.coach-card {
+  width: 100%; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 14px; text-align: left;
+  background: linear-gradient(150deg, color-mix(in srgb, #0ea5e9 30%, var(--card)) 0%, var(--card) 70%);
+  border: 1px solid color-mix(in srgb, #0ea5e9 35%, transparent);
+  border-radius: var(--radius); padding: 16px;
+}
+.coach-card .mode-icon { margin: 0; font-size: 32px; }
+.coach-card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.coach-card small { color: #7dd3fc; font-size: 13px; font-weight: 600; }
+.coach-card:active { transform: scale(.98); }
+
+.coach-item.next { box-shadow: inset 0 0 0 1.5px #0ea5e9; }
+.coach-item em { font-style: normal; color: #7dd3fc; font-size: 14px; }
+.coach-letter {
+  width: 40px; height: 40px; flex: none; border-radius: 12px;
+  display: grid; place-items: center; font-weight: 800; font-size: 18px;
+  background: color-mix(in srgb, #0ea5e9 25%, var(--card-2));
+}
+.coach-ex { align-items: flex-start; }
+.coach-ex .item-title { white-space: normal; }
+.coach-ex .item-sub { display: block; line-height: 1.35; }
+.coach-num {
+  width: 28px; height: 28px; flex: none; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700; font-size: 14px; background: var(--card-2);
+}
+.coach-num.t { background: rgba(239,68,68,.25); }
+.up { color: #4ade80; }
+#coach-loads .field-label { font-weight: 600; }
+
+#coach-run {
+  max-width: none; min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center;
+  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--phase) 100%, #fff 8%) 0%, var(--phase) 45%, color-mix(in srgb, var(--phase) 60%, #000) 100%);
+  transition: background .4s;
+}
+#coach-run > * { width: 100%; max-width: 560px; }
+#coach-run.paused { filter: saturate(.35) brightness(.85); }
+#coach-run .icon-btn { background: rgba(0,0,0,.18); }
+.coach-progress { font-size: 13px; font-weight: 600; opacity: .85; margin: 4px 0 8px; }
+.coach-progress .bar { margin-top: 6px; }
+#coach-bar { height: 100%; width: 0; background: #fff; border-radius: 3px; transition: width .3s; }
+.cv { display: none; flex-direction: column; flex: 1; }
+#coach-run[data-view="set"] .cv-set,
+#coach-run[data-view="ready"] .cv-ready,
+#coach-run[data-view="rest"] .cv-timer,
+#coach-run[data-view="timer"] .cv-timer { display: flex; }
+#coach-run:not([data-view="rest"]) .ct-rest-btns { display: none; }
+
+.cs-head { text-align: center; margin: 3vh 0 14px; }
+.cs-set { font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #7dd3fc; }
+.cs-name { font-size: clamp(26px, 7vw, 36px); font-weight: 800; line-height: 1.15; margin: 6px 0 4px; }
+.cs-target { text-align: center; }
+.cs-target span {
+  display: inline-block; font-size: 20px; font-weight: 700;
+  background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 16px;
+}
+.cs-advice, .cs-last { text-align: center; margin: 12px 8px 0; line-height: 1.4; font-size: 15px; }
+.cs-advice.up { color: #4ade80; font-weight: 600; }
+.cs-last { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.cs-inputs { margin-top: 18px; }
+.kg-box { display: flex; align-items: baseline; gap: 4px; min-width: 86px; justify-content: center; }
+.kg-box input {
+  width: 58px; text-align: right; background: transparent; border: 0; outline: 0;
+  font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 0;
+}
+.kg-box input::placeholder { color: #4b5263; }
+.kg-box span { color: var(--muted); font-size: 14px; }
+.cs-tip { margin-top: 16px; background: var(--card); border-radius: 14px; padding: 12px 16px; }
+.cs-tip summary { font-weight: 600; cursor: pointer; }
+.cs-tip p { margin: 8px 0 0; line-height: 1.45; color: #d1d5db; }
+.cv .link { margin-top: 14px; font-size: 14px; }
+.cr-phases { text-align: center; line-height: 1.5; font-size: 16px; margin: 6px 8px 18px; }
+.primary.light { background: #fff; color: #111; }
+.ct-hint { font-size: 16px; font-weight: 500; padding: 0 12px; line-height: 1.35; min-height: 44px; }
+.cv-timer .row { margin-top: 12px; }
+#done[data-coach] [data-action="restart"] { display: none; }

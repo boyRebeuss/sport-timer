@@ -76,6 +76,10 @@ const MODES = {
   },
 };
 
+// Séances qui ne sont pas des modes du minuteur (coaching salle, coach.js).
+const OTHER_MODES = { coach: { name: 'Coaching salle', icon: '💪', color: '#0ea5e9', fields: [] } };
+const modeOf = (k) => MODES[k] ?? OTHER_MODES[k];
+
 const PHASES = {
   prepare:  { label: 'Préparation', color: '#f59e0b' },
   work:     { label: 'Effort', color: '#ef4444' },
@@ -135,7 +139,7 @@ const store = {
 /* ================= Journal des erreurs ================= */
 
 // Plantages envoyés au site d'information (page /admin de l'organisateur) : message, écran et type d'appareil seulement.
-const APP_VERSION = '1.9';
+const APP_VERSION = '2.0';
 const SITE = 'https://sport-timer-2iv.pages.dev';
 
 function deviceId() {
@@ -483,6 +487,7 @@ function renderHome() {
     : '<div class="empty">Configurez une séance puis enregistrez-la ici.</div>';
 
   renderWeek();
+  if (typeof renderCoachCard === 'function') renderCoachCard(); // coach.js
 
   document.querySelectorAll('[data-setting]').forEach((el) => { el.checked = settings[el.dataset.setting]; });
   $('#volume').value = Math.round(settings.volume * 100);
@@ -537,7 +542,7 @@ function renderWeek() {
   const cells = WEEKDAYS.map((w, i) => {
     const d = new Date(start); d.setDate(d.getDate() + i);
     const list = days[dayKey(d)] || [];
-    const color = list.length ? MODES[list[0].mode]?.color ?? 'var(--muted)' : '';
+    const color = list.length ? modeOf(list[0].mode)?.color ?? 'var(--muted)' : '';
     return `<span class="wk-day${dayKey(d) === today ? ' today' : ''}"><small>${w}</small><i${list.length ? ` class="on" style="--c:${color}"` : ''}></i></span>`;
   }).join('');
   const st = streak(days);
@@ -554,7 +559,7 @@ function sessionItem(s) {
   const stopped = s.complete === false ? ` · <span class="warn">arrêtée à ${s.progress} %</span>` : '';
   return `
     <button class="item" data-session="${s.date}">
-      <span class="item-icon">${MODES[s.mode]?.icon ?? '⏱️'}</span>
+      <span class="item-icon">${modeOf(s.mode)?.icon ?? '⏱️'}</span>
       <span class="item-main">
         <span class="item-title">${esc(s.name)}</span>
         <span class="item-sub">${when} · ${fmt(s.active)}${extra}${stopped}</span>
@@ -584,7 +589,7 @@ function renderCalendar() {
     const key = `${y}-${pad(m + 1)}-${pad(n)}`;
     const list = days[key] || [];
     const dots = [...new Set(list.map((s) => s.mode))].slice(0, 3)
-      .map((mode) => `<i style="--c:${MODES[mode]?.color ?? '#8b93a3'}"></i>`).join('');
+      .map((mode) => `<i style="--c:${modeOf(mode)?.color ?? '#8b93a3'}"></i>`).join('');
     const cls = ['cal-day', list.length && 'has', key === today && 'today', key === calDay && 'sel', key > today && 'future'].filter(Boolean).join(' ');
     html += `<button class="${cls}" data-day="${key}"><b>${n}</b><span class="dots">${dots}</span></button>`;
   }
@@ -639,7 +644,11 @@ const statsHtml = (stats) => stats.map(([v, l]) => `<div class="stat"><b>${v}</b
 function sessionStats(s) {
   const st = [[fmt(s.active), 'Durée active']];
   if (s.wall != null && s.wall - s.active >= 5) st.push([fmt(s.wall), 'Durée avec les pauses']);
-  if (s.work) st.push([fmt(s.work), 'Temps d’effort']);
+  if (s.coach) {
+    st.push([s.coach.sets, s.coach.sets > 1 ? 'Séries' : 'Série']);
+    if (s.coach.tonnage) st.push([`${s.coach.tonnage.toLocaleString('fr-FR')} kg`, 'Charge totale soulevée']);
+    if (s.work) st.push([fmt(s.work), 'Cardio']);
+  } else if (s.work) st.push([fmt(s.work), 'Temps d’effort']);
   if (s.rest) st.push([fmt(s.rest), 'Temps de repos']);
   if (s.intervals) st.push([`${s.intervals.done}/${s.intervals.total}`, 'Intervalles d’effort']);
   if (s.reps != null) {
@@ -668,7 +677,7 @@ function openSession(id, from) {
   if (!s) return;
   viewing = s;
   viewingFrom = from;
-  const m = MODES[s.mode] ?? { icon: '⏱️', name: s.mode, fields: [] };
+  const m = modeOf(s.mode) ?? { icon: '⏱️', name: s.mode, fields: [] };
   if (m.color) document.documentElement.style.setProperty('--accent', m.color);
   const d = new Date(s.date);
   const day = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -690,6 +699,7 @@ function openSession(id, from) {
       </div>
     </div>
     <div class="stats">${statsHtml(sessionStats(s))}</div>`;
+  if (s.coach) html += coachSummaryHtml(s);
   if (s.laps?.length) html += `<h3>Temps de passage</h3><ol class="laps card">${lapsHtml(s.laps)}</ol>`;
 
   if (s.cfg && m.fields.length) {
@@ -1174,6 +1184,7 @@ const actions = {
     openCalendar(viewing ? dayKey(viewing.date) : calDay);
   },
   'session-redo'() {
+    if (viewing?.mode === 'coach') return viewing.key ? openCoachDetail(viewing.key) : openCoach();
     if (!viewing || !MODES[viewing.mode]) return;
     openConfig(viewing.mode, viewing.cfg, viewing.name !== MODES[viewing.mode].name ? viewing.name : '');
   },
