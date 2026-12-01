@@ -51,7 +51,7 @@ function renderBilan() {
   const box = $('#bilan-body');
   $('#bilan-actions').hidden = !s;
   if (!s) return renderBilanEnd();
-  $('#bilan-progress').textContent = `Question ${bilan.step + 1} / ${steps.length}`;
+  $('#bilan-progress').textContent = `Question ${bilan.step + 1}`; // le total change si une douleur ajoute la question d'alerte
   $('#bilan-bar').style.width = `${(bilan.step / steps.length) * 100}%`;
   const val = bilan.a[s.id];
   box.innerHTML = `<h2 class="bilan-q" tabindex="-1">${esc(s.q)}</h2>${s.help ? `<p class="muted desc">${esc(s.help)}</p>` : ''}
@@ -130,11 +130,21 @@ function renderBilanEnd() {
     <button class="ghost" data-action="bilan-prev">Modifier mes réponses</button></div>`;
 }
 
+// Durée réelle d'une séance type (hors semaines d'apprentissage), arrondie à 5 min.
+function typicalMinutes(a) {
+  const saved = coach.plan;
+  coach.plan = { ...a, done: 0, adjust: 0, checks: {} };
+  const w = Math.min(a.weeks - 1, 2), ests = [];
+  for (let i = 0; i < a.days; i++) { const d = planSessionDef(`p-${w * a.days + i}`); if (d && !d.cardio) ests.push(estimate(d)); }
+  coach.plan = saved;
+  return ests.length ? Math.round(Math.max(...ests) / 300) * 5 : a.minutes;
+}
+
 function planSummaryHtml(a) {
   const lvl = a.exp === 'regulier' ? 'Intermédiaire' : 'Débutant';
   const learn = a.weeks >= 8 ? 'Semaines 1 et 2' : 'Semaine 1';
   const rows = [
-    `<b>${a.days} séances par semaine</b> d’environ ${MINUTES[a.minutes]}, niveau ${lvl}. Laissez un jour de repos entre deux séances de musculation.`,
+    `<b>${a.days} séances par semaine</b> d’environ ${typicalMinutes(a) < a.minutes - 10 ? fmtTotal(typicalMinutes(a) * 60) + ' (moins que les ' + MINUTES[a.minutes] + ' prévues : c’est volontaire, ces séances restent douces)' : MINUTES[a.minutes]}, niveau ${lvl}. Laissez un jour de repos entre deux séances de musculation.`,
     `<b>${learn} : apprendre les gestes</b>, avec moins de séries et des charges légères.`,
     a.weeks >= 8 ? '<b>Toutes les 4 semaines, une semaine plus légère</b> pour récupérer : c’est là que le corps progresse.' : '',
     `<b>${GOALS[a.goal].desc}</b>`,

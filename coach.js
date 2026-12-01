@@ -382,7 +382,11 @@ function openCoach() {
   $('#coach-seg-intermediaire').classList.toggle('on', lvl === 'intermediaire');
   $('#coach-level-desc').textContent = prog.desc;
 
+  // Un programme personnalisé en cours : c'est lui qui donne la séance « à faire », pas la suite A, B, C.
+  const inPlan = !!coach.plan && coach.plan.done < coach.plan.weeks * coach.plan.days;
+  $('#coach-sessions-title').textContent = inPlan ? 'Corps entier · en dehors de mon programme' : 'Corps entier · 3 séances par semaine';
   $('#coach-sessions').innerHTML = prog.sessions.map((s, i) => {
+    i = inPlan ? -1 : i;
     const def = findSessionDef(`${lvl}-${s.id}`);
     const n = s.items.filter((it) => it.type === 'force').length;
     return `
