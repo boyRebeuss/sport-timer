@@ -32,7 +32,7 @@ const MODES = {
     defaults: { prepare: 10, work: 20, rest: 10, rounds: 4, sets: 4, setRest: 90, cooldown: 0 },
   },
   emom: {
-    name: 'EMOM', color: '#eab308', deep: '#a16207', desc: 'Un exercice à chaque minute',
+    name: 'EMOM', color: '#eab308', deep: '#92590a', desc: 'Un exercice à chaque minute',
     long: 'Démarrez l’exercice au début de chaque intervalle ; le temps restant sert de repos.',
     fields: ['prepare', 'interval', 'rounds'],
     defaults: { prepare: 10, interval: 60, rounds: 10 },
