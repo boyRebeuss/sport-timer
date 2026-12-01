@@ -528,3 +528,10 @@ button.item { width: 100%; }
 .ct-feel .pill.on { background: #fff; color: #111; }
 #ct-next { font-size: 17px; }
 #coach-run:not([data-view="rest"]) .ct-feel { display: none; }
+.cs-what { margin: 8px 12px 0; line-height: 1.4; font-size: 15px; color: #d1d5db; }
+.coach-ex .item-sub.what { color: #c4c9d4; }
+.lexique { padding: 4px 16px; }
+.lexique details { border-bottom: 1px solid rgba(255,255,255,.06); padding: 12px 0; }
+.lexique details:last-child { border-bottom: 0; }
+.lexique summary { font-weight: 600; cursor: pointer; }
+.lexique p { margin: 8px 0 2px; line-height: 1.5; color: #d1d5db; }
