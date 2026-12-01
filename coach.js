@@ -5,7 +5,7 @@
 /* ================= Exercices ================= */
 // inc = progression proposée (kg) ; bw = poids du corps (la charge est un lest, 0 par défaut) ; side = par côté.
 const EX = {
-  presse:       { name: 'Presse à cuisses', what: 'Assis, pousser une plateforme avec les pieds : cuisses et fessiers.', equip: 'Machine', inc: 5, tip: 'Pieds largeur d’épaules au milieu du plateau. Descendez jusqu’à 90° aux genoux, poussez par les talons sans verrouiller les genoux en haut.' },
+  presse:       { name: 'Presse à cuisses', what: 'Assis, pousser une plateforme avec les pieds : cuisses et fessiers.', equip: 'Machine', inc: 5, tip: 'Pliez les genoux pour descendre jusqu’à 90° aux genoux, poussez par les talons sans verrouiller les genoux en haut.' },
   pecMachine:   { name: 'Développé poitrine à la machine', what: 'Assis, pousser deux poignées devant soi : pectoraux (poitrine), épaules et triceps.', equip: 'Machine', inc: 5, tip: 'Dos collé au dossier, poignées à hauteur du milieu de la poitrine. Poussez en soufflant, revenez lentement sans laisser claquer les charges.' },
   tirageVert:   { name: 'Tirage vertical', what: 'Assis, tirer une barre suspendue vers le haut de la poitrine : dos (les grands muscles sous les bras) et biceps.', equip: 'Poulie haute, barre large', inc: 5, tip: 'Mains un peu plus larges que les épaules. Tirez la barre vers le haut de la poitrine, coudes vers le bas, sans balancer le buste.' },
   legCurl:      { name: 'Leg curl', what: 'Plier les genoux contre un coussin : arrière des cuisses (ischio-jambiers).', equip: 'Machine (assis ou allongé)', inc: 5, tip: 'Genoux alignés avec l’axe de la machine. Ramenez les talons vers les fesses, remontez lentement.' },
@@ -52,6 +52,67 @@ const EX = {
   extNuque:     { name: 'Extension triceps au-dessus de la tête', what: 'Assis, tendre les bras au-dessus de la tête en tenant un haltère : triceps (arrière du bras).', equip: 'Un haltère', inc: 2, tip: 'Assis, haltère tenu à deux mains derrière la tête. Tendez les bras vers le plafond, coudes serrés et pointés vers l’avant.' },
   curlBarre:    { name: 'Curl à la barre', what: 'Debout, plier les coudes pour monter une barre vers les épaules : biceps.', equip: 'Barre droite ou EZ', inc: 2.5, tip: 'Debout, coudes fixes le long du corps. Montez la barre sans élan du buste, redescendez en 2 secondes.' },
 };
+
+/* ================= Bien se placer ================= */
+// Pour chaque exercice : [position de départ, erreur fréquente à éviter]. Le mouvement lui-même est dans EX[].tip.
+const GUIDE = {
+  presse:       ['Assis au fond du siège, bas du dos collé au dossier. Pieds à plat au milieu du plateau, écartés comme les épaules, pointes légèrement vers l’extérieur. Mains sur les poignées.', 'Décoller les fesses du siège en bas (le dos s’arrondit) ou verrouiller les genoux en haut.'],
+  pecMachine:   ['Réglez le siège pour que les poignées arrivent au milieu de la poitrine. Dos et tête contre le dossier, pieds à plat au sol, épaules basses.', 'Décoller le dos du dossier pour pousser plus fort, ou laisser les épaules monter vers les oreilles.'],
+  tirageVert:   ['Calez les cuisses sous les boudins. Mains sur la barre un peu plus larges que les épaules, bras tendus, buste droit à peine penché en arrière, poitrine sortie.', 'Tirer la barre derrière la nuque, ou se jeter en arrière pour la faire descendre.'],
+  legCurl:      ['Réglez la machine pour que vos genoux soient en face de son axe de rotation (le point qui tourne). Le coussin repose juste au-dessus des talons. Tenez les poignées.', 'Décoller les hanches ou le bassin du siège pour aider le mouvement.'],
+  elevLat:      ['Debout, pieds écartés comme le bassin, genoux souples. Un haltère dans chaque main le long des cuisses, buste très légèrement penché en avant.', 'Monter les bras plus haut que les épaules ou donner de l’élan avec le corps. Prenez plus léger : c’est normal pour cet exercice.'],
+  goblet:       ['Debout, pieds un peu plus écartés que les épaules, pointes légèrement vers l’extérieur. L’haltère tenu à deux mains contre la poitrine, coudes vers le bas.', 'Laisser les genoux rentrer vers l’intérieur ou les talons décoller du sol.'],
+  rowPoulie:    ['Assis, pieds sur les cale-pieds, genoux légèrement pliés. Poignée en main bras tendus, buste droit, poitrine sortie.', 'Se balancer d’avant en arrière avec le buste, ou arrondir le dos en relâchant la charge.'],
+  epaulesMach:  ['Réglez le siège pour que les poignées soient à hauteur des oreilles. Dos et tête contre le dossier, pieds à plat au sol.', 'Cambrer le bas du dos en décollant du dossier pour pousser.'],
+  legExt:       ['Dos contre le dossier, genoux juste au bord du siège en face de l’axe de la machine. Le coussin repose sur le bas des tibias. Tenez les poignées.', 'Lancer les jambes d’un coup et laisser la charge retomber.'],
+  curl:         ['Debout, pieds écartés comme le bassin. Un haltère dans chaque main, bras tendus le long du corps, paumes tournées vers l’avant.', 'Balancer le buste en arrière ou avancer les coudes pour monter plus lourd.'],
+  triceps:      ['Face à la poulie haute, corde en main, pieds écartés, buste légèrement penché en avant. Coudes collés aux côtes, avant-bras à l’horizontale.', 'Laisser les coudes partir vers l’avant ou s’écarter : le mouvement devient un tirage.'],
+  rdl:          ['Debout, pieds écartés comme le bassin, genoux légèrement pliés. Haltères devant les cuisses, épaules en arrière, regard droit devant.', 'Arrondir le dos ou plier les genoux comme un squat. Le dos reste plat, ce sont les fesses qui reculent.'],
+  pompes:       ['Mains posées au sol un peu plus larges que les épaules, bras tendus. Corps droit de la tête aux talons, ventre et fessiers serrés.', 'Laisser le bassin s’affaisser (dos creux) ou les fesses monter en l’air.'],
+  rowHaltere:   ['Genou et main du même côté posés sur le banc, l’autre pied au sol. Dos plat parallèle au sol, haltère pendu bras tendu sous l’épaule.', 'Tourner le buste pour monter l’haltère, ou tirer avec le bras seul sans serrer l’omoplate.'],
+  fentes:       ['Debout, pieds écartés comme le bassin, un haltère dans chaque main le long du corps, buste droit, regard devant.', 'Faire un pas trop court (le genou avant dépasse loin devant le pied) ou pencher le buste en avant.'],
+  crunch:       ['Allongé sur le dos, genoux pliés, pieds à plat au sol. Mains sur les tempes ou croisées sur la poitrine.', 'Tirer sur la nuque avec les mains ou décoller tout le dos : seules les épaules montent.'],
+  squat:        ['Barre posée sur le haut du dos (pas sur la nuque), mains serrées sur la barre. Sortez de la cage, pieds écartés comme les épaules, pointes légèrement vers l’extérieur, poitrine sortie.', 'Arrondir le bas du dos en bas du mouvement, ou laisser les genoux rentrer vers l’intérieur.'],
+  bench:        ['Allongé sur le banc, yeux sous la barre. Pieds à plat au sol, omoplates serrées et basses, mains un peu plus larges que les épaules.', 'Faire rebondir la barre sur la poitrine ou décoller les fesses du banc.'],
+  rowBarre:     ['Debout, barre en main (mains largeur d’épaules), genoux légèrement pliés. Penchez le buste vers l’avant, dos plat, barre pendue sous les épaules.', 'Se redresser à chaque répétition pour donner de l’élan, ou arrondir le dos.'],
+  epaulesHalt:  ['Assis sur un banc à dossier droit, dos collé au dossier, pieds au sol. Haltères à hauteur des oreilles, paumes vers l’avant, coudes sous les poignets.', 'Cambrer le bas du dos ou cogner les haltères en haut.'],
+  facePull:     ['Poulie réglée à hauteur du visage, corde tenue pouces vers vous. Reculez d’un pas, bras tendus devant, pieds écartés, buste droit.', 'Tirer trop lourd avec le dos qui part en arrière : prenez léger et cherchez à écarter la corde.'],
+  deadlift:     ['Barre au sol au-dessus du milieu des pieds. Pieds écartés comme le bassin, mains juste à l’extérieur des jambes. Fesses en arrière, dos plat, poitrine sortie, épaules au-dessus de la barre.', 'Arrondir le dos, ou tirer avec les bras pliés. C’est la jambe qui pousse le sol.'],
+  inclineHalt:  ['Banc incliné à environ 30°. Dos et tête contre le banc, pieds au sol, omoplates serrées. Haltères au-dessus du haut de la poitrine, bras tendus.', 'Incliner le banc trop haut (les épaules travaillent à la place des pectoraux) ou laisser les coudes partir loin en arrière.'],
+  tractions:    ['Suspendu à la barre, mains un peu plus larges que les épaules, paumes vers l’avant, bras tendus, jambes serrées ou croisées.', 'Se balancer ou donner des coups de jambes pour monter, ou ne faire que la moitié du mouvement.'],
+  bulgare:      ['Dos au banc, à un grand pas de lui. Posez le dessus du pied arrière sur le banc. Haltères le long du corps, buste droit.', 'Se placer trop près du banc (le genou avant part loin devant) ou perdre l’équilibre en penchant sur le côté.'],
+  dips:         ['Mains sur les barres parallèles, bras tendus, épaules basses (loin des oreilles), jambes pliées ou croisées derrière.', 'Descendre trop bas si les épaules tirent, ou hausser les épaules vers les oreilles.'],
+  hipThrust:    ['Assis au sol, le haut du dos (sous les omoplates) contre le bord du banc. Barre protégée par une mousse posée sur les hanches, pieds à plat écartés comme le bassin, genoux pliés.', 'Cambrer le bas du dos en haut au lieu de serrer les fessiers. Le menton reste rentré.'],
+  militaire:    ['Debout, pieds écartés comme le bassin. Barre posée sur le haut de la poitrine, mains un peu plus larges que les épaules, coudes légèrement devant la barre.', 'Cambrer fortement le dos ou s’aider des jambes pour lancer la barre.'],
+  crunchPoulie: ['À genoux face à la poulie haute, corde tenue de chaque côté de la tête. Fesses au-dessus des talons, buste droit.', 'Tirer avec les bras ou s’asseoir sur les talons : ce sont les abdos qui enroulent le buste.'],
+  releveGenoux: ['Avant-bras sur les appuis de la chaise romaine, dos collé au dossier, jambes pendues. Au sol : allongé sur le dos, mains sous les fesses.', 'Balancer les jambes avec élan, ou décoller le dos du dossier.'],
+  releveJambes: ['Suspendu à la barre, mains écartées comme les épaules, bras tendus, corps immobile.', 'Se balancer comme un pendule. Arrêtez-vous une seconde en bas pour couper l’élan.'],
+  deadBug:      ['Allongé sur le dos, bas du dos plaqué au sol. Bras tendus vers le plafond, genoux pliés à 90° au-dessus des hanches.', 'Laisser le bas du dos se creuser quand la jambe descend. Si c’est le cas, ne descendez pas aussi bas.'],
+  roue:         ['À genoux sur un tapis, mains sur les poignées de la roue posée sous les épaules. Dos plat, ventre serré.', 'Laisser le bas du dos se creuser en avant. Commencez par de petits allers-retours.'],
+  russianTwist: ['Assis, genoux pliés, buste penché en arrière dos droit (pas rond). Mains jointes ou poids tenu devant la poitrine. Pieds au sol pour débuter.', 'Bouger seulement les bras : ce sont les épaules et tout le buste qui tournent.'],
+  lombaires:    ['Hanches calées sur le coussin (le haut de celui-ci juste sous le ventre), talons sous les rouleaux. Mains croisées sur la poitrine, corps aligné.', 'Monter trop haut en se cambrant, ou descendre et remonter trop vite.'],
+  pullover:     ['Face à la poulie haute, un grand pas en arrière. Barre en main, bras presque tendus, buste penché en avant, dos plat.', 'Plier les coudes : le mouvement devient un exercice de triceps.'],
+  pontFessier:  ['Allongé sur le dos, genoux pliés, pieds à plat écartés comme le bassin, talons près des fesses. Bras le long du corps.', 'Pousser avec le bas du dos en se cambrant au lieu de serrer les fessiers.'],
+  mollets:      ['Épaules sous les coussins de la machine, pointe des pieds sur la marche, talons dans le vide, jambes tendues sans verrouiller.', 'Faire des petits rebonds rapides : montez et descendez en entier, lentement.'],
+  pecDeck:      ['Réglez le siège pour que les poignées soient à hauteur des épaules. Dos contre le dossier, coudes légèrement pliés.', 'Laisser les bras partir trop loin en arrière à l’ouverture : les épaules souffrent.'],
+  ecartePoulie: ['Entre deux poulies réglées en haut, une poignée dans chaque main. Un pas en avant, buste légèrement penché, bras ouverts et légèrement pliés.', 'Plier et tendre les bras comme une poussée : les coudes gardent le même angle du début à la fin.'],
+  oiseau:       ['Assis au bord d’un banc ou debout genoux pliés, buste penché presque à l’horizontale, dos plat. Haltères sous la poitrine, paumes face à face.', 'Se redresser pour donner de l’élan, ou serrer les omoplates : ce sont les épaules qui travaillent.'],
+  shrugs:       ['Debout, pieds écartés comme le bassin. Un haltère dans chaque main le long du corps, bras tendus, regard devant.', 'Rouler les épaules en cercle ou plier les bras. On monte et on descend, c’est tout.'],
+  curlMarteau:  ['Debout, haltères le long du corps, paumes tournées vers les cuisses (pouces vers l’avant), coudes collés au corps.', 'Balancer le buste ou laisser les coudes avancer.'],
+  extNuque:     ['Assis sur un banc à dossier, dos droit. L’haltère tenu à deux mains au-dessus de la tête, bras tendus, coudes près des oreilles.', 'Écarter les coudes vers l’extérieur ou cambrer le dos.'],
+  curlBarre:    ['Debout, pieds écartés comme le bassin. Barre tenue paumes vers l’avant, mains écartées comme les épaules, bras tendus, coudes contre le corps.', 'Donner un coup de reins pour monter la barre.'],
+};
+const videoUrl = (id) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${EX[id].name} exercice musculation bonne position`);
+function guideHtml(id, noWhat) {
+  const ex = EX[id], [start, avoid] = GUIDE[id] || [];
+  return `${ex.what && !noWhat ? `<p>${esc(ex.what)}</p>` : ''}
+    ${start ? `<h4>1. Se placer</h4><p>${esc(start)}</p>` : ''}
+    <h4>${start ? '2. ' : ''}Le mouvement</h4><p>${esc(ex.tip)}</p>
+    ${avoid ? `<h4 class="avoid">À éviter</h4><p>${esc(avoid)}</p>` : ''}
+    <p class="muted">Soufflez pendant l’effort (en poussant ou en tirant), inspirez en revenant. Matériel : ${esc(ex.equip)}.</p>
+    <a class="video-link" href="${videoUrl(id)}" target="_blank" rel="noopener noreferrer">Voir des démonstrations en vidéo</a>
+    <p class="muted small">Ouvre une recherche YouTube. Pour apprendre le geste, commencez léger.</p>`;
+}
 
 /* ================= Poids de départ ================= */
 // Charge de départ prudente pour 10–12 répétitions, en part du poids de corps (homme débutant), d'après les repères
@@ -391,6 +452,7 @@ function openCoachDetail(key) {
           <span class="item-title">${ex.name}</span>
           <span class="item-sub what">${esc(ex.what || '')}</span>
           <span class="item-sub">${it.sets} séries × ${repsText(it)} rép.${ex.side ? ' par côté' : ''} · repos ${fmtDur(it.rest)} · ${ex.equip}</span>
+          <details class="ex-guide"><summary>Comment le faire</summary>${guideHtml(it.ex, true)}</details>
           ${lastOf(it.ex) ? `<span class="item-sub${a.up ? ' up' : ''}">${a.up && a.kg ? '↑ ' : ''}${a.kg != null && !(ex.bw && !a.kg) ? 'Charge proposée : ' + fkg(a.kg) : esc(lastText(it.ex))}</span>` : ''}
         </span></div>`;
     } else {
@@ -556,10 +618,8 @@ function setView(v, at) {
     $('#cs-name').textContent = ex.name;
     $('#cs-what').textContent = ex.what || '';
     $('#cs-what').hidden = cr.done[st.item].length > 0; // expliqué à la 1re série, ensuite dans « Comment bien le faire »
-    $('#cs-what2').textContent = ex.what || '';
+    $('#cs-guide').innerHTML = guideHtml(it.ex);
     $('#cs-target').textContent = `Objectif : ${repsText(it)} répétitions${ex.side ? ' par côté' : ''}`;
-    $('#cs-equip').textContent = `Matériel : ${ex.equip}`;
-    $('#cs-tip').textContent = ex.tip;
     $('#cs-last').textContent = last;
     $('#cs-last').hidden = !last;
     const first = !cr.done[st.item].length;

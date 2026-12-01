@@ -583,3 +583,13 @@ button.item { width: 100%; }
   .cs-set { font-size: 28px; }
   #coach-run .ring-wrap { width: min(60vw, 30vh, 300px) !important; }
 }
+
+/* Bien se placer (guide de chaque exercice) */
+.guide h4, .ex-guide h4 { margin: 4px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #fff; }
+.guide h4.avoid, .ex-guide h4.avoid { color: #fca5a5; }
+.ex-guide { margin-top: 6px; }
+.ex-guide summary { color: #7dd3fc; font-weight: 600; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.ex-guide p { margin: 0 0 10px; line-height: 1.45; color: #d1d5db; font-size: 15px; }
+.video-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px;
+  background: rgba(14,165,233,.16); color: #7dd3fc; font-weight: 700; text-decoration: none; margin: 2px 0 6px; }
+.guide .small, .ex-guide .small { font-size: 13px; }
