@@ -522,3 +522,9 @@ button.item { width: 100%; }
 #done[data-coach] [data-action="restart"] { display: none; }
 .field.missing .kg-box { box-shadow: 0 0 0 2px #fbbf24; border-radius: 10px; }
 .cs-missing { color: #fbbf24; text-align: center; margin: 10px 8px 0; font-size: 14px; }
+.kg-box.pf input { width: 64px; }
+.ct-feel { text-align: center; margin: 0 0 12px; font-weight: 600; }
+.ct-feel .row { margin-top: 8px; }
+.ct-feel .pill.on { background: #fff; color: #111; }
+#ct-next { font-size: 17px; }
+#coach-run:not([data-view="rest"]) .ct-feel { display: none; }

@@ -49,7 +49,7 @@
     </div>
     <p id="settings-note" class="note warn" hidden></p>
     <p class="note">Quitter l’appli ne met pas la séance en pause : le minuteur continue et se recale à votre retour. Avec « Garder ma musique », les sons ne sont joués que quand l’appli est à l’écran (l’écran reste allumé) ; sans, les bips continuent écran verrouillé mais coupent la musique. La voix et les vibrations ne marchent que quand l’appli est ouverte.</p>
-    <p class="note"><a class="link" href="https://sport-timer-2iv.pages.dev/?depuis=web&amp;version=2.1#avis" target="_blank" rel="noopener">💬 Donner mon avis · Infos sur l’appli</a></p>
+    <p class="note"><a class="link" href="https://sport-timer-2iv.pages.dev/?depuis=web&amp;version=2.2#avis" target="_blank" rel="noopener">💬 Donner mon avis · Infos sur l’appli</a></p>
   </section>
 
   <!-- Configuration -->
@@ -210,6 +210,16 @@
     <h3>Mon niveau
       <span class="seg"><button data-action="coach-level" data-level="debutant" id="coach-seg-debutant">Débutant</button><button data-action="coach-level" data-level="intermediaire" id="coach-seg-intermediaire">Intermédiaire</button></span></h3>
     <p id="coach-level-desc" class="muted desc"></p>
+    <h3>Mon profil</h3>
+    <div class="card">
+      <div class="field"><span class="field-label">Poids de corps</span>
+        <label class="kg-box pf"><input id="pf-bw" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-label="Poids de corps en kg"><span>kg</span></label></div>
+      <div class="field"><span class="field-label">Je suis</span>
+        <span class="seg"><button data-action="coach-sex" data-sex="h">Un homme</button><button data-action="coach-sex" data-sex="f">Une femme</button></span></div>
+      <div class="field"><span class="field-label">Âge<small>facultatif</small></span>
+        <label class="kg-box pf"><input id="pf-age" type="text" inputmode="numeric" autocomplete="off" placeholder="—" aria-label="Âge"><span>ans</span></label></div>
+    </div>
+    <p id="pf-note" class="note"></p>
     <h3>Corps entier · 3 séances par semaine</h3>
     <div id="coach-sessions" class="list"></div>
     <p class="note">Faites A, B puis C en laissant un jour de repos entre deux séances (par exemple lundi, mercredi, vendredi). L’appli vous propose la suivante.</p>
@@ -306,6 +316,14 @@
         <div class="ring-center">
           <div id="ct-time" class="time">00:00</div>
           <div id="ct-paused" class="paused-tag" hidden>PAUSE</div>
+        </div>
+      </div>
+      <div id="ct-feel" class="ct-feel" hidden>
+        <span>Cette série était…</span>
+        <div class="row">
+          <button class="pill" data-action="coach-feel" data-feel="easy">Facile</button>
+          <button class="pill" data-action="coach-feel" data-feel="ok">Bien</button>
+          <button class="pill" data-action="coach-feel" data-feel="hard">Dure</button>
         </div>
       </div>
       <div id="ct-next" class="next"></div>

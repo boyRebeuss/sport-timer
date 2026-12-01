@@ -53,6 +53,35 @@ const EX = {
   curlBarre:    { name: 'Curl à la barre', equip: 'Barre droite ou EZ', inc: 2.5, tip: 'Debout, coudes fixes le long du corps. Montez la barre sans élan du buste, redescendez en 2 secondes.' },
 };
 
+/* ================= Poids de départ ================= */
+// Charge de départ prudente pour 10–12 répétitions, en part du poids de corps (homme débutant), d'après les repères
+// habituels des coachs ; [part du poids de corps, haut/bas du corps, cran]. Haltères : poids d'UN haltère.
+const START = {
+  presse: [0.7, 'bas', 5], pecMachine: [0.35, 'haut', 5], tirageVert: [0.45, 'haut', 5], legCurl: [0.3, 'bas', 5],
+  elevLat: [0.05, 'haut', 1], goblet: [0.15, 'bas', 2], rowPoulie: [0.45, 'haut', 5], epaulesMach: [0.25, 'haut', 5],
+  legExt: [0.35, 'bas', 5], curl: [0.09, 'haut', 1], triceps: [0.2, 'haut', 2.5], rdl: [0.15, 'bas', 2],
+  rowHaltere: [0.18, 'haut', 2], fentes: [0.08, 'bas', 2], squat: [0.75, 'bas', 5], bench: [0.6, 'haut', 2.5],
+  rowBarre: [0.5, 'haut', 2.5], epaulesHalt: [0.14, 'haut', 2], facePull: [0.2, 'haut', 2.5], deadlift: [0.9, 'bas', 5],
+  inclineHalt: [0.2, 'haut', 2], bulgare: [0.1, 'bas', 2], hipThrust: [0.8, 'bas', 5], militaire: [0.4, 'haut', 2.5],
+  crunchPoulie: [0.3, 'haut', 2.5], pullover: [0.25, 'haut', 2.5], mollets: [0.6, 'bas', 5], pecDeck: [0.3, 'haut', 5],
+  ecartePoulie: [0.1, 'haut', 2.5], oiseau: [0.05, 'haut', 1], shrugs: [0.2, 'haut', 2], curlMarteau: [0.1, 'haut', 1],
+  extNuque: [0.12, 'haut', 2], curlBarre: [0.25, 'haut', 2.5],
+};
+
+function startKg(it) {
+  const p = coach.profile, st = START[it.ex];
+  if (!st || !p?.bw) return null;
+  const [ratio, zone, step] = st;
+  let kg = p.bw * ratio;
+  if (p.sex === 'f') kg *= zone === 'haut' ? 0.55 : 0.75;
+  if (coach.level === 'intermediaire') kg *= 1.3;
+  if (p.age >= 65) kg *= 0.75; else if (p.age >= 50) kg *= 0.85;
+  if (it.reps[1] <= 8) kg *= 1.15; else if (it.reps[0] >= 12) kg *= 0.85;
+  return Math.max(step, Math.round(kg / step) * step);
+}
+
+const kgStep = (exId) => START[exId]?.[2] ?? (EX[exId].inc >= 5 ? 5 : EX[exId].inc || 1);
+
 /* ================= Blocs chronométrés (cardio, gainage) ================= */
 // Phases : [nom, secondes, type, consigne]. Types : warm (échauffement), hard (fort), easy (facile), steady (soutenu), cool (retour au calme).
 const KIND_COLOR = { warm: '#f59e0b', hard: '#ef4444', easy: '#16a34a', steady: '#2563eb', cool: '#7c3aed' };
@@ -202,11 +231,13 @@ const CARDIO = [
 
 /* ================= État ================= */
 
-const coach = { level: 'debutant', next: { debutant: 0, intermediaire: 0 }, log: {}, ...store.get('coach', {}) };
-if (!PROGRAMS[coach.level]) coach.level = 'debutant'; // mémoire abîmée : on repart en débutant
-
 // Nombres relus de la mémoire de l'appareil : jamais autre chose qu'un nombre raisonnable.
 const num = (v, min, max) => clamp(Number(v) || 0, min, max);
+
+const coach = { level: 'debutant', next: { debutant: 0, intermediaire: 0 }, log: {}, profile: {}, ...store.get('coach', {}) };
+if (!PROGRAMS[coach.level]) coach.level = 'debutant'; // mémoire abîmée : on repart en débutant
+coach.profile = { bw: num(coach.profile?.bw, 0, 300) || null, sex: coach.profile?.sex === 'f' ? 'f' : coach.profile?.sex === 'h' ? 'h' : null, age: num(coach.profile?.age, 0, 110) || null };
+
 const cleanSets = (sets) => (Array.isArray(sets) ? sets : []).map((x) => ({ kg: num(x?.kg, 0, 1000), reps: num(x?.reps, 0, 99) }));
 
 const saveCoach = () => store.set('coach', coach);
@@ -243,7 +274,9 @@ function advice(it) {
   if (!last) {
     return ex.bw
       ? { kg: 0, text: 'Première fois : au poids du corps. Notez le nombre de répétitions réussies.' }
-      : { kg: null, text: 'Première fois : choisissez une charge avec laquelle les 2 dernières répétitions sont dures mais propres. Notez-la, l’appli s’en souviendra.' };
+      : startKg(it)
+        ? { kg: startKg(it), start: true, text: `Première fois : commencez vers ${fkg(startKg(it))}${ex.side ? ' par haltère' : ''} (d’après votre profil). Les 2 dernières répétitions doivent être dures mais propres : après la série, dites-nous si c’était facile ou dur.` }
+        : { kg: null, text: 'Première fois : choisissez une charge avec laquelle les 2 dernières répétitions sont dures mais propres. Renseignez « Mon profil » dans l’écran Coaching pour avoir un poids proposé.' };
   }
   const kg = Math.max(...last.sets.map((s) => s.kg));
   const top = last.sets.filter((s) => s.kg === kg);
@@ -327,7 +360,18 @@ function openCoach() {
         <b>${kg ? fkg(kg) : 'Corps'} × ${best}</b></div>`;
     }).join('')
     : '<div class="field"><span class="field-label"><small>Vos charges apparaîtront ici après votre première séance.</small></span></div>';
+  renderProfile();
   show('coach');
+}
+
+function renderProfile() {
+  const p = coach.profile;
+  $('#pf-bw').value = p.bw || '';
+  $('#pf-age').value = p.age || '';
+  document.querySelectorAll('[data-sex]').forEach((b) => b.classList.toggle('on', b.dataset.sex === p.sex));
+  $('#pf-note').textContent = p.bw
+    ? 'Les séances proposent un poids de départ pour chaque exercice que vous n’avez jamais fait.'
+    : 'Indiquez au moins votre poids pour que l’appli propose un poids de départ sur chaque machine.';
 }
 
 function openCoachDetail(key) {
@@ -432,7 +476,8 @@ function enterStep(i, announce = true) {
   const st = cr.steps[i], it = crItem();
   if (it.type === 'force') {
     const ex = EX[it.ex];
-    if (st.set === 1) {
+    if (st.set === 1 && cr.preset) cr.preset = false;
+    else if (st.set === 1) {
       const a = advice(it);
       cr.input = { kg: a.kg ?? 0, reps: it.reps[1] };
       if (announce) speak(ex.name);
@@ -478,9 +523,16 @@ function setView(v) {
     el.style.setProperty('--phase', '#16a34a');
     $('#ct-label').textContent = 'Repos';
     $('#ct-hint').textContent = '';
-    $('#ct-next').textContent = nIt.type === 'force'
-      ? `Ensuite : ${EX[nIt.ex].name} · série ${nx.set}/${nIt.sets}`
-      : `Ensuite : ${nIt.name}`;
+    const same = nx.item === cr.steps[cr.i].item;
+    if (!same && nIt.type === 'force') {
+      const a = advice(nIt);
+      cr.input = { kg: a.kg ?? 0, reps: nIt.reps[1] };
+      cr.preset = true;
+    }
+    cr.feel = null;
+    $('#ct-feel').hidden = !(same && !EX[it.ex].bw);
+    $('#ct-feel').querySelectorAll('button').forEach((b) => b.classList.remove('on'));
+    restNext();
   } else if (v === 'ready') {
     el.style.setProperty('--phase', KIND_COLOR[it.phases[0][2]]);
     $('#cr-name').textContent = it.name;
@@ -560,6 +612,30 @@ function drawCoach() {
   } else $('#ct-total').textContent = '';
 }
 
+// « Ensuite : … » pendant le repos, avec la charge et les répétitions à préparer.
+function restNext() {
+  const nx = cr.steps[cr.i + 1], nIt = cr.def.items[nx.item];
+  if (nIt.type !== 'force') { $('#ct-next').textContent = `Ensuite : ${nIt.name}`; return; }
+  const ex = EX[nIt.ex], kg = cr.input.kg;
+  const load = kg ? ` · ${fkg(kg)}` : ex.bw ? '' : '';
+  $('#ct-next').textContent = `Ensuite : ${ex.name} · série ${nx.set}/${nIt.sets}${load} × ${repsText(nIt)}`;
+}
+
+// Ressenti de la série qu'on vient de faire : ajuste la charge de la suivante, comme un coach.
+function feel(v) {
+  const it = crItem(), st = cr.steps[cr.i], step = kgStep(it.ex);
+  const last = cr.done[st.item].at(-1);
+  if (!last) return;
+  const [min, max] = it.reps;
+  let kg = last.kg;
+  if (v === 'easy') kg += last.reps >= max ? 2 * step : step;
+  if (v === 'hard') kg -= last.reps < min ? 2 * step : step;
+  cr.input.kg = Math.max(0, Math.round(kg * 10) / 10);
+  cr.feel = v;
+  $('#ct-feel').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.feel === v));
+  restNext();
+}
+
 function setDone() {
   const it = crItem(), st = cr.steps[cr.i];
   const kg = num(parseFloat(String($('#cs-kg').value).replace(',', '.')), 0, 1000);
@@ -612,6 +688,7 @@ function resumeCoach() {
 }
 
 function skipExercise() {
+  cr.preset = false;
   const item = cr.steps[cr.i].item;
   let j = cr.i;
   while (j < cr.steps.length && cr.steps[j].item === item) j++;
@@ -714,7 +791,7 @@ Object.assign(actions, {
   'coach-kg'(el) {
     if (!cr) return;
     const ex = EX[crItem().ex];
-    const step = ex.inc >= 5 ? 5 : ex.inc >= 2 ? (ex.inc === 2.5 ? 2.5 : 2) : 1;
+    const step = ex.bw ? (ex.inc || 1) : kgStep(crItem().ex);
     const v = parseFloat(String($('#cs-kg').value).replace(',', '.')) || 0;
     const n = Math.max(0, Math.round((v + step * +el.dataset.step) * 10) / 10);
     $('#cs-kg').value = n ? String(n) : '';
@@ -740,6 +817,8 @@ Object.assign(actions, {
   'coach-resume'() { $('#coach-sheet').hidden = true; if (cr?.stopPaused) resumeCoach(); },
   'coach-finish'() { $('#coach-sheet').hidden = true; finishCoach(false); },
   'coach-quit'() { $('#coach-sheet').hidden = true; quitCoach(); },
+  'coach-feel'(el) { if (cr?.view === 'rest') feel(el.dataset.feel); },
+  'coach-sex'(el) { coach.profile.sex = el.dataset.sex; saveCoach(); renderProfile(); },
   'coach-mute'() {
     muted = !muted;
     $('#coach-mute').textContent = muted ? '🔇' : '🔊';
@@ -758,6 +837,16 @@ document.addEventListener('click', (e) => {
   const o = e.target.closest('[data-coach-open]');
   if (o) openCoachDetail(o.dataset.coachOpen);
 });
+
+['pf-bw', 'pf-age'].forEach((idName) => $('#' + idName).addEventListener('input', (e) => {
+  const v = parseFloat(String(e.target.value).replace(',', '.'));
+  if (idName === 'pf-bw') coach.profile.bw = v >= 30 && v <= 300 ? Math.round(v * 10) / 10 : null;
+  else coach.profile.age = v >= 10 && v <= 110 ? Math.round(v) : null;
+  saveCoach();
+  $('#pf-note').textContent = coach.profile.bw
+    ? 'Les séances proposent un poids de départ pour chaque exercice que vous n’avez jamais fait.'
+    : 'Indiquez au moins votre poids pour que l’appli propose un poids de départ sur chaque machine.';
+}));
 
 $('#cs-kg').addEventListener('input', (e) => {
   $('#cs-kg-label').closest('.field').classList.remove('missing');
