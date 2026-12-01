@@ -721,7 +721,7 @@ function openSession(id, from) {
       ${icoBox(s.mode)}
       <div>
         <h2>${esc(s.name)}</h2>
-        <p class="muted">${m.name !== s.name ? m.name + ' · ' : ''}${day[0].toUpperCase() + day.slice(1)}<br>${hours}</p>
+        <p class="muted">${m.name !== s.name ? esc(m.name) + ' · ' : ''}${day[0].toUpperCase() + day.slice(1)}<br>${hours}</p>
         ${status}${reached.length ? `<p class="muted small">Arrivé à : ${reached.join(', ')}</p>` : ''}
       </div>
     </div>
