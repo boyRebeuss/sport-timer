@@ -139,7 +139,7 @@ const store = {
 /* ================= Journal des erreurs ================= */
 
 // Plantages envoyés au site d'information (page /admin de l'organisateur) : message, écran et type d'appareil seulement.
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.1';
 const SITE = 'https://sport-timer-2iv.pages.dev';
 
 function deviceId() {

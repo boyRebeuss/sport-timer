@@ -33,6 +33,24 @@ const EX = {
   dips:         { name: 'Dips', equip: 'Barres parallèles (ou machine assistée)', bw: true, inc: 2.5, tip: 'Buste légèrement penché en avant, descendez jusqu’à 90° aux coudes, poussez jusqu’en haut.' },
   hipThrust:    { name: 'Hip thrust', equip: 'Barre, banc, mousse de protection', inc: 5, tip: 'Haut du dos contre le banc, barre sur les hanches. Montez le bassin jusqu’à l’alignement épaules-genoux, serrez les fessiers une seconde.' },
   militaire:    { name: 'Développé militaire', equip: 'Barre', inc: 2.5, tip: 'Debout, fessiers et abdos serrés. Poussez la barre au-dessus de la tête, la tête passe sous la barre en fin de mouvement.' },
+  // Exercices des séances ciblées
+  crunchPoulie: { name: 'Crunch à la poulie', equip: 'Poulie haute, corde', inc: 2.5, tip: 'À genoux face à la poulie, corde derrière la tête. Enroulez le buste vers le sol en contractant les abdos, les hanches ne bougent pas.' },
+  releveGenoux: { name: 'Relevés de genoux', equip: 'Chaise romaine (ou allongé au sol)', bw: true, inc: 0, tip: 'Dos collé au dossier, montez les genoux vers la poitrine en enroulant le bassin, redescendez lentement sans balancer.' },
+  releveJambes: { name: 'Relevés de jambes suspendu', equip: 'Barre fixe', bw: true, inc: 0, tip: 'Suspendu à la barre, montez les jambes (tendues ou genoux pliés) jusqu’à l’horizontale en enroulant le bassin. Sans élan.' },
+  deadBug:      { name: 'Dead bug', equip: 'Tapis', bw: true, inc: 0, side: true, tip: 'Allongé sur le dos, bras vers le plafond, genoux à 90°. Tendez un bras et la jambe opposée sans décoller le bas du dos du sol.' },
+  roue:         { name: 'Roue abdominale', equip: 'Roue, tapis', bw: true, inc: 0, tip: 'À genoux, roulez vers l’avant le plus loin possible en gardant le dos plat et les abdos serrés, revenez en tirant avec le ventre.' },
+  russianTwist: { name: 'Russian twist', equip: 'Disque ou haltère (facultatif)', bw: true, inc: 2.5, tip: 'Assis, buste incliné en arrière, pieds décollés si possible. Tournez les épaules d’un côté puis de l’autre (compter les deux côtés).' },
+  lombaires:    { name: 'Extensions lombaires', equip: 'Banc à lombaires', bw: true, inc: 5, tip: 'Hanches calées sur le coussin, descendez dos plat puis remontez jusqu’à l’alignement du corps, sans cambrer au-delà.' },
+  pullover:     { name: 'Pull-over à la poulie', equip: 'Poulie haute, barre droite', inc: 2.5, tip: 'Debout, bras presque tendus, buste penché. Ramenez la barre jusqu’aux cuisses en serrant les dorsaux, remontez lentement.' },
+  pontFessier:  { name: 'Pont fessier', equip: 'Tapis (disque facultatif)', bw: true, inc: 5, tip: 'Allongé, pieds à plat près des fesses. Montez le bassin en serrant les fessiers, tenez 1 s en haut.' },
+  mollets:      { name: 'Mollets debout', equip: 'Machine à mollets (ou presse)', inc: 5, tip: 'Pointe des pieds sur la marche, talons dans le vide. Montez le plus haut possible, tenez 1 s, descendez en étirant.' },
+  pecDeck:      { name: 'Pec deck (écarté machine)', equip: 'Machine', inc: 5, tip: 'Coudes légèrement fléchis à hauteur d’épaules. Rapprochez les bras devant vous en serrant les pectoraux, revenez lentement.' },
+  ecartePoulie: { name: 'Écarté à la poulie', equip: 'Deux poulies hautes', inc: 2.5, tip: 'Un pas en avant, buste légèrement penché. Rapprochez les poignées devant le bas de la poitrine, bras légèrement fléchis.' },
+  oiseau:       { name: 'Oiseau (arrière d’épaules)', equip: 'Haltères', inc: 1, tip: 'Buste penché presque à l’horizontale, dos plat. Écartez les haltères sur les côtés, coudes légèrement fléchis, sans hausser les épaules.' },
+  shrugs:       { name: 'Haussements d’épaules', equip: 'Haltères', inc: 2, tip: 'Bras le long du corps, montez les épaules vers les oreilles, tenez 1 s, redescendez. Sans rouler les épaules.' },
+  curlMarteau:  { name: 'Curl marteau', equip: 'Haltères', inc: 1, tip: 'Pouces vers le haut, coudes collés au corps. Montez les haltères sans balancer, redescendez lentement.' },
+  extNuque:     { name: 'Extension triceps au-dessus de la tête', equip: 'Un haltère', inc: 2, tip: 'Assis, haltère tenu à deux mains derrière la tête. Tendez les bras vers le plafond, coudes serrés et pointés vers l’avant.' },
+  curlBarre:    { name: 'Curl à la barre', equip: 'Barre droite ou EZ', inc: 2.5, tip: 'Debout, coudes fixes le long du corps. Montez la barre sans élan du buste, redescendez en 2 secondes.' },
 };
 
 /* ================= Blocs chronométrés (cardio, gainage) ================= */
@@ -118,6 +136,40 @@ const PROGRAMS = {
   },
 };
 
+// Séances ciblées sur une partie du corps (en plus du corps entier ou un autre jour), une version par niveau.
+const coreCircuit = (rounds, sec) => timed('Circuit gainage', 'Tapis', repeat(rounds,
+  ['Planche', sec, 'hard', 'Sur les avant-bras, corps bien droit, fessiers et abdos serrés.'], ['Repos', 15, 'easy', 'Respirez.'],
+  ['Gainage côté gauche', Math.round(sec * 2 / 3), 'hard', 'Sur l’avant-bras gauche, bassin haut, corps aligné.'], ['Repos', 10, 'easy', 'Changez de côté.'],
+  ['Gainage côté droit', Math.round(sec * 2 / 3), 'hard', 'Sur l’avant-bras droit, bassin haut, corps aligné.'], ['Repos', 10, 'easy', 'Préparez-vous.'],
+  ['Mountain climbers', 30, 'hard', 'En appui sur les mains, ramenez les genoux vers la poitrine l’un après l’autre, vite.'], ['Récupération', 40, 'easy', 'Respirez, buvez un peu.']).slice(0, -1));
+
+const TARGETS = [
+  { id: 'abdos', name: 'Abdos et gainage', desc: 'Ventre, taille, bas du dos', levels: {
+    debutant: [warmup('Vélo', 5, BIKE_EASY), f('crunch', 3, 12, 15, 45), f('releveGenoux', 3, 10, 12, 45), f('deadBug', 3, 8, 10, 45), coreCircuit(3, 30)],
+    intermediaire: [warmup('Rameur', 5, ROW_EASY), f('crunchPoulie', 3, 12, 15, 60), f('releveJambes', 3, 10, 12, 60), f('roue', 3, 8, 12, 60), f('russianTwist', 3, 16, 20, 45), coreCircuit(3, 45)],
+  } },
+  { id: 'dos', name: 'Dos', desc: 'Largeur, épaisseur et bas du dos', levels: {
+    debutant: [warmup('Rameur', 5, ROW_EASY), f('tirageVert', 3, 10, 12, 90), f('rowPoulie', 3, 10, 12, 90), f('rowHaltere', 3, 10, 12, 60), f('pullover', 2, 12, 15, 60), f('lombaires', 3, 12, 15, 60)],
+    intermediaire: [warmup('Rameur', 6, ROW_EASY), f('tractions', 4, 6, 10, 120), f('rowBarre', 4, 8, 10, 120), f('rowHaltere', 3, 8, 10, 90), f('pullover', 3, 10, 12, 75), f('facePull', 3, 12, 15, 60), f('lombaires', 3, 12, 15, 60)],
+  } },
+  { id: 'jambes', name: 'Jambes et fessiers', desc: 'Cuisses, fessiers, mollets', levels: {
+    debutant: [warmup('Vélo', 6, BIKE_EASY), f('presse', 3, 10, 12, 90), f('goblet', 3, 10, 12, 90), f('legCurl', 3, 12, 15, 60), f('legExt', 2, 12, 15, 60), f('pontFessier', 3, 12, 15, 60), f('mollets', 3, 12, 15, 45)],
+    intermediaire: [warmup('Vélo', 6, BIKE_EASY), f('squat', 4, 6, 8, 150), f('rdl', 3, 8, 10, 120), f('bulgare', 3, 8, 10, 90), f('hipThrust', 3, 8, 12, 90), f('legCurl', 3, 10, 12, 60), f('mollets', 4, 10, 15, 45)],
+  } },
+  { id: 'pecs', name: 'Pectoraux', desc: 'Poitrine et triceps', levels: {
+    debutant: [warmup('Elliptique', 5, ELLIP), f('pecMachine', 3, 10, 12, 90), f('inclineHalt', 3, 10, 12, 90), f('pecDeck', 3, 12, 15, 60), f('pompes', 2, 8, 12, 60), f('triceps', 2, 10, 12, 60)],
+    intermediaire: [warmup('Rameur', 5, ROW_EASY), f('bench', 4, 6, 8, 150), f('inclineHalt', 3, 8, 10, 120), f('ecartePoulie', 3, 12, 15, 60), f('dips', 3, 8, 12, 90), f('pompes', 2, 12, 20, 60)],
+  } },
+  { id: 'epaules', name: 'Épaules', desc: 'Avant, côté et arrière des épaules', levels: {
+    debutant: [warmup('Elliptique', 5, ELLIP), f('epaulesMach', 3, 10, 12, 90), f('elevLat', 3, 12, 15, 60), f('oiseau', 3, 12, 15, 60), f('facePull', 3, 12, 15, 60), f('shrugs', 2, 12, 15, 60)],
+    intermediaire: [warmup('Rameur', 5, ROW_EASY), f('militaire', 4, 6, 8, 150), f('epaulesHalt', 3, 8, 10, 90), f('elevLat', 4, 12, 15, 45), f('oiseau', 3, 12, 15, 60), f('facePull', 3, 15, 20, 60)],
+  } },
+  { id: 'bras', name: 'Bras', desc: 'Biceps et triceps', levels: {
+    debutant: [warmup('Vélo', 5, BIKE_EASY), f('curl', 3, 10, 12, 60), f('triceps', 3, 10, 12, 60), f('curlMarteau', 2, 10, 12, 60), f('extNuque', 2, 10, 12, 60)],
+    intermediaire: [warmup('Vélo', 5, BIKE_EASY), f('curlBarre', 4, 8, 10, 75), f('dips', 3, 8, 12, 90), f('curlMarteau', 3, 10, 12, 60), f('extNuque', 3, 10, 12, 60), f('triceps', 3, 12, 15, 45)],
+  } },
+];
+
 // Cardio seul, pour les jours sans musculation (tous niveaux : réglez la vitesse et la résistance selon la consigne).
 const CARDIO = [
   { id: 'k-tapis', name: 'Tapis · marche en côte', items: [timed('Tapis · marche en côte', 'Tapis de course', [
@@ -170,6 +222,9 @@ function findSessionDef(id) {
     const s = p.sessions.find((x) => `${lvl}-${x.id}` === id);
     if (s) return { ...s, key: id, title: `${s.name} · ${p.name}` };
   }
+  const t = /^c-(\w+)-(debutant|intermediaire)$/.exec(id);
+  const tg = t && TARGETS.find((x) => x.id === t[1]);
+  if (tg) return { id, name: tg.name, items: tg.levels[t[2]], key: id, title: `${tg.name} · ${PROGRAMS[t[2]].name}`, target: true, level: t[2] };
   const k = CARDIO.find((x) => x.id === id);
   return k && { ...k, key: id, title: k.name, cardio: true };
 }
@@ -239,6 +294,19 @@ function openCoach() {
     </button>`;
   }).join('');
 
+  $('#coach-target').innerHTML = TARGETS.map((tg) => {
+    const def = findSessionDef(`c-${tg.id}-${lvl}`);
+    const n = def.items.filter((it) => it.type === 'force').length;
+    return `
+    <button class="item" data-coach-open="${def.key}">
+      <span class="item-main">
+        <span class="item-title">${tg.name}</span>
+        <span class="item-sub">${tg.desc} · ${n} exercices · ≈ ${fmtTotal(Math.round(estimate(def) / 300) * 300)}</span>
+      </span>
+      <span class="chev">›</span>
+    </button>`;
+  }).join('');
+
   $('#coach-cardio').innerHTML = CARDIO.map((k) => `
     <button class="item" data-coach-open="${k.id}">
       <span class="item-main">
@@ -267,7 +335,8 @@ function openCoachDetail(key) {
   if (!def) return;
   coachViewing = key;
   $('#coach-detail-title').textContent = def.cardio ? 'Cardio' : def.name;
-  let html = `<p class="muted desc">${def.cardio ? def.name + ' · ' : PROGRAMS[key.split('-')[0]].name + ' · '}environ ${fmtTotal(Math.round(estimate(def) / 60) * 60)}</p><div class="list">`;
+  const sub = def.cardio ? def.name : def.target ? PROGRAMS[def.level].name : PROGRAMS[key.split('-')[0]].name;
+  let html = `<p class="muted desc">${sub} · environ ${fmtTotal(Math.round(estimate(def) / 60) * 60)}</p><div class="list">`;
   def.items.forEach((it, i) => {
     if (it.type === 'force') {
       const ex = EX[it.ex], a = advice(it);
