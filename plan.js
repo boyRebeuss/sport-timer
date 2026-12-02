@@ -68,6 +68,7 @@ function renderBilan() {
 
 function bilanPick(v) {
   const s = bilanSteps()[bilan.step];
+  if (!s) return;
   if (s.multi) {
     let cur = bilan.a[s.id] || [];
     if (v === 'aucune') cur = cur.includes('aucune') ? [] : ['aucune'];
@@ -84,6 +85,8 @@ function bilanPick(v) {
 
 function bilanNext() {
   const s = bilanSteps()[bilan.step];
+  // Double appui (réponse + « Suivant » presque ensemble) : déjà à la fin, rien à faire.
+  if (!s) return;
   if (s.id === 'pain' && bilan.a.pain?.includes('aucune')) delete bilan.a.alert;
   // Signe d'alerte : on s'arrête là, inutile de poser la suite.
   bilan.step = s.id === 'alert' && bilan.a.alert === 'oui' ? bilanSteps().length : bilan.step + 1;
