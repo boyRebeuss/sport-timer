@@ -144,7 +144,7 @@ const store = {
 /* ================= Journal des erreurs ================= */
 
 // Plantages envoyés au site d'information (page /admin de l'organisateur) : message, écran et type d'appareil seulement.
-const APP_VERSION = '2.6';
+const APP_VERSION = '2.6.1';
 const SITE = 'https://sport-timer-2iv.pages.dev';
 
 function deviceId() {
@@ -1357,6 +1357,25 @@ document.addEventListener('keydown', (e) => {
 
 renderHome();
 
+// Mises à jour : l'appli ouverte depuis l'écran d'accueil ne se recharge jamais d'elle-même. On cherche une nouvelle
+// version à chaque retour dans l'appli ; quand elle est installée, la page se recharge, mais jamais pendant une séance,
+// un bilan ou une saisie (on attend alors le prochain retour dans l'appli).
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  const hadController = !!navigator.serviceWorker.controller;
+  let pendingReload = false;
+  const busy = () => !!run || (typeof cr !== 'undefined' && !!cr) || (typeof bilan !== 'undefined' && !!bilan)
+    || document.activeElement?.matches?.('input, textarea');
+  const reloadIfIdle = () => { if (pendingReload && !busy()) { pendingReload = false; location.reload(); } };
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      reloadIfIdle();
+      reg.update().catch(() => {});
+    });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return; // première installation : la page est déjà à jour
+    pendingReload = true;
+    reloadIfIdle();
+  });
 }

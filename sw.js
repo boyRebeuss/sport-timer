@@ -1,4 +1,4 @@
-const CACHE = 'sport-timer-v22';
+const CACHE = 'sport-timer-v23';
 const ASSETS = ['./', './index.html', './style.css', './app.js', './coach.js', './plan.js', './manifest.json', './icon.svg',
   './fonts/saira-condensed-500.woff2', './fonts/saira-condensed-700.woff2', './fonts/saira-condensed-800.woff2'];
 
@@ -13,10 +13,13 @@ self.addEventListener('activate', (e) => {
 });
 
 // Réseau d'abord (mises à jour immédiates), cache en secours (hors ligne).
+// « no-cache » : le navigateur redemande toujours au serveur si le fichier a changé (GitHub Pages autorise sinon
+// 10 min de copie locale, et l'appli restait sur l'ancienne version).
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const same = new URL(e.request.url).origin === self.location.origin;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, same ? { cache: 'no-cache' } : undefined)
       .then((res) => {
         if (res.ok) { // une page d'erreur ne remplace pas la bonne copie hors ligne
           const copy = res.clone();
