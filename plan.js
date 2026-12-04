@@ -11,22 +11,28 @@ const GOALS = {
   forme: { name: 'Être en forme', short: 'forme', desc: 'L’équilibre entre force et cardio.' },
   dos: { name: 'Soulager et renforcer le dos', short: 'dos solide', desc: 'Gainage, muscles du dos et des fessiers, mouvements en douceur, cardio sans choc.' },
 };
-const PAINS = { dos: 'le dos', genoux: 'les genoux', epaules: 'les épaules' };
-const YOUR_PAIN = { dos: 'votre dos', genoux: 'vos genoux', epaules: 'vos épaules' };
+const PAINS = { dos: 'le dos', genoux: 'les genoux', epaules: 'les épaules', hanches: 'les hanches', poignets: 'les poignets et les coudes' };
+const YOUR_PAIN = { dos: 'votre dos', genoux: 'vos genoux', epaules: 'vos épaules', hanches: 'vos hanches', poignets: 'vos poignets et vos coudes' };
+const PAIN_SHORT = { dos: 'Dos', genoux: 'Genoux', epaules: 'Épaules', hanches: 'Hanches', poignets: 'Poignets, coudes' };
 const andList = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} et ${a.at(-1)}` : a[0] || '');
 const MINUTES = { 45: '45 minutes', 60: '1 heure', 75: '1 h 15' };
 
 const BILAN = [
   { id: 'goal', q: 'Quel est votre objectif ?', help: 'Choisissez le plus important pour vous.',
     opts: Object.entries(GOALS).map(([v, g]) => [v, g.name, g.desc]) },
-  { id: 'pain', multi: true, q: 'Avez-vous mal quelque part ?', help: 'Une gêne ou une douleur qui revient quand vous bougez. Plusieurs réponses possibles.',
-    opts: [['dos', 'Au dos'], ['genoux', 'Aux genoux'], ['epaules', 'Aux épaules'], ['aucune', 'Nulle part']] },
+  { id: 'pain', multi: true, q: 'Avez-vous mal quelque part ?', help: 'Une gêne ou une douleur qui revient quand vous bougez. Cochez toutes les cases qui vous concernent, puis touchez « Suivant ».',
+    opts: [['dos', 'Au dos'], ['genoux', 'Aux genoux'], ['epaules', 'Aux épaules'], ['hanches', 'Aux hanches'], ['poignets', 'Aux poignets ou aux coudes'], ['aucune', 'Nulle part']] },
   { id: 'alert', when: (a) => a.pain?.some((x) => x !== 'aucune'), // pas de question sur « cette douleur » après « Nulle part »
     q: 'Cette douleur est-elle forte, récente (moins de 6 semaines), vous réveille-t-elle la nuit, ou descend-elle dans une jambe ou un bras ?',
     help: 'Ces signes demandent l’avis d’un professionnel avant de s’entraîner.',
     opts: [['non', 'Non', 'Une gêne connue, supportable, qui ne s’aggrave pas'], ['oui', 'Oui, au moins un de ces signes']] },
   { id: 'exp', q: 'Avez-vous déjà fait de la musculation ?',
     opts: [['jamais', 'Jamais ou presque'], ['peu', 'Un peu', 'Quelques mois, ou il y a longtemps'], ['regulier', 'Régulièrement', 'Depuis plus de 6 mois, je connais le squat et le développé couché']] },
+  // Pour proposer une charge sur chaque machine. Seulement si « Mon profil » ne le dit pas déjà.
+  { id: 'sex', when: () => !coach.profile.sex, q: 'Vous êtes…', help: 'Pour proposer la bonne charge de départ sur chaque machine.',
+    opts: [['h', 'Un homme'], ['f', 'Une femme']] },
+  { id: 'bw', when: () => !coach.profile.bw, q: 'Combien pesez-vous, à peu près ?', help: 'Pour proposer la bonne charge de départ. Vous pourrez donner votre poids exact dans « Mon profil ».',
+    opts: [['55', 'Moins de 60 kg'], ['67', 'De 60 à 75 kg'], ['82', 'De 75 à 90 kg'], ['97', 'Plus de 90 kg']] },
   { id: 'days', q: 'Combien de fois par semaine pouvez-vous venir à la salle ?',
     opts: [['2', '2 fois'], ['3', '3 fois', 'Le meilleur rythme pour progresser'], ['4', '4 fois']] },
   { id: 'minutes', q: 'Combien de temps par séance ?', help: 'Échauffement et cardio compris.',
@@ -128,7 +134,6 @@ function renderBilanEnd() {
   $('#bilan-progress').textContent = 'Votre programme';
   box.innerHTML = `<h2 class="bilan-q" tabindex="-1">${esc(GOALS[a.goal].name)} · ${a.weeks} semaines</h2>
     <div class="card plan-summary">${planSummaryHtml(a)}</div>
-    ${coach.profile.bw ? '' : '<p class="note">Pensez à remplir « Mon profil » (votre poids) dans l’écran Coaching : l’appli proposera un poids de départ sur chaque machine.</p>'}
     <p class="note">Vos réponses restent sur ce téléphone. Elles ne sont envoyées nulle part.</p>
     <div class="bilan-end"><button class="primary big" data-action="plan-create">Commencer mon programme</button>
     <button class="ghost" data-action="bilan-prev">Modifier mes réponses</button></div>`;
@@ -169,6 +174,12 @@ const SUBS = {
     roue: ['deadBug'], russianTwist: ['deadBug'], releveJambes: ['releveGenoux', 'deadBug'], crunch: ['deadBug'], crunchPoulie: ['deadBug'] },
   genoux: { squat: ['hipThrust', 'pontFessier', 'legCurl'], goblet: ['pontFessier', 'hipThrust', 'legCurl'], fentes: ['pontFessier', 'legCurl'],
     bulgare: ['hipThrust', 'pontFessier'], legExt: ['legCurl', 'pontFessier'], presse: ['hipThrust', 'legCurl', 'pontFessier'] },
+  hanches: { squat: ['legExt', 'presse'], goblet: ['legExt', 'presse'], fentes: ['legExt', 'legCurl'], bulgare: ['legExt', 'legCurl'],
+    deadlift: ['legCurl', 'rowPoulie'], rdl: ['legCurl', 'lombaires'], releveJambes: ['crunch', 'deadBug'], releveGenoux: ['crunch', 'deadBug'],
+    russianTwist: ['deadBug'], roue: ['deadBug'] },
+  poignets: { pompes: ['pecMachine', 'pecDeck'], bench: ['pecMachine', 'pecDeck'], dips: ['triceps'], curlBarre: ['curlMarteau', 'curl'],
+    curl: ['curlMarteau'], extNuque: ['triceps'], roue: ['deadBug'], militaire: ['epaulesMach'], rowBarre: ['rowPoulie', 'tirageVert'],
+    deadlift: ['hipThrust', 'legCurl'] },
   epaules: { militaire: ['elevLat', 'facePull'], epaulesHalt: ['elevLat', 'facePull'], epaulesMach: ['elevLat', 'facePull'], dips: ['triceps'],
     bench: ['pecMachine', 'pompes'], inclineHalt: ['pecMachine', 'pecDeck'], tractions: ['tirageVert', 'rowPoulie'], extNuque: ['triceps'],
     releveJambes: ['releveGenoux'] },
@@ -191,7 +202,7 @@ function swapBlock(it, machine) {
 }
 
 function adaptBlock(it, pain) {
-  if (pain.includes('genoux') && it.machine === 'Tapis de course') return swapBlock(it, 'Elliptique');
+  if ((pain.includes('genoux') || pain.includes('hanches')) && it.machine === 'Tapis de course') return swapBlock(it, 'Elliptique');
   if (pain.includes('dos') && it.machine === 'Rameur') return swapBlock(it, 'Vélo');
   if (pain.includes('dos') && it.phases.some((p) => p[0] === 'Sprint')) return swapBlock(it, 'Elliptique');
   return it;
@@ -246,7 +257,8 @@ function planTemplates(p) {
   if (p.goal === 'muscle') {
     if (p.days === 4) return splitSessions(lvl);
     // Cardio de fin raccourci : l'énergie va à la musculation.
-    return base.map((s) => ({ ...s, items: s.items.map((it) => (it.type === 'timed' && !it.warm ? easyCardio(it.machine === 'Tapis de course' ? 'Vélo' : it.machine, 8) : it)) }));
+    // (le gainage, sur tapis de sol, reste : ce n'est pas du cardio)
+    return base.map((s) => ({ ...s, items: s.items.map((it) => (it.type === 'timed' && !it.warm && it.machine !== 'Tapis' ? easyCardio(it.machine === 'Tapis de course' ? 'Vélo' : it.machine, 8) : it)) }));
   }
   if (p.goal === 'poids') {
     return base.map((s) => ({ ...s, name: s.name.replace('Corps entier', 'Brûle-calories'),
@@ -255,6 +267,7 @@ function planTemplates(p) {
   return base;
 }
 
+const CORE = new Set(['crunch', 'releveGenoux', 'releveJambes', 'deadBug', 'roue', 'russianTwist', 'crunchPoulie']);
 const PLAN_CARDIO = ['k-tapis', 'k-rameur', 'k-velo', 'k-ellip'];
 const planLevel = (p) => (p.exp === 'regulier' ? 'intermediaire' : 'debutant');
 const planWeek = (n) => Math.floor(n / coach.plan.days);
@@ -292,9 +305,11 @@ function planSessionDef(key) {
   if (p.adjust < 0) force().forEach((it) => { it.sets = Math.max(2, it.sets + p.adjust); it.rest += 15; });
   if (p.adjust > 0 && phase.id !== 'learn') force().slice(0, 2).forEach((it) => { it.sets += 1; });
   // Durée de séance demandée : on retire d'abord les derniers exercices (les moins importants), 3 au minimum.
+  // Les abdos restent : une séance « corps entier » doit vraiment faire tout le corps.
   const def = { items };
   while (estimate(def) > p.minutes * 60 + 240 && force().length > 3) {
-    const last = items.map((it) => it.type).lastIndexOf('force');
+    const last = items.findLastIndex((it) => it.type === 'force' && !CORE.has(it.ex));
+    if (last < 0) break;
     items.splice(last, 1);
     def.items = items;
   }
@@ -358,14 +373,16 @@ function renderPlan() {
 
 function checkHtml(w) {
   const c = planCheck;
-  const pill = (k, v, label) => `<button class="pill${c[k] === v ? ' on' : ''}" data-action="plan-check" data-k="${k}" data-v="${v}" aria-pressed="${c[k] === v}">${label}</button>`;
+  const on = (k, v) => (k === 'pain' ? (c.pain || []).includes(v) : c[k] === v);
+  const pill = (k, v, label) => `<button class="pill${on(k, v) ? ' on' : ''}" data-action="plan-check" data-k="${k}" data-v="${v}" aria-pressed="${on(k, v)}">${label}</button>`;
+  const ok = c.feel && c.pain?.length;
   return `<div class="card plan-check">
     <p class="plan-head"><b>Point de la semaine ${w}</b></p>
     <p>Comment se sont passées vos séances ?</p>
     <div class="row">${pill('feel', 'easy', 'Trop faciles')}${pill('feel', 'ok', 'Bien')}${pill('feel', 'hard', 'Trop dures')}</div>
-    <p>Une douleur pendant ou après les séances ?</p>
-    <div class="row wrap">${pill('pain', 'non', 'Non')}${pill('pain', 'dos', 'Dos')}${pill('pain', 'genoux', 'Genoux')}${pill('pain', 'epaules', 'Épaules')}</div>
-    <button class="primary" data-action="plan-check-ok"${c.feel && c.pain ? '' : ' disabled'}>Valider</button>${c.feel && c.pain ? '' : '<p class="note">Répondez aux deux questions pour valider.</p>'}</div>`;
+    <p>Une douleur pendant ou après les séances ? <small class="muted">Plusieurs réponses possibles.</small></p>
+    <div class="row wrap">${pill('pain', 'non', 'Non')}${Object.entries(PAIN_SHORT).map(([k, l]) => pill('pain', k, l)).join('')}</div>
+    <button class="primary" data-action="plan-check-ok"${ok ? '' : ' disabled'}>Valider</button>${ok ? '' : '<p class="note">Répondez aux deux questions pour valider.</p>'}</div>`;
 }
 let planCheck = {};
 
@@ -374,11 +391,14 @@ function validateCheck() {
   if (c.feel === 'easy') p.adjust = Math.min(1, p.adjust + 1);
   if (c.feel === 'hard') p.adjust = Math.max(-2, p.adjust - 1);
   let msg = c.feel === 'easy' ? 'La semaine prochaine sera un peu plus dure.' : c.feel === 'hard' ? 'La semaine prochaine sera un peu plus douce : une série de moins et plus de repos.' : 'On continue comme ça.';
-  if (c.pain !== 'non') {
-    if (!p.pain.includes(c.pain)) { p.pain.push(c.pain); msg += ` Les exercices qui chargent ${PAINS[c.pain]} sont remplacés.`; }
+  const pains = (c.pain || []).filter((x) => Object.hasOwn(PAINS, x));
+  if (pains.length) {
+    const added = pains.filter((x) => !p.pain.includes(x));
+    p.pain.push(...added);
+    if (added.length) msg += ` Les exercices qui chargent ${andList(added.map((x) => PAINS[x]))} sont remplacés.`;
     msg += ' Si la douleur dure plus d’une semaine ou augmente, consultez un médecin ou un kinésithérapeute.';
   }
-  p.checks[w] = { feel: c.feel, pain: c.pain, date: Date.now() };
+  p.checks[w] = { feel: c.feel, pain: pains.length ? pains.join(',') : 'non', date: Date.now() };
   planCheck = {};
   saveCoach();
   renderPlan();
@@ -406,14 +426,24 @@ Object.assign(actions, {
     if (!bilan) return;
     const a = bilanAnswers();
     coach.plan = { ...a, start: Date.now(), done: 0, adjust: 0, checks: {} };
+    // Réponses « homme / femme » et poids : vont dans « Mon profil » (qui ne les avait pas), pour les charges conseillées.
+    if (!coach.profile.sex && ['h', 'f'].includes(bilan.a.sex)) coach.profile.sex = bilan.a.sex;
+    if (!coach.profile.bw && [55, 67, 82, 97].includes(+bilan.a.bw)) coach.profile.bw = +bilan.a.bw;
     coach.level = planLevel(a); // les poids de départ suivent le niveau du programme
     bilan = null;
     saveCoach();
     renderCoachCard();
     openCoach();
   },
-  'plan-check'(el) { planCheck[el.dataset.k] = el.dataset.v; renderPlan(); },
-  'plan-check-ok'() { if (planCheck.feel && planCheck.pain) validateCheck(); },
+  'plan-check'(el) {
+    const { k, v } = el.dataset;
+    if (k === 'pain') {
+      const cur = planCheck.pain || [];
+      planCheck.pain = v === 'non' ? (cur.includes('non') ? [] : ['non']) : cur.includes(v) ? cur.filter((x) => x !== v) : [...cur.filter((x) => x !== 'non'), v];
+    } else planCheck[k] = v;
+    renderPlan();
+  },
+  'plan-check-ok'() { if (planCheck.feel && planCheck.pain?.length) validateCheck(); },
 });
 
 renderCoachCard();

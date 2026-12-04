@@ -54,7 +54,7 @@
     <h3>Cette semaine</h3>
     <button id="week" class="week-card" data-action="calendar"></button>
 
-    <p class="note"><a class="link" href="https://sport-timer-2iv.pages.dev/?depuis=web&amp;version=2.5#avis" target="_blank" rel="noopener">Donner mon avis · Infos sur l’appli</a></p>
+    <p class="note"><a class="link" href="https://sport-timer-2iv.pages.dev/?depuis=web&amp;version=2.6#avis" target="_blank" rel="noopener">Donner mon avis · Infos sur l’appli</a></p>
   </section>
 
   <!-- Réglages -->
@@ -315,11 +315,17 @@
       <div class="cs-head">
         <div id="cs-set" class="cs-set"></div>
         <h2 id="cs-name" class="cs-name"></h2>
-        <p id="cs-what" class="cs-what"></p>
-        <div id="cs-target" class="cs-target"></div>
       </div>
-      <p id="cs-advice" class="cs-advice"></p>
-      <p id="cs-last" class="cs-last"></p>
+      <div id="cs-photos"></div>
+      <div class="cs-clock">
+        <button class="cs-clock-main" data-action="coach-toggle" aria-label="Pause ou reprise du chrono">
+          <span id="cs-clock-label" class="cs-clock-label"></span>
+          <span id="cs-time" class="cs-time">0:00</span>
+        </button>
+        <button class="cs-plus" data-action="coach-rest-add" data-d="15" aria-label="15 secondes de plus">+15 s</button>
+        <div class="seg-bar"><div id="cs-fill"></div></div>
+        <p id="cs-clock-hint" class="cs-clock-hint"></p>
+      </div>
       <div class="cs-box" id="cs-kg-box">
         <div class="cs-box-label" id="cs-kg-label">Charge</div>
         <div class="kg-row">
@@ -328,11 +334,15 @@
           <button class="big-step" data-action="coach-kg" data-step="1" aria-label="Plus lourd">+</button>
         </div>
       </div>
+      <p id="cs-advice" class="cs-advice"></p>
+      <p id="cs-last" class="cs-last"></p>
+      <div id="cs-target" class="cs-target"></div>
       <div class="cs-box">
-        <div class="cs-box-label">Répétitions faites <small>touchez le nombre</small></div>
+        <div class="cs-box-label" id="cs-reps-label">Répétitions faites</div>
         <div id="cs-reps-grid" class="reps-grid"></div>
       </div>
       <p id="cs-missing" class="cs-missing" hidden></p>
+      <p id="cs-what" class="cs-what"></p>
       <details class="cs-tip" id="cs-tipbox"><summary>Bien se placer et le geste</summary><div id="cs-guide" class="guide"></div></details>
     </div>
 
@@ -344,6 +354,7 @@
         <div id="cr-machine" class="cr-machine"></div>
       </div>
       <p id="cr-phases" class="cr-phases"></p>
+      <div id="cr-photo"></div>
     </div>
 
     <!-- Repos ou bloc chronométré -->
@@ -352,6 +363,7 @@
         <div id="ct-label" class="phase-label"></div>
         <div id="ct-hint" class="phase-info ct-hint"></div>
       </div>
+      <div id="ct-photo" class="ct-photo"></div>
       <div class="clock" data-action="coach-toggle">
         <div id="ct-time" class="time">00:00</div>
         <div id="ct-paused" class="paused-tag" hidden>PAUSE</div>
@@ -373,7 +385,7 @@
     <!-- Barre d'action : toujours au même endroit, en bas -->
     <div class="coach-actions">
       <div class="ca ca-set">
-        <button class="primary big" data-action="coach-set-done">Série faite</button>
+        <button class="primary big" id="cs-done-btn" data-action="coach-set-done">Série faite</button>
         <div class="row">
           <button class="ghost" id="ca-later" data-action="coach-later">Plus tard <small>machine prise</small></button>
           <button class="ghost" id="ca-skip-set" data-action="coach-skip-ex">Passer l’exercice</button>

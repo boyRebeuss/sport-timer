@@ -144,7 +144,7 @@ const store = {
 /* ================= Journal des erreurs ================= */
 
 // Plantages envoyés au site d'information (page /admin de l'organisateur) : message, écran et type d'appareil seulement.
-const APP_VERSION = '2.5';
+const APP_VERSION = '2.6';
 const SITE = 'https://sport-timer-2iv.pages.dev';
 
 function deviceId() {
@@ -363,7 +363,7 @@ function tone(data, at, freq, dur, vol = 0.85) {
   }
 }
 
-function buildTrack(segs, before, total) {
+function buildTrack(segs, before, total, fanfare = true) {
   const length = Math.min(isFinite(total) ? total : before.at(-1), TRACK_MAX);
   const samples = Math.ceil((length + 2) * TRACK_RATE);
   const buf = new Uint8Array(44 + samples);
@@ -377,7 +377,7 @@ function buildTrack(segs, before, total) {
     if (s.kind === 'work') tone(data, T, 1175, 0.5, vol); else tone(data, T, 660, 0.5, vol);
     if (isFinite(s.dur)) for (let k = 1; k <= 3 && k < s.dur; k++) tone(data, T + s.dur - k, 880, 0.12, vol);
   });
-  if (isFinite(total) && total <= TRACK_MAX) {
+  if (fanfare && isFinite(total) && total <= TRACK_MAX) {
     const vol = 0.85 * settings.volume;
     tone(data, total, 1046, 0.18, vol); tone(data, total + 0.2, 1318, 0.18, vol); tone(data, total + 0.4, 1568, 0.6, vol);
   }

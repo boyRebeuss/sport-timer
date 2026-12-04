@@ -102,6 +102,24 @@ const GUIDE = {
   extNuque:     ['Assis sur un banc à dossier, dos droit. L’haltère tenu à deux mains au-dessus de la tête, bras tendus, coudes près des oreilles.', 'Écarter les coudes vers l’extérieur ou cambrer le dos.'],
   curlBarre:    ['Debout, pieds écartés comme le bassin. Barre tenue paumes vers l’avant, mains écartées comme les épaules, bras tendus, coudes contre le corps.', 'Donner un coup de reins pour monter la barre.'],
 };
+/* ================= Photos ================= */
+// Deux photos par exercice dans img/ex : <id>-0.jpg (départ), <id>-1.jpg (arrivée). Source : img/ex/SOURCE.md.
+const photoSrc = (id, n) => `img/ex/${id}-${n}.jpg`;
+function photosHtml(id, small = false) {
+  const name = EX[id]?.name || PHASE_PHOTO_NAME[id] || '';
+  return `<div class="ex-photos${small ? ' small' : ''}">${['Départ', 'Arrivée'].map((cap, n) => `
+    <figure><img src="${photoSrc(id, n)}" alt="${esc(`${name} : position ${n ? 'd’arrivée' : 'de départ'}`)}" loading="lazy" decoding="async"
+      onerror="this.closest('.ex-photos').hidden=true"><figcaption>${cap}</figcaption></figure>`).join('')}</div>`;
+}
+// Parties d'un bloc chronométré qui ont leur photo (gainage).
+const PHASE_PHOTO_NAME = { planche: 'Planche', gainageCote: 'Gainage sur le côté', mountain: 'Mountain climbers' };
+const phasePhoto = (name) => (/^Planche/.test(name) ? 'planche' : /^Gainage côté/.test(name) ? 'gainageCote' : /^Mountain/.test(name) ? 'mountain' : null);
+// Photos de la séance chargées dès le départ : la salle a souvent un mauvais réseau (le service worker les garde).
+function preloadPhotos(def) {
+  const ids = new Set(def.items.flatMap((it) => (it.type === 'force' ? [it.ex] : it.phases.map((p) => phasePhoto(p[0])).filter(Boolean))));
+  ids.forEach((id) => [0, 1].forEach((n) => { const im = new Image(); im.src = photoSrc(id, n); }));
+}
+
 const videoUrl = (id) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(`${EX[id].name} exercice musculation bonne position`);
 function guideHtml(id, noWhat) {
   const ex = EX[id], [start, avoid] = GUIDE[id] || [];
@@ -129,19 +147,35 @@ const START = {
   extNuque: [0.12, 'haut', 2], curlBarre: [0.25, 'haut', 2.5],
 };
 
+// Sans profil, l'appli propose quand même une charge, prudente (repère moyen), que l'on ajuste avec − et +.
 function startKg(it) {
   const p = coach.profile, st = START[it.ex];
-  if (!st || !p?.bw) return null;
+  if (!st) return null;
   const [ratio, zone, step] = st;
-  let kg = p.bw * ratio;
-  if (p.sex === 'f') kg *= zone === 'haut' ? 0.55 : 0.75;
+  let kg = (p?.bw || (p?.sex === 'f' ? 60 : 72)) * ratio;
+  if (p?.sex === 'f') kg *= zone === 'haut' ? 0.55 : 0.75;
+  else if (!p?.sex) kg *= zone === 'haut' ? 0.75 : 0.85; // homme ou femme inconnu : entre les deux, côté léger
   if (coach.level === 'intermediaire') kg *= 1.3;
-  if (p.age >= 65) kg *= 0.75; else if (p.age >= 50) kg *= 0.85;
+  if (p?.age >= 65) kg *= 0.75; else if (p?.age >= 50) kg *= 0.85;
   if (it.reps[1] <= 8) kg *= 1.15; else if (it.reps[0] >= 12) kg *= 0.85;
   return Math.max(step, Math.round(kg / step) * step);
 }
 
 const kgStep = (exId) => START[exId]?.[2] ?? (EX[exId].inc >= 5 ? 5 : EX[exId].inc || 1);
+
+/* ================= Chrono des séries ================= */
+// Une série est chronométrée comme le repos : environ 3 s par répétition (1 s pour monter, 2 s pour redescendre),
+// 2 s pour les abdos rapides, plus le temps de démarrer ; les deux côtés pour un exercice « par côté ».
+// À la fin du temps, la série est notée toute seule et le repos démarre.
+const FAST = new Set(['crunch', 'russianTwist', 'releveGenoux', 'mollets', 'shrugs']);
+function setSec(it) {
+  const ex = EX[it.ex], tempo = FAST.has(it.ex) ? 2 : 3;
+  const s = it.reps[1] * tempo * (ex.side ? 2 : 1) + (ex.side ? 10 : 5);
+  return clamp(Math.round(s / 5) * 5, 20, 120);
+}
+const PREP_SEC = 30; // pour s'installer sur la machine avant la 1re série (quand aucun repos ne la précède)
+// Répétitions comptées quand on ne touche pas le nombre : le milieu de l'objectif, ou selon le ressenti.
+const autoReps = (it, feel) => (feel === 'easy' ? it.reps[1] : feel === 'hard' ? it.reps[0] : Math.round((it.reps[0] + it.reps[1]) / 2));
 
 /* ================= Blocs chronométrés (cardio, gainage) ================= */
 // Phases : [nom, secondes, type, consigne]. Types : warm (échauffement), hard (fort), easy (facile), steady (soutenu), cool (retour au calme).
@@ -174,15 +208,15 @@ const PROGRAMS = {
       { id: 'A', name: 'Corps entier A', items: [
         warmup('Vélo', 6, BIKE_EASY),
         f('presse', 3, 10, 12, 90), f('pecMachine', 3, 10, 12, 90), f('tirageVert', 3, 10, 12, 90),
-        f('legCurl', 2, 12, 15, 60), f('elevLat', 2, 12, 15, 60),
+        f('legCurl', 2, 12, 15, 60), f('elevLat', 2, 12, 15, 60), f('curl', 2, 10, 12, 60),
         plank(3, 30),
         timed('Cardio · rameur fractionné', 'Rameur', [['Facile', 120, 'warm', ROW_EASY],
           ...repeat(5, ['Soutenu', 60, 'hard', ROW_HARD], ['Facile', 60, 'easy', ROW_EASY]), ['Retour au calme', 120, 'cool', ROW_EASY]]),
       ] },
       { id: 'B', name: 'Corps entier B', items: [
         warmup('Rameur', 5, ROW_EASY),
-        f('goblet', 3, 10, 12, 90), f('rowPoulie', 3, 10, 12, 90), f('epaulesMach', 3, 10, 12, 90),
-        f('legExt', 2, 12, 15, 60), f('curl', 2, 10, 12, 60), f('triceps', 2, 10, 12, 60),
+        f('goblet', 3, 10, 12, 90), f('pecDeck', 3, 10, 12, 75), f('rowPoulie', 3, 10, 12, 90), f('epaulesMach', 2, 10, 12, 75),
+        f('legCurl', 2, 12, 15, 60), f('triceps', 2, 10, 12, 60), f('releveGenoux', 2, 10, 12, 45),
         timed('Cardio · tapis, marche inclinée', 'Tapis de course', [['Marche', 120, 'warm', '5 km/h, inclinaison 2 %.'],
           ...repeat(6, ['Côte', 60, 'hard', '6 km/h, inclinaison 8 à 10 %, sans tenir les barres.'], ['Plat', 60, 'easy', '5 km/h, inclinaison 2 %.']),
           ['Retour au calme', 120, 'cool', '4,5 km/h, à plat.']]),
@@ -190,7 +224,7 @@ const PROGRAMS = {
       { id: 'C', name: 'Corps entier C', items: [
         warmup('Elliptique', 6, ELLIP),
         f('rdl', 3, 10, 12, 90), f('pompes', 3, 8, 12, 90), f('rowHaltere', 3, 10, 12, 60),
-        f('fentes', 2, 10, 12, 90), f('crunch', 2, 12, 15, 60),
+        f('fentes', 2, 10, 12, 90), f('elevLat', 2, 12, 15, 60), f('crunch', 2, 12, 15, 45),
         timed('Cardio · vélo fractionné', 'Vélo', [['Facile', 180, 'warm', BIKE_EASY],
           ...repeat(8, ['Rapide', 30, 'hard', BIKE_HARD], ['Facile', 60, 'easy', BIKE_EASY]), ['Retour au calme', 180, 'cool', BIKE_EASY]]),
       ] },
@@ -202,14 +236,14 @@ const PROGRAMS = {
       { id: 'A', name: 'Corps entier A', items: [
         warmup('Rameur', 6, 'Démarrez souple puis accélérez un peu chaque minute.'),
         f('squat', 4, 6, 8, 150), f('bench', 4, 6, 8, 150), f('rowBarre', 3, 8, 10, 120),
-        f('epaulesHalt', 3, 8, 10, 90), f('legCurl', 3, 10, 12, 75), f('facePull', 3, 12, 15, 60),
+        f('epaulesHalt', 3, 8, 10, 90), f('legCurl', 3, 10, 12, 75), f('facePull', 2, 12, 15, 60), f('crunchPoulie', 3, 12, 15, 60),
         timed('Cardio · rameur fractionné', 'Rameur', [['Facile', 120, 'warm', ROW_EASY],
           ...repeat(8, ['Fort', 40, 'hard', ROW_HARD], ['Facile', 80, 'easy', ROW_EASY]), ['Retour au calme', 120, 'cool', ROW_EASY]]),
       ] },
       { id: 'B', name: 'Corps entier B', items: [
         warmup('Vélo', 6, BIKE_EASY),
         f('deadlift', 4, 5, 6, 180), f('inclineHalt', 3, 8, 10, 120), f('tractions', 4, 6, 10, 120),
-        f('bulgare', 3, 8, 10, 90), f('dips', 3, 8, 12, 90), f('curl', 3, 8, 12, 60),
+        f('bulgare', 3, 8, 10, 90), f('dips', 3, 8, 12, 90), f('elevLat', 3, 12, 15, 45), f('releveJambes', 3, 8, 12, 60),
         timed('Cardio · tapis, sprints', 'Tapis de course', [['Footing', 180, 'warm', '7 à 8 km/h.'],
           ...repeat(10, ['Sprint', 30, 'hard', '11 à 13 km/h, inclinaison 1 %.'], ['Marche', 60, 'easy', '5,5 km/h.']),
           ['Retour au calme', 120, 'cool', 'Marche 5 km/h.']]),
@@ -217,7 +251,7 @@ const PROGRAMS = {
       { id: 'C', name: 'Corps entier C', items: [
         warmup('Elliptique', 6, ELLIP),
         f('presse', 4, 10, 12, 120), f('militaire', 4, 6, 8, 150), f('rowHaltere', 3, 8, 10, 90),
-        f('hipThrust', 3, 8, 12, 120), f('elevLat', 3, 12, 15, 60),
+        f('hipThrust', 3, 8, 12, 120), f('ecartePoulie', 3, 12, 15, 60), f('triceps', 2, 10, 12, 60),
         plank(3, 45),
         timed('Cardio · vélo au seuil', 'Vélo', [['Facile', 180, 'warm', BIKE_EASY],
           ...repeat(3, ['Soutenu', 240, 'steady', 'Résistance moyenne à forte : vous ne pouvez dire que quelques mots.'], ['Facile', 120, 'easy', BIKE_EASY]),
@@ -323,9 +357,9 @@ function findSessionDef(id) {
   return k && { ...k, key: id, title: k.name, cardio: true };
 }
 
-// Durée estimée : ~40 s par série + repos, plus 1 min d'installation par exercice.
+// Durée estimée : le chrono de chaque série + les repos, plus 1 min pour passer d'un exercice à l'autre.
 function estimate(def) {
-  return def.items.reduce((a, it) => a + (it.type === 'timed' ? blockSec(it) + 30 : it.sets * 40 + (it.sets - 1) * it.rest + 60), 0);
+  return def.items.reduce((a, it) => a + (it.type === 'timed' ? blockSec(it) + 30 : it.sets * setSec(it) + (it.sets - 1) * it.rest + 60), 0);
 }
 
 /* ================= Progression des charges ================= */
@@ -333,13 +367,16 @@ function estimate(def) {
 function lastOf(exId) { return coach.log[exId]?.at(-1) || null; }
 
 function advice(it) {
-  const ex = EX[it.ex], last = lastOf(it.ex), [min, max] = it.reps;
+  const ex = EX[it.ex], [min, max] = it.reps;
+  let last = lastOf(it.ex);
+  if (last && !ex.bw && !Math.max(...last.sets.map((s) => s.kg))) last = null; // charge jamais notée : on repart du conseil de départ
   if (!last) {
+    const kg = ex.bw ? 0 : startKg(it);
     return ex.bw
-      ? { kg: 0, text: 'Première fois : au poids du corps. Notez le nombre de répétitions réussies.' }
-      : startKg(it)
-        ? { kg: startKg(it), start: true, text: `Première fois : essayez ${fkg(startKg(it))}${ex.side ? ' par haltère' : ''} (d’après votre profil). Les 2 dernières répétitions doivent être dures mais propres.` }
-        : { kg: null, text: 'Première fois : choisissez une charge avec laquelle les 2 dernières répétitions sont dures mais propres. Renseignez « Mon profil » dans l’écran Coaching pour avoir un poids proposé.' };
+      ? { kg: 0, text: 'Première fois : au poids du corps.' }
+      : kg
+        ? { kg, start: true, text: `Trop lourd ? Baissez avec −. Trop léger ? Montez avec +.${coach.profile.bw ? '' : ' Charge moyenne : indiquez votre poids dans « Mon profil » pour qu’elle soit faite pour vous.'}` }
+        : { kg: null, text: 'Première fois : choisissez une charge avec laquelle les 2 dernières répétitions sont dures mais propres.' };
   }
   const kg = Math.max(...last.sets.map((s) => s.kg));
   const top = last.sets.filter((s) => s.kg === kg);
@@ -350,7 +387,7 @@ function advice(it) {
     return { kg: kg + ex.inc, up: true, text: `Toutes vos séries ont atteint ${max} répétitions : passez à ${fkg(kg + ex.inc)}${ex.side ? ' par haltère' : ''}.` };
   }
   if (failed && kg > 0) return { kg: Math.max(0, kg - ex.inc), text: `Plusieurs séries sous ${min} répétitions : redescendez à ${fkg(Math.max(0, kg - ex.inc))} et reconstruisez.` };
-  return { kg, text: `Gardez ${ex.bw && !kg ? 'le poids du corps' : fkg(kg)} et visez ${max} répétitions à chaque série.` };
+  return { kg, text: `Charge conseillée : ${ex.bw && !kg ? 'le poids du corps' : fkg(kg)}, comme la dernière fois. Visez ${max} répétitions à chaque série.` };
 }
 
 function lastText(exId) {
@@ -490,10 +527,12 @@ function openCoachDetail(key) {
         <span class="coach-num">${i + 1}</span>
         <span class="item-main">
           <span class="item-title">${ex.name}</span>
+          ${photosHtml(it.ex, true)}
           <span class="item-sub what">${esc(ex.what || '')}</span>
           <span class="item-sub">${it.sets} séries × ${repsText(it)} rép.${ex.side ? ' par côté' : ''} · repos ${fmtDur(it.rest)} · ${ex.equip}</span>
+          ${a.kg ? `<span class="item-sub kg-advice${a.up ? ' up' : ''}">${a.up ? '↑ ' : ''}Charge conseillée : ${fkg(a.kg)}${ex.side ? ' par haltère' : ''}</span>`
+            : lastOf(it.ex) ? `<span class="item-sub">${esc(lastText(it.ex))}</span>` : ''}
           <details class="ex-guide"><summary>Comment le faire</summary>${guideHtml(it.ex, true)}</details>
-          ${lastOf(it.ex) ? `<span class="item-sub${a.up ? ' up' : ''}">${a.up && a.kg ? '↑ ' : ''}${a.kg != null && !(ex.bw && !a.kg) ? 'Charge proposée : ' + fkg(a.kg) : esc(lastText(it.ex))}</span>` : ''}
         </span></div>`;
     } else {
       html += `<div class="item coach-ex">
@@ -550,6 +589,7 @@ function startCoach(key, fresh = true) {
   showMute($('#coach-mute'));
   $('#coach-sheet').hidden = true;
   requestWakeLock();
+  preloadPhotos(def);
   show('coach-run');
   if (fresh) enterStep(0, false);
 }
@@ -591,7 +631,7 @@ function restoreRun() {
     cr.i = step - 1;
     setView('rest');
     cr.t0 = num(r.rest.at, 0, now); cr.dur = num(r.rest.dur, 5, 3600);
-    restTrack();
+    chainTrack();
     return;
   }
   cr.i = step;
@@ -610,7 +650,8 @@ function restoreRun() {
 const crItem = () => cr.def.items[cr.steps[cr.i].item];
 const exCount = () => cr.def.items.length;
 
-function enterStep(i, announce = true) {
+// fromRest : la série suit un repos (on est déjà prêt, son chrono part tout de suite) ; sinon 30 s pour s'installer.
+function enterStep(i, announce = true, fromRest = false, at) {
   cr.i = i;
   const st = cr.steps[i], it = crItem();
   if (it.type === 'force') {
@@ -621,8 +662,8 @@ function enterStep(i, announce = true) {
       cr.input = { kg: prev ? prev.kg : advice(it).kg ?? 0, reps: null };
     }
     cr.input.reps = null;
-    if (announce) speak(st.set > 1 ? `${ex.name}, série ${st.set}` : ex.name);
-    setView('set');
+    if (announce) speak(fromRest ? (st.set > 1 ? `Série ${st.set}, c’est parti` : `${ex.name}, c’est parti`) : `${ex.name}. Installez-vous`);
+    setView('set', at, fromRest ? 'go' : 'prep');
   } else {
     setView('ready');
     if (announce) speak(it.name.replace('·', ','));
@@ -640,7 +681,8 @@ function deferTarget() {
   return { j, others, k };
 }
 
-function setView(v, at) {
+// Série : sp = 'prep' (s'installer), 'go' (série chronométrée) ou 'fix' (corriger la série notée, sans chrono).
+function setView(v, at, sp = 'go') {
   stopTrack();
   cr.view = v;
   const it = crItem(), st = cr.steps[cr.i];
@@ -653,34 +695,38 @@ function setView(v, at) {
 
   if (v === 'set') {
     const ex = EX[it.ex], a = advice(it), last = lastText(it.ex);
+    const first = !cr.done[st.item].length;
     el.style.setProperty('--phase', '#161a22');
     $('#cs-set').textContent = `Série ${st.set} / ${it.sets}`;
     $('#cs-name').textContent = ex.name;
+    $('#cs-photos').innerHTML = photosHtml(it.ex);
     $('#cs-what').textContent = ex.what || '';
-    $('#cs-what').hidden = cr.done[st.item].length > 0; // expliqué à la 1re série, ensuite dans « Comment bien le faire »
+    $('#cs-what').hidden = !first; // expliqué à la 1re série, ensuite dans « Bien se placer et le geste »
     $('#cs-guide').innerHTML = guideHtml(it.ex);
     $('#cs-target').textContent = `Objectif : ${repsText(it)} répétitions${ex.side ? ' par côté' : ''}`;
     $('#cs-last').textContent = last;
-    $('#cs-last').hidden = !last;
-    const first = !cr.done[st.item].length;
+    $('#cs-last').hidden = !last || !first;
     $('#cs-advice').textContent = first ? a.text : '';
     $('#cs-advice').hidden = !first;
     $('#cs-advice').classList.toggle('up', !!a.up);
-    $('#cs-kg-label').innerHTML = ex.bw ? 'Poids ajouté <small>0 = sans poids</small>' : `Charge${ex.side ? ' <small>par haltère</small>' : ''}`;
+    $('#cs-kg-label').innerHTML = ex.bw ? 'Poids ajouté <small>0 = sans poids</small>' : `Charge conseillée${ex.side ? ' <small>par haltère</small>' : ''}`;
     showKg(cr.input.kg);
     $('#cs-kg').placeholder = ex.bw ? '0' : '—';
     $('#cs-kg-box').classList.remove('missing');
     $('#cs-missing').hidden = true;
     renderReps(it);
-    $('#ca-later').hidden = deferTarget().k === 0;
+    $('#ca-later').hidden = deferTarget().k === 0 || sp === 'fix';
+    $('#ca-skip-set').hidden = sp === 'fix';
     $('#ca-skip-set').textContent = 'Passer l’exercice';
-    if (st.set === 1 && !cr.done[st.item].length) $('#cs-tipbox').open = false;
+    if (first) $('#cs-tipbox').open = false;
+    startSetClock(sp, at);
   } else if (v === 'rest') {
-    cr.t0 = clock(); cr.dur = it.rest; cr.cues.clear();
+    cr.t0 = at ?? clock(); cr.dur = it.rest; cr.cues.clear();
     const nx = cr.steps[cr.i + 1], nIt = cr.def.items[nx.item];
     el.style.setProperty('--phase', KIND_COLOR.easy);
     $('#ct-label').textContent = 'Repos';
     $('#ct-hint').textContent = '';
+    $('#ct-photo').innerHTML = '';
     const same = nx.item === st.item;
     if (!same && nIt.type === 'force') {
       const prev = cr.done[nx.item].at(-1);
@@ -688,20 +734,21 @@ function setView(v, at) {
     }
     cr.preset = true; // la charge préparée pendant le repos (ressenti compris) est gardée pour la série suivante
     cr.feel = null;
-    $('#ct-feel').hidden = !(same && !EX[it.ex].bw);
+    // Ressenti : ajuste la charge de la série suivante du même exercice, et le nombre de répétitions s'il n'a pas été touché.
+    $('#ct-feel').hidden = !((same && !EX[it.ex].bw) || cr.autoReps);
     $('#ct-feel').querySelectorAll('button').forEach((b) => b.classList.remove('on'));
-    const lastSet = cr.done[st.item].at(-1);
-    $('#ct-fix-text').textContent = lastSet ? `Série ${st.set} notée : ${setText(lastSet, EX[it.ex])}` : '';
-    $('#ct-fix').hidden = !lastSet;
+    fixText();
     $('#ca-skip').textContent = 'Passer le repos';
     restNext();
-    restTrack();
+    chainTrack();
   } else if (v === 'ready') {
     el.style.setProperty('--phase', KIND_COLOR[it.phases[0][2]]);
     $('#cr-name').textContent = it.name;
     // Le nom du bloc contient souvent déjà la machine (« Échauffement · Vélo ») : on ne la répète pas.
     $('#cr-machine').textContent = it.name.includes(it.machine) ? fmtTotal(blockSec(it)) : `${it.machine} · ${fmtTotal(blockSec(it))}`;
     $('#cr-phases').innerHTML = it.phases.length > 1 ? esc(phaseSummary(it)) + '<br>' + esc(it.phases.find((p) => p[2] === 'hard' || p[2] === 'steady')?.[3] || '') : esc(it.phases[0][3] || '');
+    const ph = it.phases.map((p) => phasePhoto(p[0])).find(Boolean);
+    $('#cr-photo').innerHTML = ph ? photosHtml(ph) : '';
   } else if (v === 'timer') {
     cr.blockStart = at ?? clock();
     enterPhase(0, cr.blockStart, at == null);
@@ -709,6 +756,38 @@ function setView(v, at) {
   }
   saveRun();
   drawCoach();
+}
+
+// Chrono de la série (ou du temps pour s'installer).
+function startSetClock(sp, at) {
+  const it = crItem();
+  cr.sp = sp;
+  cr.t0 = at ?? clock(); cr.cues.clear();
+  cr.dur = sp === 'prep' ? PREP_SEC : sp === 'go' ? setSec(it) : 0;
+  const el = $('#coach-run');
+  el.dataset.sp = sp;
+  $('#cs-clock-hint').textContent = sp === 'prep'
+    ? 'La série démarre toute seule à la fin du temps.'
+    : `Au bout du temps, la série est notée et le repos démarre. Fini avant ? Touchez « Série faite ».`;
+  $('#cs-done-btn').textContent = sp === 'prep' ? 'C’est parti' : sp === 'fix' ? 'Enregistrer la correction' : 'Série faite';
+  $('#cs-reps-label').innerHTML = sp === 'fix' ? 'Répétitions faites'
+    : `Répétitions faites <small>facultatif : sans réponse, l’appli compte ${autoReps(it)}</small>`;
+  if (sp !== 'fix') chainTrack();
+}
+
+// La série démarre (fin du temps d'installation ou « C’est parti »).
+function goSet(at, announce = true) {
+  if (announce) { if (!cr.track) beep(1175, 0.5); buzz([250]); speak('C’est parti'); }
+  startSetClock('go', at);
+  saveRun();
+  drawCoach();
+}
+
+// « Série 2 notée : 25 kg × 11 » pendant le repos, avec « Corriger ».
+function fixText() {
+  const st = cr.steps[cr.i], it = crItem(), lastSet = cr.done[st.item].at(-1);
+  $('#ct-fix-text').textContent = lastSet ? `Série ${st.set} notée : ${setText(lastSet, EX[it.ex])}${cr.autoReps ? ' (répétitions estimées)' : ''}` : '';
+  $('#ct-fix').hidden = !lastSet;
 }
 
 const setText = (s, ex) => `${s.kg ? fkg(s.kg) : ex.bw ? 'poids du corps' : '0 kg'} × ${s.reps}`;
@@ -734,6 +813,8 @@ function enterPhase(p, at = clock(), announce = true) {
   $('#coach-run').style.setProperty('--phase', KIND_COLOR[ph[2]]);
   $('#ct-label').textContent = ph[0];
   $('#ct-hint').textContent = ph[3] || '';
+  const photo = phasePhoto(ph[0]);
+  $('#ct-photo').innerHTML = photo ? photosHtml(photo, true) : '';
   const n = it.phases[p + 1];
   $('#ct-next').textContent = n ? `Ensuite : ${n[0]} · ${fmt(n[1])}` : it.phases.length > 1 ? 'Dernière partie' : '';
   $('#ca-skip').textContent = n ? 'Partie suivante' : 'Terminer ce bloc';
@@ -750,24 +831,27 @@ const crElapsed = (now = clock()) => ((cr.pausedAt ?? now) - cr.t0) / 1000;
 function coachTick() {
   if (!cr || cr.pausedAt) return;
   const now = clock();
-  if (cr.view === 'rest') {
-    const el = crElapsed(now);
-    if (el >= cr.dur) return endRest(now - (cr.t0 + cr.dur * 1000) < 1500);
-    countdownCues(el);
-  } else if (cr.view === 'timer') {
-    const it = crItem();
-    let el = crElapsed(now);
-    // Rattrape les parties passées si l'appli a été quittée.
-    while (el >= cr.dur) {
-      cr.done[cr.steps[cr.i].item] += cr.dur;
-      const at = cr.t0 + cr.dur * 1000;
-      if (cr.phase + 1 >= it.phases.length) return endBlock(now - at < 1500);
-      enterPhase(cr.phase + 1, at, now - at < 1500);
-      el = crElapsed(now);
-    }
-    countdownCues(el);
-  }
+  // Rattrape tout ce qui s'est passé si l'appli a été quittée (série, repos, série…), sans annoncer le passé.
+  for (let n = 0; n < 200 && cr && !cr.pausedAt; n++) if (!tickDue(now)) break;
+  if (!cr || cr.pausedAt) return;
+  if (cr.view === 'rest' || cr.view === 'timer' || (cr.view === 'set' && cr.sp !== 'fix')) countdownCues(crElapsed(now));
   drawCoach();
+}
+
+// Fin du temps en cours ? On passe à la suite, à l'heure exacte où elle a commencé.
+function tickDue(now) {
+  const timed = cr.view === 'rest' || cr.view === 'timer' || (cr.view === 'set' && cr.sp !== 'fix');
+  if (!timed || crElapsed(now) < cr.dur) return false;
+  const at = cr.t0 + cr.dur * 1000, live = now - at < 1500;
+  if (cr.view === 'rest') endRest(live, at);
+  else if (cr.view === 'set') { if (cr.sp === 'prep') goSet(at, live); else setDone(true, at, live); }
+  else {
+    const it = crItem();
+    cr.done[cr.steps[cr.i].item] += cr.dur;
+    if (cr.phase + 1 >= it.phases.length) endBlock(live);
+    else enterPhase(cr.phase + 1, at, live);
+  }
+  return true;
 }
 
 function countdownCues(el) {
@@ -775,20 +859,29 @@ function countdownCues(el) {
   const once = (k, fn) => { if (!cr.cues.has(k)) { cr.cues.add(k); fn(); } };
   if (cr.dur >= 10 && left <= 3 && left >= 1) once('c' + left, () => { if (!cr.track) beep(880, 0.12); buzz(40); });
   if (cr.dur >= 10 && said <= 3 && said >= 1) once('v' + said, () => speak(String(said)));
-  if (cr.dur >= 30 && said === 10) once('10', () => speak('10 secondes'));
+  if (cr.dur >= 30 && said === 10 && cr.view !== 'set') once('10', () => speak('10 secondes'));
   if (cr.dur >= 180 && said === 60) once('60', () => speak('Plus qu’une minute'));
   if (cr.view === 'timer' && cr.dur >= 120 && el >= cr.dur / 2) once('half', () => speak('Mi-parcours'));
 }
 
 function drawCoach() {
   if (!cr) return;
+  $('#coach-run').classList.toggle('paused', !!cr.pausedAt);
+  if (cr.view === 'set') {
+    if (cr.sp === 'fix') return;
+    const el = Math.min(crElapsed(), cr.dur), text = fmt(Math.ceil(cr.dur - el));
+    $('#cs-time').textContent = text;
+    $('#cs-fill').style.width = (1 - clamp(el / cr.dur, 0, 1)) * 100 + '%';
+    $('#cs-clock-label').textContent = cr.pausedAt ? 'En pause' : cr.sp === 'prep' ? 'Installez-vous' : 'Série en cours';
+    document.title = `${text} · ${$('#cs-clock-label').textContent}`;
+    return;
+  }
   if (cr.view !== 'rest' && cr.view !== 'timer') return;
   const el = Math.min(crElapsed(), cr.dur);
   const text = fmt(Math.ceil(cr.dur - el));
   setClock($('#ct-time'), text);
   $('#ct-fill').style.width = (1 - clamp(el / cr.dur, 0, 1)) * 100 + '%';
   $('#ct-paused').hidden = !cr.pausedAt;
-  $('#coach-run').classList.toggle('paused', !!cr.pausedAt);
   document.title = `${text} · ${$('#ct-label').textContent}`;
   const it = crItem();
   if (cr.view === 'timer' && it.phases.length > 1) {
@@ -809,12 +902,12 @@ function stopTrack() {
   cr.track = false;
 }
 
-function playTrack(segs, offset) {
+function playTrack(segs, offset, fanfare = true) {
   if (settings.mix || !settings.sound) return;
   try {
     const before = segs.reduce((a, s) => (a.push(a.at(-1) + s.dur), a), [0]);
     const total = before.pop();
-    const t = buildTrack(segs, before, total);
+    const t = buildTrack(segs, before, total, fanfare);
     trackEl.src = t.url;
     trackEl.muted = muted;
     trackEl.currentTime = Math.max(0, offset);
@@ -824,9 +917,30 @@ function playTrack(segs, offset) {
   } catch { cr.track = false; }
 }
 
-function restTrack() {
+// Ce qui s'enchaîne sans toucher l'écran (installation, série, repos, série…) jusqu'au prochain bloc ou à la fin :
+// une seule piste, pour que les bips continuent téléphone en poche.
+function chainSegs() {
+  const segs = [{ kind: cr.view === 'set' && cr.sp === 'go' ? 'work' : 'rest', dur: cr.dur }];
+  const itemAt = (i) => cr.def.items[cr.steps[i].item];
+  let i = cr.i, view = cr.view, sp = cr.sp, end = false;
+  for (let n = 0; n < 80; n++) {
+    if (view === 'set' && sp === 'prep') { sp = 'go'; segs.push({ kind: 'work', dur: setSec(itemAt(i)) }); continue; }
+    if (view === 'set') {
+      const nx = cr.steps[i + 1];
+      if (!nx) { end = true; break; }
+      if (itemAt(i + 1).type !== 'force') break;
+      view = 'rest'; segs.push({ kind: 'rest', dur: itemAt(i).rest }); continue;
+    }
+    if (view === 'rest') { i++; view = 'set'; sp = 'go'; segs.push({ kind: 'work', dur: setSec(itemAt(i)) }); continue; }
+    break;
+  }
+  return { segs, end };
+}
+
+function chainTrack() {
   stopTrack();
-  playTrack([{ kind: 'rest', dur: cr.dur }], crElapsed());
+  const { segs, end } = chainSegs();
+  playTrack(segs, crElapsed(), end);
 }
 
 function blockTrack() {
@@ -849,53 +963,71 @@ function feel(v) {
   const last = cr.done[st.item].at(-1);
   if (!last) return;
   const [min, max] = it.reps;
-  let kg = last.kg;
-  if (v === 'easy') kg += last.reps >= max ? 2 * step : step;
-  if (v === 'hard') kg -= last.reps < min ? 2 * step : step;
-  cr.input.kg = Math.max(0, Math.round(kg * 10) / 10);
+  // Répétitions non notées : le ressenti les fixe (facile = le haut de l'objectif, dure = le bas).
+  if (cr.autoReps) { last.reps = autoReps(it, v); fixText(); }
+  const nx = cr.steps[cr.i + 1];
+  if (nx?.item === st.item && !EX[it.ex].bw) {
+    let kg = last.kg;
+    if (v === 'easy') kg += last.reps >= max ? 2 * step : step;
+    if (v === 'hard') kg -= last.reps < min ? 2 * step : step;
+    cr.input.kg = Math.max(0, Math.round(kg * 10) / 10);
+  }
   cr.feel = v;
   $('#ct-feel').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.feel === v));
   restNext();
   saveRun();
 }
 
-function setDone() {
-  const it = crItem(), st = cr.steps[cr.i];
-  const kg = num(parseFloat(String($('#cs-kg').value).replace(',', '.')), 0, 1000);
-  const noKg = !kg && !EX[it.ex].bw, noReps = !cr.input.reps;
-  if (noKg || noReps) {
-    $('#cs-kg-box').classList.toggle('missing', noKg);
-    $('#cs-reps-grid').classList.toggle('missing', noReps);
-    $('#cs-missing').textContent = noKg && noReps ? 'Indiquez la charge et touchez le nombre de répétitions faites.'
-      : noKg ? 'Indiquez la charge utilisée pour que l’appli suive vos progrès.' : 'Touchez le nombre de répétitions faites.';
+// Série terminée : par « Série faite », ou toute seule à la fin de son chrono (auto).
+function setDone(auto = false, at, live = true) {
+  const it = crItem(), st = cr.steps[cr.i], ex = EX[it.ex];
+  let kg = num(parseFloat(String($('#cs-kg').value).replace(',', '.')), 0, 1000);
+  if (!kg && !ex.bw && auto) kg = cr.input.kg || advice(it).kg || 0;
+  if (!kg && !ex.bw && !auto) {
+    $('#cs-kg-box').classList.add('missing');
+    $('#cs-missing').textContent = 'Indiquez la charge utilisée pour que l’appli suive vos progrès.';
     $('#cs-missing').hidden = false;
     buzz([60, 60, 60]);
     return;
   }
+  const fixing = cr.sp === 'fix';
+  cr.autoReps = !cr.input.reps;
   cr.input.kg = kg;
-  cr.done[st.item].push({ kg, reps: cr.input.reps });
-  buzz(40);
+  cr.done[st.item].push({ kg, reps: cr.input.reps || autoReps(it) });
+  if (live) buzz(40);
+  // Correction faite pendant le repos : on y retourne, le temps de repos continue.
+  if (fixing && cr.fixRest) {
+    const r = cr.fixRest;
+    cr.fixRest = null;
+    setView('rest', r.t0);
+    cr.dur = r.dur;
+    chainTrack();
+    return;
+  }
   const nx = cr.steps[cr.i + 1];
   if (!nx) return finishCoach(true);
   // Repos avant toute série ; pas avant un bloc chronométré (l'échauffement du bloc suffit).
-  if (cr.def.items[nx.item].type === 'force') setView('rest');
-  else enterStep(cr.i + 1);
+  if (cr.def.items[nx.item].type === 'force') {
+    if (live) speak('Repos');
+    setView('rest', at);
+  } else enterStep(cr.i + 1, live);
 }
 
-// Corriger la série qu'on vient de noter : on revient dessus avec ses valeurs.
+// Corriger la série qu'on vient de noter : on revient dessus avec ses valeurs, sans chrono.
 function fixSet() {
   const st = cr.steps[cr.i], last = cr.done[st.item].pop();
   if (!last) return;
+  cr.fixRest = { t0: cr.t0, dur: cr.dur };
   cr.preset = false;
-  cr.input = { kg: last.kg, reps: last.reps };
-  setView('set');
+  cr.input = { kg: last.kg, reps: cr.autoReps ? null : last.reps };
+  setView('set', undefined, 'fix');
 }
 
-function endRest(announce = true) {
+function endRest(announce = true, at) {
   const nx = cr.i + 1;
   stopTrack();
   if (announce) { beep(1175, 0.5); buzz([250]); }
-  enterStep(nx, announce);
+  enterStep(nx, announce, true, at);
 }
 
 function endBlock(announce = true) {
@@ -904,8 +1036,10 @@ function endBlock(announce = true) {
   enterStep(cr.i + 1, announce);
 }
 
+const clockRuns = () => cr && (cr.view === 'rest' || cr.view === 'timer' || (cr.view === 'set' && cr.sp !== 'fix'));
+
 function pauseCoach() {
-  if (!cr || cr.pausedAt || (cr.view !== 'rest' && cr.view !== 'timer')) return;
+  if (!clockRuns() || cr.pausedAt) return;
   cr.pausedAt = clock();
   if (cr.track) trackEl.pause();
   window.speechSynthesis?.cancel();
@@ -916,7 +1050,7 @@ function resumeCoach() {
   if (!cr || !cr.pausedAt) return;
   const d = clock() - cr.pausedAt;
   cr.t0 += d; cr.blockStart += d; cr.pausedTotal += d; cr.pausedAt = null;
-  if (cr.view === 'rest') restTrack(); else if (cr.view === 'timer') blockTrack();
+  if (cr.view === 'timer') blockTrack(); else if (clockRuns()) chainTrack();
   drawCoach();
   saveRun();
 }
@@ -1043,7 +1177,11 @@ Object.assign(actions, {
   'coach-back'() { openCoach(); },
   'coach-start'() { if (coachViewing) startCoach(coachViewing); },
   'coach-go'() { if (cr?.view === 'ready') setView('timer'); },
-  'coach-set-done'() { if (cr?.view === 'set') setDone(); },
+  'coach-set-done'() {
+    if (cr?.view !== 'set') return;
+    if (cr.pausedAt) resumeCoach();
+    if (cr.sp === 'prep') goSet(clock()); else setDone();
+  },
   'coach-reps'(el) {
     if (cr?.view !== 'set') return;
     cr.input.reps = +el.dataset.n;
@@ -1063,9 +1201,9 @@ Object.assign(actions, {
     $('#cs-kg-box').classList.remove('missing');
   },
   'coach-rest-add'(el) {
-    if (cr?.view !== 'rest') return;
+    if (!clockRuns() || cr.view === 'timer') return;
     cr.dur = Math.max(5, cr.dur + +el.dataset.d); cr.cues.clear();
-    if (cr.track) restTrack();
+    if (cr.track) chainTrack();
     drawCoach(); saveRun();
   },
   'coach-skip'() {
@@ -1091,7 +1229,7 @@ Object.assign(actions, {
     el.textContent = cr.view === 'set' ? 'Passer l’exercice' : 'Passer ce bloc';
     skipExercise();
   },
-  'coach-toggle'() { if (!cr || (cr.view !== 'rest' && cr.view !== 'timer')) return; cr.pausedAt ? resumeCoach() : pauseCoach(); },
+  'coach-toggle'() { if (!clockRuns()) return; cr.pausedAt ? resumeCoach() : pauseCoach(); },
   'coach-stop'() { if (!cr) return; cr.stopPaused = !cr.pausedAt; pauseCoach(); $('#coach-quit-btn').textContent = 'Quitter sans enregistrer'; confirmUntil = 0; $('#coach-sheet').hidden = false; },
   'coach-resume'() { $('#coach-sheet').hidden = true; if (cr?.stopPaused) resumeCoach(); },
   'coach-finish'() { $('#coach-sheet').hidden = true; finishCoach(false); },
@@ -1144,7 +1282,7 @@ document.addEventListener('visibilitychange', () => {
   coachTick();
   // La piste a pu être interrompue (appel, autre appli audio) : on la recale.
   if (cr?.track && !cr.pausedAt) {
-    const want = cr.view === 'rest' ? crElapsed() : (clock() - cr.blockStart) / 1000;
+    const want = cr.view === 'timer' ? (clock() - cr.blockStart) / 1000 : crElapsed();
     if (trackEl.paused || Math.abs(trackEl.currentTime - want) > 0.5) { trackEl.currentTime = want; trackEl.play().catch(() => {}); }
   }
 });
