@@ -626,9 +626,9 @@ button.item { width: 100%; }
 
 /* Photos des exercices : départ et arrivée côte à côte */
 .ex-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0 0; }
-.ex-photos figure { position: relative; margin: 0; aspect-ratio: 3 / 2; background: #000; border-radius: var(--radius-s); overflow: hidden; }
+.ex-photos figure { position: relative; margin: 0; aspect-ratio: 3 / 2; background: var(--bg); border-radius: var(--radius-s); overflow: hidden; }
 .ex-photos img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.ex-photos figcaption { position: absolute; left: 6px; bottom: 6px; padding: 2px 7px; border-radius: 4px; background: rgba(0,0,0,.72);
+.ex-photos figcaption { position: absolute; left: 6px; bottom: 6px; padding: 2px 7px; border-radius: var(--radius-s); background: rgba(11,13,18,.78);
   font-family: var(--title); font-size: var(--fs-2); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--white); }
 .ex-photos.small { max-width: 360px; margin: 8px 0 6px; }
 .ct-photo:empty { display: none; }

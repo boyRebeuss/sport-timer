@@ -375,7 +375,7 @@ function advice(it) {
     return ex.bw
       ? { kg: 0, text: 'Première fois : au poids du corps.' }
       : kg
-        ? { kg, start: true, text: `Trop lourd ? Baissez avec −. Trop léger ? Montez avec +.${coach.profile.bw ? '' : ' Charge moyenne : indiquez votre poids dans « Mon profil » pour qu’elle soit faite pour vous.'}` }
+        ? { kg, start: true, text: `Trop lourd ? Baissez avec −. Trop léger ? Montez avec +.${coach.profile.bw ? '' : ' Charge de départ moyenne : indiquez votre poids dans « Mon profil » pour l’adapter.'}` }
         : { kg: null, text: 'Première fois : choisissez une charge avec laquelle les 2 dernières répétitions sont dures mais propres.' };
   }
   const kg = Math.max(...last.sets.map((s) => s.kg));
@@ -749,6 +749,7 @@ function setView(v, at, sp = 'go') {
     $('#cr-phases').innerHTML = it.phases.length > 1 ? esc(phaseSummary(it)) + '<br>' + esc(it.phases.find((p) => p[2] === 'hard' || p[2] === 'steady')?.[3] || '') : esc(it.phases[0][3] || '');
     const ph = it.phases.map((p) => phasePhoto(p[0])).find(Boolean);
     $('#cr-photo').innerHTML = ph ? photosHtml(ph) : '';
+    document.title = `${it.name} · Sport Timer`;
   } else if (v === 'timer') {
     cr.blockStart = at ?? clock();
     enterPhase(0, cr.blockStart, at == null);
@@ -873,6 +874,7 @@ function drawCoach() {
     $('#cs-time').textContent = text;
     $('#cs-fill').style.width = (1 - clamp(el / cr.dur, 0, 1)) * 100 + '%';
     $('#cs-clock-label').textContent = cr.pausedAt ? 'En pause' : cr.sp === 'prep' ? 'Installez-vous' : 'Série en cours';
+    $('#cs-clock-hint').textContent = cr.pausedAt ? 'Touchez le chrono pour reprendre.' : cr.sp === 'prep' ? 'La série démarre toute seule à la fin du temps.' : 'Au bout du temps, la série est notée et le repos démarre. Fini avant ? Touchez « Série faite ».';
     document.title = `${text} · ${$('#cs-clock-label').textContent}`;
     return;
   }
