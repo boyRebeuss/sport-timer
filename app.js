@@ -1363,7 +1363,7 @@ renderHome();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   const hadController = !!navigator.serviceWorker.controller;
   let pendingReload = false;
-  const busy = () => !!run || (typeof cr !== 'undefined' && !!cr) || (typeof bilan !== 'undefined' && !!bilan)
+  const busy = () => (!!run && !run.finished) || (typeof cr !== 'undefined' && !!cr) || (typeof bilan !== 'undefined' && !!bilan)
     || document.activeElement?.matches?.('input, textarea');
   const reloadIfIdle = () => { if (pendingReload && !busy()) { pendingReload = false; location.reload(); } };
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
