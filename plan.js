@@ -152,8 +152,9 @@ function typicalMinutes(a) {
   const saved = coach.plan;
   coach.plan = { ...a, done: 0, adjust: 0, checks: {} };
   const w = Math.min(a.weeks - 1, 2), ests = [];
-  for (let i = 0; i < a.days; i++) { const d = planSessionDef(`p-${w * a.days + i}`); if (d && !d.cardio) ests.push(estimate(d)); }
-  coach.plan = saved;
+  try {
+    for (let i = 0; i < a.days; i++) { const d = planSessionDef(`p-${w * a.days + i}`); if (d && !d.cardio) ests.push(estimate(d)); }
+  } finally { coach.plan = saved; }
   return ests.length ? Math.round(Math.max(...ests) / 300) * 5 : a.minutes;
 }
 
