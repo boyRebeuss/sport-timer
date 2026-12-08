@@ -5,12 +5,20 @@
 
 /* ================= Le bilan ================= */
 
+// Plusieurs objectifs possibles (coach.plan.goals, dans l'ordre de cette liste) : chacun ajoute sa touche au programme.
 const GOALS = {
-  poids: { name: 'Perdre du poids', short: 'perte de poids', desc: 'Plus de cardio, des repos courts pour garder le cœur haut.' },
+  poids: { name: 'Perdre du poids', short: 'perte de poids', desc: 'Des repos courts pour garder le cœur haut.' },
   muscle: { name: 'Prendre du muscle', short: 'prise de muscle', desc: 'Plus de séries, des charges qui montent, un cardio court.' },
-  forme: { name: 'Être en forme', short: 'forme', desc: 'L’équilibre entre force et cardio.' },
+  tonus: { name: 'Me raffermir, me tonifier', short: 'corps tonique', desc: 'Des séries un peu plus longues et des repos plus courts : un corps plus ferme, sans gros volume.' },
+  souffle: { name: 'Avoir plus de souffle', short: 'souffle', desc: 'Un cardio en plus à la fin de chaque séance, à allure régulière.' },
   dos: { name: 'Soulager et renforcer le dos', short: 'dos solide', desc: 'Gainage, muscles du dos et des fessiers, mouvements en douceur, cardio sans choc.' },
+  souple: { name: 'Gagner en souplesse', short: 'souplesse', desc: 'Des étirements guidés à la fin de chaque séance.' },
+  reprise: { name: 'Reprendre le sport en douceur', short: 'reprise en douceur', desc: 'Une semaine d’apprentissage en plus, avec moins de séries et des charges légères.' },
+  forme: { name: 'Être en forme', short: 'forme', desc: 'L’équilibre entre force et cardio.' },
 };
+const goalOrder = (g) => Object.keys(GOALS).filter((k) => g.includes(k));
+const goalsTitle = (g) => { const t = andList(g.map((k) => GOALS[k].short)); return t.charAt(0).toUpperCase() + t.slice(1); };
+const has = (p, g) => p.goals.includes(g);
 const PAINS = { dos: 'le dos', genoux: 'les genoux', epaules: 'les épaules', hanches: 'les hanches', poignets: 'les poignets et les coudes' };
 const YOUR_PAIN = { dos: 'votre dos', genoux: 'vos genoux', epaules: 'vos épaules', hanches: 'vos hanches', poignets: 'vos poignets et vos coudes' };
 const PAIN_SHORT = { dos: 'Dos', genoux: 'Genoux', epaules: 'Épaules', hanches: 'Hanches', poignets: 'Poignets, coudes' };
@@ -18,7 +26,7 @@ const andList = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} et ${a.at(-
 const MINUTES = { 45: '45 minutes', 60: '1 heure', 75: '1 h 15' };
 
 const BILAN = [
-  { id: 'goal', q: 'Quel est votre objectif ?', help: 'Choisissez le plus important pour vous.',
+  { id: 'goals', multi: true, q: 'Quels sont vos objectifs ?', help: 'Cochez tout ce qui compte pour vous, puis touchez « Suivant ». Deux ou trois objectifs, c’est l’idéal.',
     opts: Object.entries(GOALS).map(([v, g]) => [v, g.name, g.desc]) },
   { id: 'pain', multi: true, q: 'Avez-vous mal quelque part ?', help: 'Une gêne ou une douleur qui revient quand vous bougez. Cochez toutes les cases qui vous concernent, puis touchez « Suivant ».',
     opts: [['dos', 'Au dos'], ['genoux', 'Aux genoux'], ['epaules', 'Aux épaules'], ['hanches', 'Aux hanches'], ['poignets', 'Aux poignets ou aux coudes'], ['aucune', 'Nulle part']] },
@@ -45,7 +53,7 @@ let bilan = null; // { step, a: réponses }
 
 function openBilan() {
   const p = coach.plan;
-  bilan = { step: 0, a: p ? { goal: p.goal, pain: p.pain.length ? [...p.pain] : ['aucune'], exp: p.exp, days: String(p.days), minutes: String(p.minutes), weeks: String(p.weeks) } : {} };
+  bilan = { step: 0, a: p ? { goals: [...p.goals], pain: p.pain.length ? [...p.pain] : ['aucune'], exp: p.exp, days: String(p.days), minutes: String(p.minutes), weeks: String(p.weeks) } : {} };
   document.documentElement.style.setProperty('--accent', COACH_COLOR);
   renderBilan();
   show('coach-bilan');
@@ -112,7 +120,7 @@ function bilanPrev() {
 function bilanAnswers() {
   const a = bilan.a;
   return {
-    goal: Object.hasOwn(GOALS, a.goal) ? a.goal : 'forme',
+    goals: goalOrder(a.goals || []).length ? goalOrder(a.goals) : ['forme'],
     pain: (a.pain || []).filter((x) => Object.hasOwn(PAINS, x)),
     exp: ['jamais', 'peu', 'regulier'].includes(a.exp) ? a.exp : 'jamais',
     days: clamp(+a.days || 3, 2, 4), minutes: [45, 60, 75].includes(+a.minutes) ? +a.minutes : 60, weeks: [4, 8, 12].includes(+a.weeks) ? +a.weeks : 8,
@@ -132,7 +140,7 @@ function renderBilanEnd() {
   }
   const a = bilanAnswers();
   $('#bilan-progress').textContent = 'Votre programme';
-  box.innerHTML = `<h2 class="bilan-q" tabindex="-1">${esc(GOALS[a.goal].name)} · ${a.weeks} semaines</h2>
+  box.innerHTML = `<h2 class="bilan-q" tabindex="-1">${esc(goalsTitle(a.goals))} · ${a.weeks} semaines</h2>
     <div class="card plan-summary">${planSummaryHtml(a)}</div>
     <p class="note">Vos réponses restent sur ce téléphone. Elles ne sont envoyées nulle part.</p>
     <div class="bilan-end"><button class="primary big" data-action="plan-create">Commencer mon programme</button>
@@ -151,15 +159,18 @@ function typicalMinutes(a) {
 
 function planSummaryHtml(a) {
   const lvl = a.exp === 'regulier' ? 'Intermédiaire' : 'Débutant';
-  const learn = a.weeks >= 8 ? 'Semaines 1 et 2' : 'Semaine 1';
+  const nLearn = learnWeeks(a);
+  const typ = typicalMinutes(a);
+  const learn = nLearn > 2 ? `Semaines 1 à ${nLearn}` : nLearn === 2 ? 'Semaines 1 et 2' : 'Semaine 1';
   const rows = [
-    `<b>${a.days} séances par semaine</b> d’environ ${typicalMinutes(a) < a.minutes - 10 ? fmtTotal(typicalMinutes(a) * 60) + ' (moins que les ' + MINUTES[a.minutes] + ' prévues : c’est volontaire, ces séances restent douces)' : MINUTES[a.minutes]}, niveau ${lvl}. Laissez un jour de repos entre deux séances de musculation.`,
+    `<b>${a.days} séances par semaine</b> d’environ ${typ < a.minutes - 10 ? fmtTotal(typ * 60) + ' (moins que les ' + MINUTES[a.minutes] + ' prévues : c’est volontaire, ces séances restent douces)' : typ > a.minutes + 5 ? fmtTotal(typ * 60) + ' (plus que les ' + MINUTES[a.minutes] + ' prévues : vos objectifs demandent un peu plus de temps)' : MINUTES[a.minutes]}, niveau ${lvl}. Laissez un jour de repos entre deux séances de musculation.`,
     `<b>${learn} : apprendre les gestes</b>, avec moins de séries et des charges légères.`,
     a.weeks >= 8 ? '<b>Toutes les 4 semaines, une semaine plus légère</b> pour récupérer : c’est là que le corps progresse.' : '',
-    `<b>${GOALS[a.goal].desc}</b>`,
+    ...a.goals.filter((g) => g !== 'reprise').map((g) => `<b>${esc(GOALS[g].name)}</b> : ${GOALS[g].desc.charAt(0).toLowerCase() + GOALS[g].desc.slice(1)}`),
+    has(a, 'dos') && a.goals.length > 1 ? 'Le dos passe d’abord : les séances restent douces pour lui, les autres objectifs s’y ajoutent.' : '',
     a.pain.length ? `<b>Adapté à ${andList(a.pain.map((p) => YOUR_PAIN[p]))}</b> : les exercices qui chargent ces zones sont remplacés par des exercices plus doux. Si un exercice fait mal, passez-le.` : '',
-    a.goal === 'poids' ? 'La perte de poids dépend surtout de l’alimentation : le sport aide, il ne suffit pas seul. Visez une perte lente, 0,5 kg par semaine au plus.' : '',
-    a.goal === 'muscle' ? 'Pour prendre du muscle, mangez assez de protéines (viande, poisson, œufs, laitages, légumineuses) et dormez bien.' : '',
+    has(a, 'poids') ? 'La perte de poids dépend surtout de l’alimentation : le sport aide, il ne suffit pas seul. Visez une perte lente, 0,5 kg par semaine au plus.' : '',
+    has(a, 'muscle') ? 'Pour prendre du muscle, mangez assez de protéines (viande, poisson, œufs, laitages, légumineuses) et dormez bien.' : '',
     'Chaque semaine, un point rapide : trop facile, trop dur, une douleur ? Le programme s’ajuste.',
   ].filter(Boolean);
   return `<ul class="plan-list">${rows.map((r) => `<li>${r}</li>`).join('')}</ul>`;
@@ -223,6 +234,19 @@ function adaptForPain(items, pain, swaps) {
   return out;
 }
 
+// Étirements guidés en fin de séance (objectif « souplesse »), sur un tapis de sol, environ 6 minutes.
+const STRETCH = timed('Étirements', 'Tapis', [
+  ['Avant de la cuisse · gauche', 30, 'cool', 'Debout, tenez-vous à un appui, attrapez le pied gauche derrière vous, genoux serrés, bassin droit.'],
+  ['Avant de la cuisse · droite', 30, 'cool', 'Même chose avec le pied droit. Respirez lentement.'],
+  ['Arrière de la cuisse · gauche', 40, 'cool', 'Assis, jambe gauche tendue : penchez-vous vers le pied en gardant le dos droit, sans forcer.'],
+  ['Arrière de la cuisse · droite', 40, 'cool', 'Même chose avec la jambe droite.'],
+  ['Fessier · gauche', 40, 'cool', 'Allongé sur le dos, cheville gauche sur le genou droit : tirez doucement la cuisse droite vers vous.'],
+  ['Fessier · droit', 40, 'cool', 'Même chose de l’autre côté.'],
+  ['Poitrine et épaule · gauche', 30, 'cool', 'Avant-bras gauche contre un montant, coude à hauteur d’épaule : tournez doucement le buste vers la droite.'],
+  ['Poitrine et épaule · droite', 30, 'cool', 'Même chose avec le bras droit.'],
+  ['Dos · posture de l’enfant', 45, 'cool', 'À genoux, fesses sur les talons, bras tendus loin devant : relâchez le dos et respirez profondément.'],
+], { stretch: true });
+
 const easyCardio = (machine, min) => timed(`Cardio · ${machine.toLowerCase()} tranquille`, machine, [['Allure régulière', min * 60, 'steady', MACHINE_HINT[machine]?.steady || ELLIP]]);
 
 // Séances « dos solide » : renforcement doux du dos, du ventre et des fessiers, cardio sans choc.
@@ -249,32 +273,51 @@ function splitSessions(lvl) {
   ];
 }
 
-// Séances de musculation du programme, selon l'objectif.
+// 4 séances par semaine et prise de muscle sans objectif de cardio : séances « haut / bas » au lieu d'un jour de cardio.
+const isSplit = (p) => p.days === 4 && has(p, 'muscle') && !has(p, 'dos') && !has(p, 'poids') && !has(p, 'souffle');
+const roundRest = (sec) => Math.round(sec / 15) * 15;
+
+// Séances de musculation du programme : une base, puis la touche de chaque objectif coché.
 function planTemplates(p) {
   const lvl = p.exp === 'regulier' ? 'intermediaire' : 'debutant';
-  const base = PROGRAMS[lvl].sessions;
-  if (p.goal === 'dos') return BACK;
-  if (p.goal === 'muscle') {
-    if (p.days === 4) return splitSessions(lvl);
-    // Cardio de fin raccourci : l'énergie va à la musculation.
-    // (le gainage, sur tapis de sol, reste : ce n'est pas du cardio)
-    return base.map((s) => ({ ...s, items: s.items.map((it) => (it.type === 'timed' && !it.warm && it.machine !== 'Tapis' ? easyCardio(it.machine === 'Tapis de course' ? 'Vélo' : it.machine, 8) : it)) }));
+  // Le dos passe d'abord : ses séances douces servent de base, les autres objectifs s'y ajoutent.
+  let tpl = has(p, 'dos') ? BACK : isSplit(p) ? splitSessions(lvl) : PROGRAMS[lvl].sessions;
+  const map = (fn) => { tpl = tpl.map((s) => ({ ...s, items: s.items.map(fn) })); };
+  const cardioEnd = (it) => it.type === 'timed' && !it.warm && it.machine !== 'Tapis'; // le gainage, sur tapis de sol, n'est pas du cardio
+  // Prise de muscle seule : cardio de fin raccourci, l'énergie va à la musculation.
+  if (has(p, 'muscle') && !has(p, 'dos') && !has(p, 'poids') && !has(p, 'souffle')) {
+    map((it) => (cardioEnd(it) ? easyCardio(it.machine === 'Tapis de course' ? 'Vélo' : it.machine, 8) : it));
   }
-  if (p.goal === 'poids') {
-    return base.map((s) => ({ ...s, name: s.name.replace('Corps entier', 'Brûle-calories'),
-      items: s.items.map((it) => (it.type === 'force' ? { ...it, rest: Math.max(45, Math.round((it.rest * 0.6) / 15) * 15) } : it)) }));
+  // Repos raccourcis : perte de poids (moins si on veut aussi du muscle, qui demande de vraies récupérations), raffermissement.
+  const restK = has(p, 'poids') ? (has(p, 'muscle') ? 0.8 : 0.6) : has(p, 'tonus') ? 0.75 : 1;
+  if (restK < 1) map((it) => (it.type === 'force' ? { ...it, rest: Math.max(45, roundRest(it.rest * restK)) } : it));
+  // Raffermir sans prise de muscle : séries un peu plus longues.
+  if (has(p, 'tonus') && !has(p, 'muscle')) map((it) => (it.type === 'force' && it.reps[1] < 15 && !CORE.has(it.ex) ? { ...it, reps: [it.reps[0] + 2, it.reps[1] + 3] } : it));
+  // Plus de souffle (ou perte de poids avec le dos) : un cardio régulier de plus en fin de séance, sans choc.
+  if (has(p, 'souffle') || (has(p, 'poids') && has(p, 'dos'))) {
+    const add = has(p, 'souffle') && has(p, 'poids') ? 12 : 8;
+    // Déjà un cardio tranquille en fin de séance (dos, prise de muscle) : on l'allonge plutôt que d'en enchaîner deux.
+    tpl = tpl.map((s, i) => {
+      const last = s.items.at(-1), calm = last?.type === 'timed' && last.phases.length === 1 && last.phases[0][2] === 'steady';
+      return { ...s, items: calm ? [...s.items.slice(0, -1), easyCardio(last.machine, blockSec(last) / 60 + add)]
+        : [...s.items, { ...easyCardio(['Elliptique', 'Vélo'][i % 2], add), extra: true }] };
+    });
   }
-  return base;
+  if (has(p, 'souple')) tpl = tpl.map((s) => ({ ...s, items: [...s.items, STRETCH] }));
+  if (has(p, 'poids') && !has(p, 'dos') && !has(p, 'muscle')) tpl = tpl.map((s) => ({ ...s, name: s.name.replace('Corps entier', 'Brûle-calories') }));
+  return tpl;
 }
 
 const CORE = new Set(['crunch', 'releveGenoux', 'releveJambes', 'deadBug', 'roue', 'russianTwist', 'crunchPoulie']);
 const PLAN_CARDIO = ['k-tapis', 'k-rameur', 'k-velo', 'k-ellip'];
 const planLevel = (p) => (p.exp === 'regulier' ? 'intermediaire' : 'debutant');
 const planWeek = (n) => Math.floor(n / coach.plan.days);
+// Semaines d'apprentissage : 1 (2 si le programme dure 8 semaines ou plus), une de plus pour une reprise en douceur.
+const learnWeeks = (p) => (p.weeks >= 8 ? 2 : 1) + (has(p, 'reprise') ? 1 : 0);
 
 // Phase de la semaine w (0 = première).
 function weekPhase(p, w) {
-  if (w === 0 || (w === 1 && p.weeks >= 8)) return { id: 'learn', name: 'Apprentissage', note: 'Semaine d’apprentissage : prenez des charges légères et soignez le geste. Une série de moins que d’habitude.' };
+  if (w < learnWeeks(p)) return { id: 'learn', name: 'Apprentissage', note: 'Semaine d’apprentissage : prenez des charges légères et soignez le geste. Une série de moins que d’habitude.' };
   if (w % 4 === 3 && w !== p.weeks - 1) return { id: 'light', name: 'Semaine légère', note: 'Semaine légère : une série de moins et des charges environ 10 % plus légères. Le corps récupère et progresse.' };
   if (w === p.weeks - 1) return { id: 'last', name: 'Dernière semaine', note: 'Dernière semaine : donnez le meilleur de vous-même, puis refaites le bilan pour la suite.' };
   return { id: 'push', name: 'Progression', note: 'Semaine de progression : augmentez la charge dès que l’appli vous le propose.' };
@@ -288,30 +331,49 @@ function planSessionDef(key) {
   const sub = `Mon programme · semaine ${w + 1} / ${p.weeks} · ${phase.name}`;
   const swaps = [];
   // 4 séances par semaine (sauf prise de muscle) : la 4e est une séance de cardio.
-  if (p.days === 4 && p.goal !== 'muscle' && slot === 3) {
-    const id = p.goal === 'dos' || p.pain.includes('dos') ? 'k-ellip' : p.pain.includes('genoux') ? ['k-velo', 'k-ellip'][w % 2] : PLAN_CARDIO[w % 4];
+  if (p.days === 4 && !isSplit(p) && slot === 3) {
+    const id = has(p, 'dos') || p.pain.includes('dos') ? 'k-ellip' : p.pain.includes('genoux') ? ['k-velo', 'k-ellip'][w % 2] : PLAN_CARDIO[w % 4];
     const k = CARDIO.find((x) => x.id === id);
     const items = adaptForPain(k.items, p.pain, swaps);
     return { id: key, name: `Cardio · ${k.name}`, items, key, title: `${k.name} · Mon programme`, plan: true, cardio: true, sub, note: '', swaps };
   }
   const tpl = planTemplates(p);
-  const strengthIdx = p.days === 4 && p.goal !== 'muscle' ? w * 3 + slot : n;
+  const strengthIdx = p.days === 4 && !isSplit(p) ? w * 3 + slot : n;
   const s = tpl[strengthIdx % tpl.length];
   let items = adaptForPain(s.items, p.pain, swaps).map((it) => ({ ...it }));
   const force = () => items.filter((it) => it.type === 'force');
   // Phase de la semaine et ajustements du point hebdomadaire.
   if (phase.id === 'learn' || phase.id === 'light') force().forEach((it) => { it.sets = Math.max(2, it.sets - 1); });
-  if (phase.id === 'push' && p.goal === 'muscle' && w >= p.weeks / 2) force().slice(0, 2).forEach((it) => { it.sets += 1; });
+  if (phase.id === 'push' && has(p, 'muscle') && w >= p.weeks / 2) force().slice(0, 2).forEach((it) => { it.sets += 1; });
   if (p.adjust < 0) force().forEach((it) => { it.sets = Math.max(2, it.sets + p.adjust); it.rest += 15; });
   if (p.adjust > 0 && phase.id !== 'learn') force().slice(0, 2).forEach((it) => { it.sets += 1; });
   // Durée de séance demandée : on retire d'abord les derniers exercices (les moins importants), 3 au minimum.
   // Les abdos restent : une séance « corps entier » doit vraiment faire tout le corps.
-  const def = { items };
-  while (estimate(def) > p.minutes * 60 + 240 && force().length > 3) {
-    const last = items.findLastIndex((it) => it.type === 'force' && !CORE.has(it.ex));
-    if (last < 0) break;
-    items.splice(last, 1);
-    def.items = items;
+  // Ordre : exercices de force jusqu'à 4, puis cardio de fin raccourci (allure régulière), puis force jusqu'à 3.
+  // Les étirements restent : c'est un objectif choisi.
+  const over = () => estimate({ items }) - (p.minutes * 60 + 240);
+  const cutForce = (min) => {
+    while (over() > 0 && force().length > min) {
+      const last = items.findLastIndex((it) => it.type === 'force' && !CORE.has(it.ex));
+      if (last < 0) break;
+      items.splice(last, 1);
+    }
+  };
+  const shrinkCardio = () => {
+    for (let i = items.length - 1; i >= 0 && over() > 0; i--) {
+      const it = items[i];
+      if (it.type !== 'timed' || it.warm || it.machine === 'Tapis') continue;
+      const cur = blockSec(it) / 60, want = Math.max(it.extra ? 5 : 8, Math.floor(cur - over() / 60));
+      if (want < cur) items[i] = { ...easyCardio(it.machine === 'Tapis de course' ? 'Vélo' : it.machine, want), extra: it.extra };
+    }
+  };
+  cutForce(4);
+  shrinkCardio();
+  cutForce(3);
+  // Deux cardios tranquilles qui se suivent : un seul bloc, sur la première machine.
+  const calm = (it) => it?.type === 'timed' && !it.warm && it.phases.length === 1 && it.phases[0][2] === 'steady';
+  for (let i = items.length - 1; i > 0; i--) {
+    if (calm(items[i]) && calm(items[i - 1])) items.splice(i - 1, 2, easyCardio(items[i - 1].machine, (blockSec(items[i - 1]) + blockSec(items[i])) / 60));
   }
   return { id: key, name: s.name, items, key, title: `${s.name} · Mon programme`, plan: true, sub, note: phase.note, swaps };
 }
@@ -323,9 +385,11 @@ const planOver = () => coach.plan.done >= coach.plan.weeks * coach.plan.days;
 const checkDue = () => { const p = coach.plan; return p && p.done > 0 && p.done % p.days === 0 && !planOver() && !p.checks[planWeek(p.done)]; };
 
 function cleanPlan(p) {
-  if (!p || !Object.hasOwn(GOALS, p.goal)) return null;
+  // Avant le 08/12/2026, un seul objectif : p.goal.
+  const goals = goalOrder(Array.isArray(p?.goals) ? p.goals : p && Object.hasOwn(GOALS, p.goal) ? [p.goal] : []);
+  if (!goals.length) return null;
   return {
-    goal: p.goal, pain: (Array.isArray(p.pain) ? p.pain : []).filter((x) => Object.hasOwn(PAINS, x)),
+    goals, pain: (Array.isArray(p.pain) ? p.pain : []).filter((x) => Object.hasOwn(PAINS, x)),
     exp: ['jamais', 'peu', 'regulier'].includes(p.exp) ? p.exp : 'jamais',
     days: clamp(Math.round(+p.days) || 3, 2, 4), minutes: [45, 60, 75].includes(+p.minutes) ? +p.minutes : 60,
     weeks: [4, 8, 12].includes(+p.weeks) ? +p.weeks : 8, start: num(p.start, 0, 1e13),
@@ -344,7 +408,7 @@ function renderPlan() {
     return;
   }
   if (planOver()) {
-    box.innerHTML = `<div class="card plan-card"><p class="plan-lead"><b>Programme terminé, bravo !</b> ${p.weeks} semaines de ${esc(GOALS[p.goal].short)} bouclées. Refaites le bilan pour la suite.</p>
+    box.innerHTML = `<div class="card plan-card"><p class="plan-lead"><b>Programme terminé, bravo !</b> ${p.weeks} semaines bouclées (${esc(andList(p.goals.map((g) => GOALS[g].short)))}). Refaites le bilan pour la suite.</p>
       <button class="primary" data-action="bilan">Refaire mon bilan</button></div>`;
     return;
   }
@@ -361,7 +425,7 @@ function renderPlan() {
   box.innerHTML = `
     ${checkDue() ? checkHtml(w) : ''}
     <div class="card plan-card">
-      <p class="plan-head"><b>${esc(GOALS[p.goal].name)}</b><span class="plan-wk">Semaine ${w + 1} sur ${p.weeks} · ${esc(phase.name.toLowerCase())}</span></p>
+      <p class="plan-head"><b>${esc(goalsTitle(p.goals))}</b><span class="plan-wk">Semaine ${w + 1} sur ${p.weeks} · ${esc(phase.name.toLowerCase())}</span></p>
       <div class="plan-weeks" aria-hidden="true">${Array.from({ length: p.weeks }, (_, i) => `<span class="${i < w ? 'past' : i === w ? 'now' : ''}${weekPhase(p, i).id === 'light' ? ' light' : ''}"></span>`).join('')}</div>
       <p class="plan-phase">${esc(phase.note)}</p>
       <button class="primary" data-coach-open="${next.key}">Séance à faire : ${esc(next.name)}</button>
