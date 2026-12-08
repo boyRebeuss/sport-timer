@@ -789,3 +789,4 @@ input[type="text"]:focus-visible, textarea:focus-visible { outline: none; }
   .tabs button { font-size: var(--fs-2); letter-spacing: .02em; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.plan-all-btn { width: 100%; margin-top: 12px; min-height: 48px; }

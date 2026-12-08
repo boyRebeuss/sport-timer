@@ -262,6 +262,12 @@ const BACK = [
     f('pontFessier', 3, 12, 15, 60), f('facePull', 3, 12, 15, 60), f('presse', 3, 10, 12, 90), f('pecMachine', 3, 10, 12, 75),
     f('lombaires', 2, 10, 12, 60), f('deadBug', 2, 8, 10, 45), easyCardio('Vélo', 12),
   ] },
+  // Une 3e séance : avec 3 séances par semaine, la semaine n'a plus deux fois la même.
+  { id: 'D3', name: 'Dos solide 3', items: [
+    warmup('Vélo', 6, BIKE_EASY),
+    f('hipThrust', 3, 10, 12, 75), f('rowHaltere', 3, 10, 12, 60), f('oiseau', 3, 12, 15, 60), f('legExt', 2, 12, 15, 60),
+    f('deadBug', 3, 8, 10, 45), f('lombaires', 2, 10, 12, 60), easyCardio('Elliptique', 12),
+  ] },
 ];
 
 // Séances « haut / bas » pour prendre du muscle 4 fois par semaine.
@@ -415,7 +421,7 @@ function renderPlan() {
   }
   const w = planWeek(p.done), phase = weekPhase(p, w);
   const next = planSessionDef(planNextKey());
-  const week = Array.from({ length: p.days }, (_, i) => w * p.days + i).map((n) => {
+  const weekList = (wk) => Array.from({ length: p.days }, (_, i) => wk * p.days + i).map((n) => {
     const d = planSessionDef(`p-${n}`), st = n < p.done ? 'done' : n === p.done ? 'next' : '';
     return `<button class="item plan-sess ${st}" data-coach-open="p-${n}">
       <span class="coach-letter">${st === 'done' ? '✓' : n % p.days + 1}</span>
@@ -423,6 +429,11 @@ function renderPlan() {
       <span class="item-sub">${d.cardio ? 'Cardio' : `${d.items.filter((it) => it.type === 'force').length} exercices`} · ≈ ${fmtTotal(Math.round(estimate(d) / 300) * 300)}</span></span>
       <span class="chev">›</span></button>`;
   }).join('');
+  const week = weekList(w);
+  // Tout le programme, semaine par semaine : chaque séance s'ouvre pour voir son contenu.
+  const all = planAllOpen ? Array.from({ length: p.weeks }, (_, i) => i).filter((i) => i !== w).map((i) => `
+    <h4 class="plan-sub">Semaine ${i + 1} · ${esc(weekPhase(p, i).name.toLowerCase())}${i < w ? ' · faite' : ''}</h4>
+    <div class="list">${weekList(i)}</div>`).join('') : '';
   box.innerHTML = `
     ${checkDue() ? checkHtml(w) : ''}
     <div class="card plan-card">
@@ -431,8 +442,10 @@ function renderPlan() {
       <p class="plan-phase">${esc(phase.note)}</p>
       <button class="primary" data-coach-open="${next.key}">Séance à faire : ${esc(next.name)}</button>
     </div>
-    <h4 class="plan-sub">Cette semaine</h4>
+    <h4 class="plan-sub">Cette semaine · semaine ${w + 1}</h4>
     <div class="list">${week}</div>
+    <button class="ghost plan-all-btn" data-action="plan-all" aria-expanded="${planAllOpen}">${planAllOpen ? 'Masquer les autres semaines' : `Voir tout le programme (${p.weeks} semaines)`}</button>
+    ${all}
     <p class="note">${p.pain.length ? `Adapté à ${andList(p.pain.map((x) => YOUR_PAIN[x]))}. Si un exercice fait mal, passez-le ; si la douleur dure ou augmente, consultez. ` : ''}Seule la séance « à faire » fait avancer le programme. <button class="link-btn" data-action="bilan">Refaire mon bilan</button></p>`;
 }
 
@@ -450,6 +463,7 @@ function checkHtml(w) {
     <button class="primary" data-action="plan-check-ok"${ok ? '' : ' disabled'}>Valider</button>${ok ? '' : '<p class="note">Répondez aux deux questions pour valider.</p>'}</div>`;
 }
 let planCheck = {};
+let planAllOpen = false;
 
 function validateCheck() {
   const p = coach.plan, w = planWeek(p.done), c = planCheck;
@@ -508,6 +522,7 @@ Object.assign(actions, {
     } else planCheck[k] = v;
     renderPlan();
   },
+  'plan-all'() { planAllOpen = !planAllOpen; renderPlan(); },
   'plan-check-ok'() { if (planCheck.feel && planCheck.pain?.length) validateCheck(); },
 });
 
