@@ -729,6 +729,7 @@ button.item { width: 100%; }
 .plan-weeks span.past { background: var(--accent); opacity: .55; }
 .plan-weeks span.now { background: var(--accent); }
 .plan-sub { margin: 18px 0 8px; font-size: var(--fs-3); letter-spacing: .12em; color: var(--muted); }
+.plan-all-btn { width: 100%; margin-top: 12px; min-height: var(--tap); }
 .plan-sess.done { opacity: .6; }
 .plan-sess.next { box-shadow: inset 0 0 0 2px var(--accent); }
 .plan-sess.done .coach-letter { background: var(--rest); color: var(--white); }
@@ -789,4 +790,3 @@ input[type="text"]:focus-visible, textarea:focus-visible { outline: none; }
   .tabs button { font-size: var(--fs-2); letter-spacing: .02em; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-.plan-all-btn { width: 100%; margin-top: 12px; min-height: 48px; }

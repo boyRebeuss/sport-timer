@@ -265,7 +265,7 @@ const BACK = [
   // Une 3e séance : avec 3 séances par semaine, la semaine n'a plus deux fois la même.
   { id: 'D3', name: 'Dos solide 3', items: [
     warmup('Vélo', 6, BIKE_EASY),
-    f('hipThrust', 3, 10, 12, 75), f('rowHaltere', 3, 10, 12, 60), f('oiseau', 3, 12, 15, 60), f('legExt', 2, 12, 15, 60),
+    f('hipThrust', 3, 10, 12, 75), f('rowHaltere', 3, 10, 12, 60), f('facePull', 3, 12, 15, 60), f('legExt', 2, 12, 15, 60),
     f('deadBug', 3, 8, 10, 45), f('lombaires', 2, 10, 12, 60), easyCardio('Elliptique', 12),
   ] },
 ];
