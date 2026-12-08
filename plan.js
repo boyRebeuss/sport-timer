@@ -8,8 +8,8 @@
 // Plusieurs objectifs possibles (coach.plan.goals, dans l'ordre de cette liste) : chacun ajoute sa touche au programme.
 const GOALS = {
   poids: { name: 'Perdre du poids', short: 'perte de poids', desc: 'Des repos courts pour garder le cœur haut.' },
-  muscle: { name: 'Prendre du muscle', short: 'prise de muscle', desc: 'Plus de séries, des charges qui montent, un cardio court.' },
-  tonus: { name: 'Me raffermir, me tonifier', short: 'corps tonique', desc: 'Des séries un peu plus longues et des repos plus courts : un corps plus ferme, sans gros volume.' },
+  muscle: { name: 'Prendre du muscle', short: 'prise de muscle', desc: 'Plus de séries et des charges qui montent.' },
+  tonus: { name: 'Me raffermir, me tonifier', short: 'corps tonique', desc: 'Des séries un peu plus longues et des repos plus courts : un corps plus ferme, sans gros muscles.' },
   souffle: { name: 'Avoir plus de souffle', short: 'souffle', desc: 'Un cardio en plus à la fin de chaque séance, à allure régulière.' },
   dos: { name: 'Soulager et renforcer le dos', short: 'dos solide', desc: 'Gainage, muscles du dos et des fessiers, mouvements en douceur, cardio sans choc.' },
   souple: { name: 'Gagner en souplesse', short: 'souplesse', desc: 'Des étirements guidés à la fin de chaque séance.' },
