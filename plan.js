@@ -252,18 +252,18 @@ const easyCardio = (machine, min) => timed(`Cardio · ${machine.toLowerCase()} t
 
 // Séances « dos solide » : renforcement doux du dos, du ventre et des fessiers, cardio sans choc.
 const BACK = [
-  { id: 'D1', name: 'Dos solide 1', items: [
+  { id: 'D1', name: 'Corps entier doux 1', items: [
     warmup('Elliptique', 6, 'Résistance faible, allure tranquille.'),
     f('deadBug', 3, 8, 10, 45), f('pontFessier', 3, 12, 15, 60), f('rowPoulie', 3, 10, 12, 75), f('tirageVert', 3, 10, 12, 75),
     f('legCurl', 2, 12, 15, 60), plank(3, 20), easyCardio('Elliptique', 12),
   ] },
-  { id: 'D2', name: 'Dos solide 2', items: [
+  { id: 'D2', name: 'Corps entier doux 2', items: [
     warmup('Vélo', 6, BIKE_EASY),
     f('pontFessier', 3, 12, 15, 60), f('facePull', 3, 12, 15, 60), f('presse', 3, 10, 12, 90), f('pecMachine', 3, 10, 12, 75),
     f('lombaires', 2, 10, 12, 60), f('deadBug', 2, 8, 10, 45), easyCardio('Vélo', 12),
   ] },
   // Une 3e séance : avec 3 séances par semaine, la semaine n'a plus deux fois la même.
-  { id: 'D3', name: 'Dos solide 3', items: [
+  { id: 'D3', name: 'Corps entier doux 3', items: [
     warmup('Vélo', 6, BIKE_EASY),
     f('hipThrust', 3, 10, 12, 75), f('rowHaltere', 3, 10, 12, 60), f('facePull', 3, 12, 15, 60), f('legExt', 2, 12, 15, 60),
     f('deadBug', 3, 8, 10, 45), f('lombaires', 2, 10, 12, 60), easyCardio('Elliptique', 12),
@@ -311,7 +311,8 @@ function planTemplates(p) {
     });
   }
   if (has(p, 'souple')) tpl = tpl.map((s) => ({ ...s, items: [...s.items, STRETCH] }));
-  if (has(p, 'poids') && !has(p, 'dos') && !has(p, 'muscle')) tpl = tpl.map((s) => ({ ...s, name: s.name.replace('Corps entier', 'Brûle-calories') }));
+  // Perte de poids : « Brûle-calories » (aussi « Brûle-calories doux » avec le dos).
+  if (has(p, 'poids') && !has(p, 'muscle')) tpl = tpl.map((s) => ({ ...s, name: s.name.replace('Corps entier', 'Brûle-calories') }));
   return tpl;
 }
 
