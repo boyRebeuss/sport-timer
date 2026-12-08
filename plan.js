@@ -403,7 +403,7 @@ function renderPlan() {
   const p = coach.plan, box = $('#coach-plan');
   if (!p) {
     box.innerHTML = `<div class="card plan-card">
-      <p class="plan-lead">Répondez à quelques questions (1 minute) : votre objectif, vos douleurs éventuelles, votre temps. L’appli vous construit un programme sur plusieurs semaines.</p>
+      <p class="plan-lead">Répondez à quelques questions (1 minute) : vos objectifs, vos douleurs éventuelles, votre temps. L’appli vous construit un programme sur plusieurs semaines.</p>
       <button class="primary" data-action="bilan">Faire mon bilan</button></div>`;
     return;
   }
