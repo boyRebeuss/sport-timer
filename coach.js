@@ -418,7 +418,7 @@ function advice(it) {
   const a = baseAdvice(it), ex = EX[it.ex];
   if (it.kgK && a.kg && !ex.bw) {
     const step = kgStep(it.ex), kg = Math.max(step, Math.round((a.kg * it.kgK) / step) * step);
-    if (kg < a.kg) return { ...a, kg, up: false, text: `${it.kgK <= 0.8 ? 'Semaine d’apprentissage' : 'Semaine légère'} : charge allégée à ${fkg(kg)}${ex.side ? ' par haltère' : ''}. Soignez le geste.` };
+    if (kg < a.kg) return { ...a, kg, up: false, text: `${it.kgK <= 0.8 ? 'Semaine d’apprentissage' : 'Semaine plus douce'} : charge allégée à ${fkg(kg)}${ex.side ? ' par haltère' : ''}. Soignez le geste.` };
   }
   return a;
 }
@@ -680,6 +680,11 @@ function restoreRun() {
   enterStep(step, false);
 }
 
+// Pause quittée autrement que par « Reprendre » (Passer, Plus tard…) : son temps est compté comme pause.
+function dropPause() {
+  if (cr.pausedAt) cr.pausedTotal += clock() - cr.pausedAt;
+  cr.pausedAt = null;
+}
 const crItem = () => cr.def.items[cr.steps[cr.i].item];
 // Chrono de série en marche : s'installer (prep) ou série (go). Pas en « wait » (on attend « C'est parti ») ni « fix ».
 const setTimed = () => cr.sp === 'prep' || cr.sp === 'go';
@@ -731,7 +736,7 @@ function setView(v, at, sp = 'go') {
   const el = $('#coach-run');
   el.dataset.view = v;
   el.classList.remove('paused');
-  cr.pausedAt = null;
+  dropPause();
   $('#coach-progress').textContent = `Étape ${cr.i + 1} sur ${cr.steps.length}`;
   $('#coach-bar').style.width = `${(cr.i / cr.steps.length) * 100}%`;
 
@@ -822,7 +827,7 @@ function startSetClock(sp, at) {
   cr.sp = sp;
   cr.t0 = at ?? clock(); cr.cues.clear();
   cr.dur = sp === 'prep' ? PREP_SEC : sp === 'go' ? setSec(it) : 0;
-  if (sp === 'wait') cr.pausedAt = null;
+  if (sp === 'wait') dropPause();
   const el = $('#coach-run');
   el.dataset.sp = sp;
   $('#cs-clock-hint').textContent = sp === 'prep'
@@ -1157,7 +1162,7 @@ function skipExercise() {
   // On passe au repos avant l'exercice suivant (sa photo, le temps de changer de machine).
   if ((cr.view === 'rest' || cr.view === 'set') && cr.def.items[cr.steps[j].item].type === 'force') {
     cr.i = j - 1;
-    cr.pausedAt = null;
+    dropPause();
     setView('rest');
     $('#ct-fix').hidden = true; // la dernière série notée n'est pas celle d'avant ce repos
     $('#ct-feel').hidden = true;
@@ -1297,12 +1302,12 @@ Object.assign(actions, {
   },
   'coach-skip'() {
     if (!cr) return;
-    if (cr.view === 'rest') { cr.pausedAt = null; return endRest(); }
+    if (cr.view === 'rest') { dropPause(); return endRest(); }
     if (cr.view === 'timer') {
       // Passer à la partie suivante du bloc.
       const it = crItem();
       cr.done[cr.steps[cr.i].item] += Math.min(crElapsed(), cr.dur);
-      cr.pausedAt = null;
+      dropPause();
       if (cr.phase + 1 >= it.phases.length) return endBlock();
       enterPhase(cr.phase + 1);
       cr.blockStart = clock() - it.phases.slice(0, cr.phase).reduce((a, p) => a + p[1], 0) * 1000;

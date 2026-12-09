@@ -360,7 +360,7 @@ function planSessionDef(key) {
   // 3 séries en temps normal ; 2 en apprentissage, en semaine légère ou après « trop dur » (conseil du coach, 09/12/2026).
   if (phase.id === 'learn' || phase.id === 'light') force().forEach((it) => { it.sets = Math.max(2, it.sets - 1); it.kgK = phase.id === 'learn' ? 0.8 : 0.9; });
   if (phase.id === 'push' && has(p, 'muscle') && w >= p.weeks / 2) force().slice(0, 2).forEach((it) => { it.sets += 1; });
-  if (p.adjust < 0) force().forEach((it) => { it.sets = Math.max(2, it.sets + p.adjust); it.rest += 15; });
+  if (p.adjust < 0) force().forEach((it) => { it.sets = Math.max(2, it.sets + p.adjust); it.rest += 15; it.kgK = Math.min(it.kgK || 1, 0.9); });
   if (p.adjust > 0 && phase.id !== 'learn') force().slice(0, 2).forEach((it) => { it.sets += 1; });
   // Durée de séance demandée : on retire d'abord les derniers exercices (les moins importants), 3 au minimum.
   // Les abdos restent : une séance « corps entier » doit vraiment faire tout le corps.
