@@ -782,7 +782,7 @@ function setView(v, at, sp = 'go') {
     $('#ct-photo').innerHTML = nEx && !same ? photosHtml(nIt.ex, true) : '';
     $('#ca-next-ex').hidden = !same;
     $('#ca-later-rest').hidden = same || !nEx || deferTarget(cr.i + 1).k === 0;
-    $('#ct-feel-msg').textContent = 'Dure mais propre ? C’est normal sur la dernière série.';
+    $('#ct-feel-msg').textContent = 'Dure mais propre ? C’est normal, surtout en fin de séance.';
     window.scrollTo(0, 0);
     $('#ca-next-ex').textContent = 'Exercice suivant';
     if (!same && nIt.type === 'force') {
