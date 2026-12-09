@@ -202,7 +202,7 @@ const SUBS = {
 };
 
 const MACHINE_HINT = {
-  'Vélo': { warm: BIKE_EASY, easy: BIKE_EASY, cool: BIKE_EASY, hard: BIKE_HARD, steady: 'Résistance moyenne à forte : vous ne pouvez dire que quelques mots.' },
+  'Vélo': { warm: BIKE_EASY, easy: BIKE_EASY, cool: BIKE_EASY, hard: BIKE_HARD, steady: 'Résistance moyenne, vers le niveau 7 à 9 : vous ne pouvez dire que quelques mots.' },
   'Rameur': { warm: ROW_EASY, easy: ROW_EASY, cool: ROW_EASY, hard: ROW_HARD, steady: 'Allure régulière, 22 à 24 coups de rame par minute.' },
   'Elliptique': { warm: 'Résistance faible, allure tranquille.', easy: 'Résistance faible, allure tranquille.', cool: 'Résistance faible, ralentissez doucement.',
     hard: 'Montez la résistance et accélérez : vous ne pouvez plus parler.', steady: ELLIP },
@@ -265,13 +265,13 @@ const BACK = [
   { id: 'D2', name: 'Corps entier doux 2', items: [
     warmup('Vélo', 6, BIKE_EASY),
     f('pontFessier', 3, 12, 15, 60), f('facePull', 3, 12, 15, 60), f('presse', 3, 10, 12, 90), f('pecMachine', 3, 10, 12, 75),
-    f('lombaires', 3, 10, 12, 60), f('deadBug', 3, 8, 10, 45), easyCardio('Vélo', 12),
+    f('lombaires', 3, 10, 12, 60), f('deadBug', 3, 8, 10, 45), plank(3, 20), easyCardio('Vélo', 12),
   ] },
   // Une 3e séance : avec 3 séances par semaine, la semaine n'a plus deux fois la même.
   { id: 'D3', name: 'Corps entier doux 3', items: [
     warmup('Vélo', 6, BIKE_EASY),
     f('hipThrust', 3, 10, 12, 75), f('rowHaltere', 3, 10, 12, 60), f('facePull', 3, 12, 15, 60), f('legExt', 3, 12, 15, 60),
-    f('deadBug', 3, 8, 10, 45), f('lombaires', 3, 10, 12, 60), easyCardio('Elliptique', 12),
+    f('deadBug', 3, 8, 10, 45), f('lombaires', 3, 10, 12, 60), plank(3, 20), easyCardio('Elliptique', 12),
   ] },
 ];
 

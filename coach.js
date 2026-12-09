@@ -212,8 +212,8 @@ const plank = (n, sec) => timed('Gainage · planche', 'Tapis de sol', [
 
 const ROW_EASY = 'Ramez souple, 18 à 20 coups de rame par minute (affichés sur l’écran du rameur).';
 const ROW_HARD = 'Poussez fort avec les jambes, 26 à 28 coups de rame par minute.';
-const BIKE_EASY = 'Résistance légère, pédalez à un rythme facile (80 à 90 tours par minute, affichés sur l’écran).';
-const BIKE_HARD = 'Montez la résistance, pédalez vite : vous ne pouvez plus parler.';
+const BIKE_EASY = 'Résistance basse, vers le niveau 4 à 6 sur l’écran du vélo (boutons + et −). Pédalez tranquillement, 80 à 90 tours par minute : vous pouvez parler.';
+const BIKE_HARD = 'Appuyez sur + pour monter d’environ 5 niveaux (vers 10 à 12) et pédalez vite, plus de 100 tours par minute : vous ne pouvez plus parler. À la phase « Facile », redescendez.';
 const ELLIP = 'Résistance moyenne, vous pouvez encore parler.';
 
 /* ================= Programmes ================= */
@@ -228,14 +228,14 @@ const PROGRAMS = {
         warmup('Vélo', 6, BIKE_EASY),
         f('presse', 3, 10, 12, 90), f('pecMachine', 3, 10, 12, 90), f('tirageVert', 3, 10, 12, 90),
         f('legCurl', 3, 12, 15, 60), f('elevLat', 3, 12, 15, 60), f('curl', 3, 10, 12, 60),
-        plank(3, 30),
+        f('deadBug', 3, 8, 10, 45), plank(3, 30),
         timed('Cardio · rameur fractionné', 'Rameur', [['Facile', 120, 'warm', ROW_EASY],
           ...repeat(3, ['Soutenu', 60, 'hard', ROW_HARD], ['Facile', 60, 'easy', ROW_EASY]), ['Retour au calme', 120, 'cool', ROW_EASY]]),
       ] },
       { id: 'B', name: 'Corps entier B', items: [
         warmup('Rameur', 5, ROW_EASY),
         f('goblet', 3, 10, 12, 90), f('pecDeck', 3, 10, 12, 75), f('rowPoulie', 3, 10, 12, 90), f('epaulesMach', 3, 10, 12, 75),
-        f('legCurl', 3, 12, 15, 60), f('triceps', 3, 10, 12, 60), f('releveGenoux', 3, 10, 12, 45),
+        f('legCurl', 3, 12, 15, 60), f('triceps', 3, 10, 12, 60), f('releveGenoux', 3, 10, 12, 45), plank(3, 30),
         timed('Cardio · tapis, marche inclinée', 'Tapis de course', [['Marche', 120, 'warm', '5 km/h, inclinaison 2 %.'],
           ...repeat(3, ['Côte', 60, 'hard', '6 km/h, inclinaison 8 à 10 %, sans tenir les barres.'], ['Plat', 60, 'easy', '5 km/h, inclinaison 2 %.']),
           ['Retour au calme', 120, 'cool', '4,5 km/h, à plat.']]),
@@ -243,26 +243,26 @@ const PROGRAMS = {
       { id: 'C', name: 'Corps entier C', items: [
         warmup('Elliptique', 6, ELLIP),
         f('rdl', 3, 10, 12, 90), f('pompes', 3, 8, 12, 90), f('rowHaltere', 3, 10, 12, 60),
-        f('fentes', 3, 8, 10, 90), f('elevLat', 3, 12, 15, 60), f('crunch', 3, 12, 15, 45),
+        f('fentes', 3, 8, 10, 90), f('elevLat', 3, 12, 15, 60), f('crunch', 3, 12, 15, 45), plank(3, 30),
         timed('Cardio · vélo fractionné', 'Vélo', [['Facile', 120, 'warm', BIKE_EASY],
           ...repeat(5, ['Rapide', 30, 'hard', BIKE_HARD], ['Facile', 60, 'easy', BIKE_EASY]), ['Retour au calme', 120, 'cool', BIKE_EASY]]),
       ] },
     ],
   },
   intermediaire: {
-    name: 'Intermédiaire', desc: 'Pour vous si vous vous entraînez régulièrement depuis plusieurs mois et maîtrisez le squat et le développé couché : barres et haltères, charges plus lourdes, environ 1 h 25.',
+    name: 'Intermédiaire', desc: 'Pour vous si vous vous entraînez régulièrement depuis plusieurs mois et maîtrisez le squat et le développé couché : barres et haltères, charges plus lourdes, environ 1 h 30.',
     sessions: [
       { id: 'A', name: 'Corps entier A', items: [
         warmup('Rameur', 6, 'Démarrez souple puis accélérez un peu chaque minute.'),
         f('squat', 4, 6, 8, 150), f('bench', 4, 6, 8, 150), f('rowBarre', 3, 8, 10, 120),
-        f('epaulesHalt', 3, 8, 10, 90), f('legCurl', 3, 10, 12, 75), f('facePull', 3, 12, 15, 60), f('crunchPoulie', 3, 12, 15, 60),
+        f('epaulesHalt', 3, 8, 10, 90), f('legCurl', 3, 10, 12, 75), f('facePull', 3, 12, 15, 60), f('crunchPoulie', 3, 12, 15, 60), plank(3, 45),
         timed('Cardio · rameur fractionné', 'Rameur', [['Facile', 120, 'warm', ROW_EASY],
           ...repeat(8, ['Fort', 40, 'hard', ROW_HARD], ['Facile', 80, 'easy', ROW_EASY]), ['Retour au calme', 120, 'cool', ROW_EASY]]),
       ] },
       { id: 'B', name: 'Corps entier B', items: [
         warmup('Vélo', 6, BIKE_EASY),
         f('deadlift', 4, 5, 6, 180), f('inclineHalt', 3, 8, 10, 120), f('tractions', 4, 6, 10, 120),
-        f('bulgare', 3, 8, 10, 90), f('dips', 3, 8, 12, 90), f('elevLat', 3, 12, 15, 45), f('releveJambes', 3, 8, 12, 60),
+        f('bulgare', 3, 8, 10, 90), f('dips', 3, 8, 12, 90), f('elevLat', 3, 12, 15, 45), f('releveJambes', 3, 8, 12, 60), f('russianTwist', 3, 16, 20, 45),
         // Vélo plutôt que course après le soulevé de terre : le bas du dos a déjà beaucoup travaillé.
         timed('Cardio · vélo, sprints', 'Vélo', [['Facile', 180, 'warm', BIKE_EASY],
           ...repeat(10, ['Sprint', 30, 'hard', BIKE_HARD], ['Facile', 60, 'easy', BIKE_EASY]),
@@ -272,9 +272,9 @@ const PROGRAMS = {
         warmup('Elliptique', 6, ELLIP),
         f('presse', 4, 10, 12, 120), f('militaire', 4, 6, 8, 150), f('rowHaltere', 3, 8, 10, 90),
         f('hipThrust', 3, 8, 12, 120), f('ecartePoulie', 3, 12, 15, 60), f('triceps', 3, 10, 12, 60),
-        plank(3, 45),
+        f('roue', 3, 8, 12, 60), plank(3, 45),
         timed('Cardio · vélo au seuil', 'Vélo', [['Facile', 180, 'warm', BIKE_EASY],
-          ...repeat(3, ['Soutenu', 240, 'steady', 'Résistance moyenne à forte : vous ne pouvez dire que quelques mots.'], ['Facile', 120, 'easy', BIKE_EASY]),
+          ...repeat(3, ['Soutenu', 240, 'steady', 'Résistance moyenne, vers le niveau 7 à 9 : vous ne pouvez dire que quelques mots.'], ['Facile', 120, 'easy', BIKE_EASY]),
           ['Retour au calme', 120, 'cool', BIKE_EASY]]),
       ] },
     ],
