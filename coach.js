@@ -828,6 +828,8 @@ function setView(v, at, sp = 'go') {
     $('#ca-skip').textContent = 'Passer le repos';
     restNext();
     // Avant un nouvel exercice, « Ensuite » est remplacé par la charge à préparer, sous le nom (visible sans défiler).
+    // « machine occupée » n'a pas de sens avant un exercice au sol : « place occupée ».
+    if (nEx) $('#ca-later-rest small').textContent = MAT.has(nIt.ex) ? 'place occupée' : 'machine occupée';
     if (nEx && !same) $('#ct-hint').insertAdjacentHTML('beforeend', `<span class="ct-up-load">À préparer : ${nEx.bw ? (cr.input.kg ? `${fkg(cr.input.kg)} ajoutés` : 'poids du corps') : cr.input.kg ? fkg(cr.input.kg) + (nEx.side ? ' par haltère' : '') : 'charge à choisir'} · ${nIt.sets} séries de ${repsText(nIt)}${nEx.side ? ' par côté' : ''}</span>`);
     chainTrack();
   } else if (v === 'ready') {
