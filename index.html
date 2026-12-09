@@ -54,7 +54,7 @@
     <h3>Cette semaine</h3>
     <button id="week" class="week-card" data-action="calendar"></button>
 
-    <p class="note"><a class="link" href="https://sport-timer-2iv.pages.dev/?depuis=web&amp;version=2.7.2#avis" target="_blank" rel="noopener">Donner mon avis · Infos sur l’appli</a></p>
+    <p class="note"><a class="link" href="https://sport-timer-2iv.pages.dev/?depuis=web&amp;version=2.8#avis" target="_blank" rel="noopener">Donner mon avis · Infos sur l’appli</a></p>
   </section>
 
   <!-- Réglages -->
@@ -385,7 +385,14 @@
     <!-- Barre d'action : toujours au même endroit, en bas -->
     <div class="coach-actions">
       <div class="ca ca-set">
-        <button class="primary big" id="cs-done-btn" data-action="coach-set-done">Série faite</button>
+        <div class="cs-main-row">
+          <button class="ghost cs-pause" id="cs-pause" data-action="coach-toggle" aria-label="Mettre la série en pause">
+            <svg viewBox="0 0 24 24" class="ico-pause" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+            <svg viewBox="0 0 24 24" class="ico-play" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
+            <span id="cs-pause-text">Pause</span>
+          </button>
+          <button class="primary big" id="cs-done-btn" data-action="coach-set-done">Série faite</button>
+        </div>
         <div class="row">
           <button class="ghost" id="ca-later" data-action="coach-later">Plus tard <small>machine prise</small></button>
           <button class="ghost" id="ca-skip-set" data-action="coach-skip-ex">Passer l’exercice</button>
@@ -405,6 +412,7 @@
           <button class="ctrl rest-only" data-action="coach-rest-add" data-d="15" aria-label="15 secondes de plus">+15 s</button>
         </div>
         <button class="pill solid wide" id="ca-skip" data-action="coach-skip">Passer</button>
+        <button class="ghost wide-ghost" id="ca-next-ex" data-action="coach-skip-ex" hidden>Exercice suivant</button>
       </div>
     </div>
 

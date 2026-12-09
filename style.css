@@ -685,6 +685,20 @@ button.item { width: 100%; }
 .ctrl-row .ctrl.play { width: 88px; height: 88px; }
 .ctrl-row .ctrl svg { width: 34px; height: 34px; }
 #coach-run[data-view="timer"] .rest-only { visibility: hidden; }
+/* Série : pause à côté de « Série faite » ; « Exercice suivant » sous « Passer le repos » */
+.cs-main-row { display: flex; gap: 10px; }
+.cs-main-row .primary.big { flex: 1; width: auto; }
+.coach-actions .cs-pause { flex: none; width: 88px; min-height: 64px; padding: 6px; gap: 2px; background: var(--shade); }
+.cs-pause svg { width: 24px; height: 24px; fill: currentColor; }
+#coach-run.paused .cs-pause .ico-play { display: block; }
+#coach-run.paused .cs-pause .ico-pause { display: none; }
+#coach-run.paused .cs-pause { background: var(--white); color: var(--ink); }
+#coach-run[data-sp="fix"] .cs-pause { display: none; }
+.coach-actions .wide-ghost { width: 100%; margin-top: 10px; background: var(--shade); }
+.coach-actions .wide-ghost[hidden] { display: none; }
+.ct-up { display: block; font-family: var(--title); font-size: var(--fs-3); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; opacity: .85; }
+.ct-up-name { display: block; font-family: var(--title); font-size: var(--fs-6); font-weight: 800; text-transform: uppercase; line-height: 1.1; margin: 2px 0 4px; }
+.ct-up-equip { display: block; margin-top: 4px; font-size: var(--fs-3); }
 .pill.wide { width: 100%; margin-top: 12px; min-height: 56px; }
 .primary.light { background: var(--white); color: var(--ink); }
 #done[data-coach] [data-action="restart"] { display: none; }

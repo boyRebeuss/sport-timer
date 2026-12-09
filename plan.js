@@ -255,18 +255,18 @@ const BACK = [
   { id: 'D1', name: 'Corps entier doux 1', items: [
     warmup('Elliptique', 6, 'Résistance faible, allure tranquille.'),
     f('deadBug', 3, 8, 10, 45), f('pontFessier', 3, 12, 15, 60), f('rowPoulie', 3, 10, 12, 75), f('tirageVert', 3, 10, 12, 75),
-    f('legCurl', 2, 12, 15, 60), plank(3, 20), easyCardio('Elliptique', 12),
+    f('legCurl', 3, 12, 15, 60), plank(3, 20), easyCardio('Elliptique', 12),
   ] },
   { id: 'D2', name: 'Corps entier doux 2', items: [
     warmup('Vélo', 6, BIKE_EASY),
     f('pontFessier', 3, 12, 15, 60), f('facePull', 3, 12, 15, 60), f('presse', 3, 10, 12, 90), f('pecMachine', 3, 10, 12, 75),
-    f('lombaires', 2, 10, 12, 60), f('deadBug', 2, 8, 10, 45), easyCardio('Vélo', 12),
+    f('lombaires', 3, 10, 12, 60), f('deadBug', 3, 8, 10, 45), easyCardio('Vélo', 12),
   ] },
   // Une 3e séance : avec 3 séances par semaine, la semaine n'a plus deux fois la même.
   { id: 'D3', name: 'Corps entier doux 3', items: [
     warmup('Vélo', 6, BIKE_EASY),
-    f('hipThrust', 3, 10, 12, 75), f('rowHaltere', 3, 10, 12, 60), f('facePull', 3, 12, 15, 60), f('legExt', 2, 12, 15, 60),
-    f('deadBug', 3, 8, 10, 45), f('lombaires', 2, 10, 12, 60), easyCardio('Elliptique', 12),
+    f('hipThrust', 3, 10, 12, 75), f('rowHaltere', 3, 10, 12, 60), f('facePull', 3, 12, 15, 60), f('legExt', 3, 12, 15, 60),
+    f('deadBug', 3, 8, 10, 45), f('lombaires', 3, 10, 12, 60), easyCardio('Elliptique', 12),
   ] },
 ];
 
@@ -351,9 +351,9 @@ function planSessionDef(key) {
   let items = adaptForPain(s.items, p.pain, swaps).map((it) => ({ ...it }));
   const force = () => items.filter((it) => it.type === 'force');
   // Phase de la semaine et ajustements du point hebdomadaire.
-  if (phase.id === 'learn' || phase.id === 'light') force().forEach((it) => { it.sets = Math.max(2, it.sets - 1); });
+  if (phase.id === 'learn' || phase.id === 'light') force().forEach((it) => { it.sets = Math.max(3, it.sets - 1); });
   if (phase.id === 'push' && has(p, 'muscle') && w >= p.weeks / 2) force().slice(0, 2).forEach((it) => { it.sets += 1; });
-  if (p.adjust < 0) force().forEach((it) => { it.sets = Math.max(2, it.sets + p.adjust); it.rest += 15; });
+  if (p.adjust < 0) force().forEach((it) => { it.sets = Math.max(3, it.sets + p.adjust); it.rest += 15; });
   if (p.adjust > 0 && phase.id !== 'learn') force().slice(0, 2).forEach((it) => { it.sets += 1; });
   // Durée de séance demandée : on retire d'abord les derniers exercices (les moins importants), 3 au minimum.
   // Les abdos restent : une séance « corps entier » doit vraiment faire tout le corps.

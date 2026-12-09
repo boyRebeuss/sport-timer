@@ -208,15 +208,15 @@ const PROGRAMS = {
       { id: 'A', name: 'Corps entier A', items: [
         warmup('Vélo', 6, BIKE_EASY),
         f('presse', 3, 10, 12, 90), f('pecMachine', 3, 10, 12, 90), f('tirageVert', 3, 10, 12, 90),
-        f('legCurl', 2, 12, 15, 60), f('elevLat', 2, 12, 15, 60), f('curl', 2, 10, 12, 60),
+        f('legCurl', 3, 12, 15, 60), f('elevLat', 3, 12, 15, 60), f('curl', 3, 10, 12, 60),
         plank(3, 30),
         timed('Cardio · rameur fractionné', 'Rameur', [['Facile', 120, 'warm', ROW_EASY],
           ...repeat(5, ['Soutenu', 60, 'hard', ROW_HARD], ['Facile', 60, 'easy', ROW_EASY]), ['Retour au calme', 120, 'cool', ROW_EASY]]),
       ] },
       { id: 'B', name: 'Corps entier B', items: [
         warmup('Rameur', 5, ROW_EASY),
-        f('goblet', 3, 10, 12, 90), f('pecDeck', 3, 10, 12, 75), f('rowPoulie', 3, 10, 12, 90), f('epaulesMach', 2, 10, 12, 75),
-        f('legCurl', 2, 12, 15, 60), f('triceps', 2, 10, 12, 60), f('releveGenoux', 2, 10, 12, 45),
+        f('goblet', 3, 10, 12, 90), f('pecDeck', 3, 10, 12, 75), f('rowPoulie', 3, 10, 12, 90), f('epaulesMach', 3, 10, 12, 75),
+        f('legCurl', 3, 12, 15, 60), f('triceps', 3, 10, 12, 60), f('releveGenoux', 3, 10, 12, 45),
         timed('Cardio · tapis, marche inclinée', 'Tapis de course', [['Marche', 120, 'warm', '5 km/h, inclinaison 2 %.'],
           ...repeat(6, ['Côte', 60, 'hard', '6 km/h, inclinaison 8 à 10 %, sans tenir les barres.'], ['Plat', 60, 'easy', '5 km/h, inclinaison 2 %.']),
           ['Retour au calme', 120, 'cool', '4,5 km/h, à plat.']]),
@@ -224,7 +224,7 @@ const PROGRAMS = {
       { id: 'C', name: 'Corps entier C', items: [
         warmup('Elliptique', 6, ELLIP),
         f('rdl', 3, 10, 12, 90), f('pompes', 3, 8, 12, 90), f('rowHaltere', 3, 10, 12, 60),
-        f('fentes', 2, 10, 12, 90), f('elevLat', 2, 12, 15, 60), f('crunch', 2, 12, 15, 45),
+        f('fentes', 3, 10, 12, 90), f('elevLat', 3, 12, 15, 60), f('crunch', 3, 12, 15, 45),
         timed('Cardio · vélo fractionné', 'Vélo', [['Facile', 180, 'warm', BIKE_EASY],
           ...repeat(8, ['Rapide', 30, 'hard', BIKE_HARD], ['Facile', 60, 'easy', BIKE_EASY]), ['Retour au calme', 180, 'cool', BIKE_EASY]]),
       ] },
@@ -236,7 +236,7 @@ const PROGRAMS = {
       { id: 'A', name: 'Corps entier A', items: [
         warmup('Rameur', 6, 'Démarrez souple puis accélérez un peu chaque minute.'),
         f('squat', 4, 6, 8, 150), f('bench', 4, 6, 8, 150), f('rowBarre', 3, 8, 10, 120),
-        f('epaulesHalt', 3, 8, 10, 90), f('legCurl', 3, 10, 12, 75), f('facePull', 2, 12, 15, 60), f('crunchPoulie', 3, 12, 15, 60),
+        f('epaulesHalt', 3, 8, 10, 90), f('legCurl', 3, 10, 12, 75), f('facePull', 3, 12, 15, 60), f('crunchPoulie', 3, 12, 15, 60),
         timed('Cardio · rameur fractionné', 'Rameur', [['Facile', 120, 'warm', ROW_EASY],
           ...repeat(8, ['Fort', 40, 'hard', ROW_HARD], ['Facile', 80, 'easy', ROW_EASY]), ['Retour au calme', 120, 'cool', ROW_EASY]]),
       ] },
@@ -251,7 +251,7 @@ const PROGRAMS = {
       { id: 'C', name: 'Corps entier C', items: [
         warmup('Elliptique', 6, ELLIP),
         f('presse', 4, 10, 12, 120), f('militaire', 4, 6, 8, 150), f('rowHaltere', 3, 8, 10, 90),
-        f('hipThrust', 3, 8, 12, 120), f('ecartePoulie', 3, 12, 15, 60), f('triceps', 2, 10, 12, 60),
+        f('hipThrust', 3, 8, 12, 120), f('ecartePoulie', 3, 12, 15, 60), f('triceps', 3, 10, 12, 60),
         plank(3, 45),
         timed('Cardio · vélo au seuil', 'Vélo', [['Facile', 180, 'warm', BIKE_EASY],
           ...repeat(3, ['Soutenu', 240, 'steady', 'Résistance moyenne à forte : vous ne pouvez dire que quelques mots.'], ['Facile', 120, 'easy', BIKE_EASY]),
@@ -274,23 +274,23 @@ const TARGETS = [
     intermediaire: [warmup('Rameur', 5, ROW_EASY), f('crunchPoulie', 3, 12, 15, 60), f('releveJambes', 3, 10, 12, 60), f('roue', 3, 8, 12, 60), f('russianTwist', 3, 16, 20, 45), coreCircuit(3, 45)],
   } },
   { id: 'dos', name: 'Dos', desc: 'Largeur, épaisseur et bas du dos', levels: {
-    debutant: [warmup('Rameur', 5, ROW_EASY), f('tirageVert', 3, 10, 12, 90), f('rowPoulie', 3, 10, 12, 90), f('rowHaltere', 3, 10, 12, 60), f('pullover', 2, 12, 15, 60), f('lombaires', 3, 12, 15, 60)],
+    debutant: [warmup('Rameur', 5, ROW_EASY), f('tirageVert', 3, 10, 12, 90), f('rowPoulie', 3, 10, 12, 90), f('rowHaltere', 3, 10, 12, 60), f('pullover', 3, 12, 15, 60), f('lombaires', 3, 12, 15, 60)],
     intermediaire: [warmup('Rameur', 6, ROW_EASY), f('tractions', 4, 6, 10, 120), f('rowBarre', 4, 8, 10, 120), f('rowHaltere', 3, 8, 10, 90), f('pullover', 3, 10, 12, 75), f('facePull', 3, 12, 15, 60), f('lombaires', 3, 12, 15, 60)],
   } },
   { id: 'jambes', name: 'Jambes et fessiers', desc: 'Cuisses, fessiers, mollets', levels: {
-    debutant: [warmup('Vélo', 6, BIKE_EASY), f('presse', 3, 10, 12, 90), f('goblet', 3, 10, 12, 90), f('legCurl', 3, 12, 15, 60), f('legExt', 2, 12, 15, 60), f('pontFessier', 3, 12, 15, 60), f('mollets', 3, 12, 15, 45)],
+    debutant: [warmup('Vélo', 6, BIKE_EASY), f('presse', 3, 10, 12, 90), f('goblet', 3, 10, 12, 90), f('legCurl', 3, 12, 15, 60), f('legExt', 3, 12, 15, 60), f('pontFessier', 3, 12, 15, 60), f('mollets', 3, 12, 15, 45)],
     intermediaire: [warmup('Vélo', 6, BIKE_EASY), f('squat', 4, 6, 8, 150), f('rdl', 3, 8, 10, 120), f('bulgare', 3, 8, 10, 90), f('hipThrust', 3, 8, 12, 90), f('legCurl', 3, 10, 12, 60), f('mollets', 4, 10, 15, 45)],
   } },
   { id: 'pecs', name: 'Pectoraux', desc: 'Poitrine et triceps', levels: {
-    debutant: [warmup('Elliptique', 5, ELLIP), f('pecMachine', 3, 10, 12, 90), f('inclineHalt', 3, 10, 12, 90), f('pecDeck', 3, 12, 15, 60), f('pompes', 2, 8, 12, 60), f('triceps', 2, 10, 12, 60)],
-    intermediaire: [warmup('Rameur', 5, ROW_EASY), f('bench', 4, 6, 8, 150), f('inclineHalt', 3, 8, 10, 120), f('ecartePoulie', 3, 12, 15, 60), f('dips', 3, 8, 12, 90), f('pompes', 2, 12, 20, 60)],
+    debutant: [warmup('Elliptique', 5, ELLIP), f('pecMachine', 3, 10, 12, 90), f('inclineHalt', 3, 10, 12, 90), f('pecDeck', 3, 12, 15, 60), f('pompes', 3, 8, 12, 60), f('triceps', 3, 10, 12, 60)],
+    intermediaire: [warmup('Rameur', 5, ROW_EASY), f('bench', 4, 6, 8, 150), f('inclineHalt', 3, 8, 10, 120), f('ecartePoulie', 3, 12, 15, 60), f('dips', 3, 8, 12, 90), f('pompes', 3, 12, 20, 60)],
   } },
   { id: 'epaules', name: 'Épaules', desc: 'Avant, côté et arrière des épaules', levels: {
-    debutant: [warmup('Elliptique', 5, ELLIP), f('epaulesMach', 3, 10, 12, 90), f('elevLat', 3, 12, 15, 60), f('oiseau', 3, 12, 15, 60), f('facePull', 3, 12, 15, 60), f('shrugs', 2, 12, 15, 60)],
+    debutant: [warmup('Elliptique', 5, ELLIP), f('epaulesMach', 3, 10, 12, 90), f('elevLat', 3, 12, 15, 60), f('oiseau', 3, 12, 15, 60), f('facePull', 3, 12, 15, 60), f('shrugs', 3, 12, 15, 60)],
     intermediaire: [warmup('Rameur', 5, ROW_EASY), f('militaire', 4, 6, 8, 150), f('epaulesHalt', 3, 8, 10, 90), f('elevLat', 4, 12, 15, 45), f('oiseau', 3, 12, 15, 60), f('facePull', 3, 15, 20, 60)],
   } },
   { id: 'bras', name: 'Bras', desc: 'Biceps et triceps', levels: {
-    debutant: [warmup('Vélo', 5, BIKE_EASY), f('curl', 3, 10, 12, 60), f('triceps', 3, 10, 12, 60), f('curlMarteau', 2, 10, 12, 60), f('extNuque', 2, 10, 12, 60)],
+    debutant: [warmup('Vélo', 5, BIKE_EASY), f('curl', 3, 10, 12, 60), f('triceps', 3, 10, 12, 60), f('curlMarteau', 3, 10, 12, 60), f('extNuque', 3, 10, 12, 60)],
     intermediaire: [warmup('Vélo', 5, BIKE_EASY), f('curlBarre', 4, 8, 10, 75), f('dips', 3, 8, 12, 90), f('curlMarteau', 3, 10, 12, 60), f('extNuque', 3, 10, 12, 60), f('triceps', 3, 12, 15, 45)],
   } },
 ];
@@ -357,9 +357,19 @@ function findSessionDef(id) {
   return k && { ...k, key: id, title: k.name, cardio: true };
 }
 
-// Durée estimée : le chrono de chaque série + les repos, plus 1 min pour passer d'un exercice à l'autre.
+// Repos : court entre deux séries du même exercice, plus long avant un nouvel exercice (changer de machine,
+// régler la charge, regarder la photo). it.rest est le repos de référence du programme.
+const setRest = (it) => Math.max(30, Math.round((it.rest * 0.7) / 15) * 15);
+const exRest = (it) => clamp(it.rest + 60, 120, 210);
+// Repos après l'étape i : entre deux séries, ou avant l'exercice suivant.
+function restAfter(i) {
+  const st = cr.steps[i], nx = cr.steps[i + 1];
+  return nx.item === st.item ? setRest(cr.def.items[st.item]) : exRest(cr.def.items[nx.item]);
+}
+
+// Durée estimée : le chrono de chaque série + les repos entre séries + le repos pour passer à l'exercice.
 function estimate(def) {
-  return def.items.reduce((a, it) => a + (it.type === 'timed' ? blockSec(it) + 30 : it.sets * setSec(it) + (it.sets - 1) * it.rest + 60), 0);
+  return def.items.reduce((a, it) => a + (it.type === 'timed' ? blockSec(it) + 30 : it.sets * setSec(it) + (it.sets - 1) * setRest(it) + exRest(it)), 0);
 }
 
 /* ================= Progression des charges ================= */
@@ -529,7 +539,7 @@ function openCoachDetail(key) {
           <span class="item-title">${ex.name}</span>
           ${photosHtml(it.ex, true)}
           <span class="item-sub what">${esc(ex.what || '')}</span>
-          <span class="item-sub">${it.sets} séries × ${repsText(it)} rép.${ex.side ? ' par côté' : ''} · repos ${fmtDur(it.rest)} · ${ex.equip}</span>
+          <span class="item-sub">${it.sets} séries × ${repsText(it)} rép.${ex.side ? ' par côté' : ''} · repos ${fmtDur(setRest(it))} entre les séries · ${ex.equip}</span>
           ${a.kg ? `<span class="item-sub kg-advice${a.up ? ' up' : ''}">${a.up ? '↑ ' : ''}Charge conseillée : ${fkg(a.kg)}${ex.side ? ' par haltère' : ''}</span>`
             : lastOf(it.ex) ? `<span class="item-sub">${esc(lastText(it.ex))}</span>` : ''}
           <details class="ex-guide"><summary>Comment le faire</summary>${guideHtml(it.ex, true)}</details>
@@ -717,17 +727,23 @@ function setView(v, at, sp = 'go') {
     renderReps(it);
     $('#ca-later').hidden = deferTarget().k === 0 || sp === 'fix';
     $('#ca-skip-set').hidden = sp === 'fix';
-    $('#ca-skip-set').textContent = 'Passer l’exercice';
+    $('#ca-skip-set').textContent = 'Exercice suivant';
     if (first) $('#cs-tipbox').open = false;
     startSetClock(sp, at);
   } else if (v === 'rest') {
-    cr.t0 = at ?? clock(); cr.dur = it.rest; cr.cues.clear();
+    cr.t0 = at ?? clock(); cr.dur = restAfter(cr.i); cr.cues.clear();
     const nx = cr.steps[cr.i + 1], nIt = cr.def.items[nx.item];
     el.style.setProperty('--phase', KIND_COLOR.easy);
-    $('#ct-label').textContent = 'Repos';
-    $('#ct-hint').textContent = '';
-    $('#ct-photo').innerHTML = '';
     const same = nx.item === st.item;
+    el.dataset.same = same ? '1' : '';
+    // Avant un nouvel exercice : son nom, sa machine et ses photos, pour le retrouver dans la salle.
+    const nEx = nIt.type === 'force' ? EX[nIt.ex] : null;
+    $('#ct-label').textContent = 'Repos';
+    $('#ct-hint').innerHTML = nEx && !same ? `<span class="ct-up">Exercice suivant</span><span class="ct-up-name">${esc(nEx.name)}</span>`
+      + `${esc(nEx.what || '')}<span class="ct-up-equip">Matériel : ${esc(nEx.equip)}</span>` : '';
+    $('#ct-photo').innerHTML = nEx && !same ? photosHtml(nIt.ex) : '';
+    $('#ca-next-ex').hidden = !same;
+    $('#ca-next-ex').textContent = 'Exercice suivant';
     if (!same && nIt.type === 'force') {
       const prev = cr.done[nx.item].at(-1);
       cr.input = { kg: prev ? prev.kg : advice(nIt).kg ?? 0, reps: null };
@@ -752,6 +768,7 @@ function setView(v, at, sp = 'go') {
     document.title = `${it.name} · Sport Timer`;
   } else if (v === 'timer') {
     cr.blockStart = at ?? clock();
+    $('#ca-next-ex').hidden = true;
     enterPhase(0, cr.blockStart, at == null);
     blockTrack();
   }
@@ -874,7 +891,9 @@ function drawCoach() {
     $('#cs-time').textContent = text;
     $('#cs-fill').style.width = (1 - clamp(el / cr.dur, 0, 1)) * 100 + '%';
     $('#cs-clock-label').textContent = cr.pausedAt ? 'En pause' : cr.sp === 'prep' ? 'Installez-vous' : 'Série en cours';
-    $('#cs-clock-hint').textContent = cr.pausedAt ? 'Touchez le chrono pour reprendre.' : cr.sp === 'prep' ? 'La série démarre toute seule à la fin du temps.' : 'Au bout du temps, la série est notée et le repos démarre. Fini avant ? Touchez « Série faite ».';
+    $('#cs-pause-text').textContent = cr.pausedAt ? 'Reprendre' : 'Pause';
+    $('#cs-pause').setAttribute('aria-label', cr.pausedAt ? 'Reprendre la série' : 'Mettre la série en pause');
+    $('#cs-clock-hint').textContent = cr.pausedAt ? 'Touchez « Reprendre » pour continuer.' : cr.sp === 'prep' ? 'La série démarre toute seule à la fin du temps.' : 'Au bout du temps, la série est notée et le repos démarre. Fini avant ? Touchez « Série faite ».';
     document.title = `${text} · ${$('#cs-clock-label').textContent}`;
     return;
   }
@@ -931,7 +950,7 @@ function chainSegs() {
       const nx = cr.steps[i + 1];
       if (!nx) { end = true; break; }
       if (itemAt(i + 1).type !== 'force') break;
-      view = 'rest'; segs.push({ kind: 'rest', dur: itemAt(i).rest }); continue;
+      view = 'rest'; segs.push({ kind: 'rest', dur: restAfter(i) }); continue;
     }
     if (view === 'rest') { i++; view = 'set'; sp = 'go'; segs.push({ kind: 'work', dur: setSec(itemAt(i)) }); continue; }
     break;
@@ -1076,6 +1095,15 @@ function skipExercise() {
   if (cr.view === 'timer') cr.done[item] += Math.min(crElapsed(), cr.dur) + crItem().phases.slice(0, cr.phase).reduce((a, p) => a + p[1], 0);
   stopTrack();
   if (j >= cr.steps.length) return finishCoach(false);
+  // Pendant le repos entre deux séries : on passe au repos avant l'exercice suivant (sa photo, le temps de s'installer).
+  if (cr.view === 'rest' && cr.def.items[cr.steps[j].item].type === 'force') {
+    cr.i = j - 1;
+    cr.pausedAt = null;
+    setView('rest');
+    $('#ct-fix').hidden = true; // la dernière série notée n'est pas celle d'avant ce repos
+    $('#ct-feel').hidden = true;
+    return;
+  }
   enterStep(j);
 }
 
@@ -1228,7 +1256,7 @@ Object.assign(actions, {
   'coach-skip-ex'(el) {
     if (!cr) return;
     if (!confirmed(el, 'Appuyez encore pour passer')) return;
-    el.textContent = cr.view === 'set' ? 'Passer l’exercice' : 'Passer ce bloc';
+    el.textContent = cr.view === 'ready' ? 'Passer ce bloc' : 'Exercice suivant';
     skipExercise();
   },
   'coach-toggle'() { if (!clockRuns()) return; cr.pausedAt ? resumeCoach() : pauseCoach(); },
