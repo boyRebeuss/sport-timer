@@ -34,12 +34,15 @@ const BILAN = [
     q: 'Cette douleur est-elle forte, récente (moins de 6 semaines), vous réveille-t-elle la nuit, ou descend-elle dans une jambe ou un bras ?',
     help: 'Ces signes demandent l’avis d’un professionnel avant de s’entraîner.',
     opts: [['non', 'Non', 'Une gêne connue, supportable, qui ne s’aggrave pas'], ['oui', 'Oui, au moins un de ces signes']] },
+  { id: 'health', q: 'Êtes-vous dans l’un de ces cas ?',
+    help: 'Problème de cœur ou de tension, essoufflement ou douleur dans la poitrine à l’effort, malaise récent, grossesse, ou plus de 45 ans sans sport depuis des années.',
+    opts: [['non', 'Non, aucun'], ['oui', 'Oui, au moins un', 'Demandez d’abord l’avis de votre médecin. Le programme évitera les efforts violents (pas de fractionné).']] },
   { id: 'exp', q: 'Avez-vous déjà fait de la musculation ?',
     opts: [['jamais', 'Jamais ou presque'], ['peu', 'Un peu', 'Quelques mois, ou il y a longtemps'], ['regulier', 'Régulièrement', 'Depuis plus de 6 mois, je connais le squat et le développé couché']] },
   // Pour proposer une charge sur chaque machine. Seulement si « Mon profil » ne le dit pas déjà.
   { id: 'sex', when: () => !coach.profile.sex, q: 'Vous êtes…', help: 'Pour proposer la bonne charge de départ sur chaque machine.',
     opts: [['h', 'Un homme'], ['f', 'Une femme']] },
-  { id: 'bw', when: () => !coach.profile.bw, q: 'Combien pesez-vous, à peu près ?', help: 'Pour proposer la bonne charge de départ. Vous pourrez donner votre poids exact dans « Mon profil ».',
+  { id: 'bw', when: () => !coach.profile.bw, q: 'Combien pesez-vous, à peu près ?', help: 'Pour proposer la bonne charge de départ. Vous pourrez donner votre poids exact dans « Mon profil » (onglet Coaching, « Mon suivi »).',
     opts: [['55', 'Moins de 60 kg'], ['67', 'De 60 à 75 kg'], ['82', 'De 75 à 90 kg'], ['97', 'Plus de 90 kg']] },
   { id: 'days', q: 'Combien de fois par semaine pouvez-vous venir à la salle ?',
     opts: [['2', '2 fois'], ['3', '3 fois', 'Le meilleur rythme pour progresser'], ['4', '4 fois']] },
@@ -53,7 +56,7 @@ let bilan = null; // { step, a: réponses }
 
 function openBilan() {
   const p = coach.plan;
-  bilan = { step: 0, a: p ? { goals: [...p.goals], pain: p.pain.length ? [...p.pain] : ['aucune'], exp: p.exp, days: String(p.days), minutes: String(p.minutes), weeks: String(p.weeks) } : {} };
+  bilan = { step: 0, a: p ? { goals: [...p.goals], pain: p.pain.length ? [...p.pain] : ['aucune'], health: p.calm ? 'oui' : 'non', exp: p.exp, days: String(p.days), minutes: String(p.minutes), weeks: String(p.weeks) } : {} };
   document.documentElement.style.setProperty('--accent', COACH_COLOR);
   renderBilan();
   show('coach-bilan');
@@ -122,7 +125,7 @@ function bilanAnswers() {
   return {
     goals: goalOrder(a.goals || []).length ? goalOrder(a.goals) : ['forme'],
     pain: (a.pain || []).filter((x) => Object.hasOwn(PAINS, x)),
-    exp: ['jamais', 'peu', 'regulier'].includes(a.exp) ? a.exp : 'jamais',
+    exp: ['jamais', 'peu', 'regulier'].includes(a.exp) ? a.exp : 'jamais', calm: a.health === 'oui',
     days: clamp(+a.days || 3, 2, 4), minutes: [45, 60, 75].includes(+a.minutes) ? +a.minutes : 60, weeks: [4, 8, 12].includes(+a.weeks) ? +a.weeks : 8,
   };
 }
@@ -170,6 +173,7 @@ function planSummaryHtml(a) {
     ...a.goals.filter((g) => g !== 'reprise').map((g) => `<b>${esc(GOALS[g].name)}</b> : ${GOALS[g].desc.charAt(0).toLowerCase() + GOALS[g].desc.slice(1)}`),
     has(a, 'dos') && a.goals.length > 1 ? 'Le dos passe d’abord : les séances restent douces pour lui, les autres objectifs s’y ajoutent.' : '',
     a.pain.length ? `<b>Adapté à ${andList(a.pain.map((p) => YOUR_PAIN[p]))}</b> : les exercices qui chargent ces zones sont remplacés par des exercices plus doux. Si un exercice fait mal, passez-le.` : '',
+    a.calm ? '<b>Sans effort violent</b> : le cardio se fait à allure régulière, sans fractionné. Demandez l’avis de votre médecin avant de commencer.' : '',
     has(a, 'poids') ? 'La perte de poids dépend surtout de l’alimentation : le sport aide, il ne suffit pas seul. Visez une perte lente, 0,5 kg par semaine au plus.' : '',
     has(a, 'muscle') ? 'Pour prendre du muscle, mangez assez de protéines (viande, poisson, œufs, laitages, légumineuses) et dormez bien.' : '',
     'Chaque semaine, un point rapide : trop facile, trop dur, une douleur ? Le programme s’ajuste.',
@@ -181,25 +185,25 @@ function planSummaryHtml(a) {
 
 // Remplaçants des exercices qui chargent une zone douloureuse, du meilleur au moins bon.
 const SUBS = {
-  dos: { squat: ['presse', 'legExt'], deadlift: ['hipThrust', 'pontFessier'], rdl: ['legCurl', 'pontFessier'], rowBarre: ['rowPoulie', 'tirageVert'],
+  dos: { squat: ['presse', 'legExt'], deadlift: ['pontFessier', 'hipThrust'], rdl: ['legCurl', 'pontFessier'], rowBarre: ['rowPoulie', 'tirageVert'],
     militaire: ['epaulesMach', 'elevLat'], epaulesHalt: ['epaulesMach', 'elevLat'], goblet: ['presse', 'legExt'], bulgare: ['legExt', 'presse'],
     roue: ['deadBug'], russianTwist: ['deadBug'], releveJambes: ['releveGenoux', 'deadBug'], crunch: ['deadBug'], crunchPoulie: ['deadBug'] },
-  genoux: { squat: ['hipThrust', 'pontFessier', 'legCurl'], goblet: ['pontFessier', 'hipThrust', 'legCurl'], fentes: ['pontFessier', 'legCurl'],
-    bulgare: ['hipThrust', 'pontFessier'], legExt: ['legCurl', 'pontFessier'], presse: ['hipThrust', 'legCurl', 'pontFessier'] },
+  genoux: { squat: ['pontFessier', 'hipThrust', 'legCurl'], goblet: ['pontFessier', 'hipThrust', 'legCurl'], fentes: ['pontFessier', 'legCurl'],
+    bulgare: ['pontFessier', 'hipThrust'], legExt: ['legCurl', 'pontFessier'], presse: ['pontFessier', 'legCurl', 'hipThrust'] },
   hanches: { squat: ['legExt', 'presse'], goblet: ['legExt', 'presse'], fentes: ['legExt', 'legCurl'], bulgare: ['legExt', 'legCurl'],
     deadlift: ['legCurl', 'rowPoulie'], rdl: ['legCurl', 'lombaires'], releveJambes: ['crunch', 'deadBug'], releveGenoux: ['crunch', 'deadBug'],
     russianTwist: ['deadBug'], roue: ['deadBug'] },
   poignets: { pompes: ['pecMachine', 'pecDeck'], bench: ['pecMachine', 'pecDeck'], dips: ['triceps'], curlBarre: ['curlMarteau', 'curl'],
     curl: ['curlMarteau'], extNuque: ['triceps'], roue: ['deadBug'], militaire: ['epaulesMach'], rowBarre: ['rowPoulie', 'tirageVert'],
     deadlift: ['hipThrust', 'legCurl'] },
-  epaules: { militaire: ['elevLat', 'facePull'], epaulesHalt: ['elevLat', 'facePull'], epaulesMach: ['elevLat', 'facePull'], dips: ['triceps'],
-    bench: ['pecMachine', 'pompes'], inclineHalt: ['pecMachine', 'pecDeck'], tractions: ['tirageVert', 'rowPoulie'], extNuque: ['triceps'],
+  epaules: { militaire: ['facePull', 'elevLat'], epaulesHalt: ['facePull', 'elevLat'], epaulesMach: ['facePull', 'elevLat'], dips: ['triceps'],
+    bench: ['pecMachine'], inclineHalt: ['pecMachine'], tractions: ['tirageVert', 'rowPoulie'], extNuque: ['triceps'],
     releveJambes: ['releveGenoux'] },
 };
 
 const MACHINE_HINT = {
   'Vélo': { warm: BIKE_EASY, easy: BIKE_EASY, cool: BIKE_EASY, hard: BIKE_HARD, steady: 'Résistance moyenne à forte : vous ne pouvez dire que quelques mots.' },
-  'Rameur': { warm: ROW_EASY, easy: ROW_EASY, cool: ROW_EASY, hard: ROW_HARD, steady: 'Allure régulière, 22–24 coups par minute.' },
+  'Rameur': { warm: ROW_EASY, easy: ROW_EASY, cool: ROW_EASY, hard: ROW_HARD, steady: 'Allure régulière, 22 à 24 coups de rame par minute.' },
   'Elliptique': { warm: 'Résistance faible, allure tranquille.', easy: 'Résistance faible, allure tranquille.', cool: 'Résistance faible, ralentissez doucement.',
     hard: 'Montez la résistance et accélérez : vous ne pouvez plus parler.', steady: ELLIP },
 };
@@ -230,13 +234,14 @@ function adaptForPain(items, pain, swaps) {
     const used = new Set([...items, ...out].filter((x) => x.type === 'force').map((x) => x.ex));
     const rep = cands.find((c) => !banned.has(c) && !used.has(c));
     swaps.push(rep ? `${EX[it.ex].name} → ${EX[rep].name}` : `${EX[it.ex].name} retiré`);
-    if (rep) out.push({ ...it, ex: rep });
+    // Le remplaçant se fait en douceur : 3 séries légères de 12 à 15, repos d'1 min.
+    if (rep) out.push({ ...it, ex: rep, sets: 3, reps: rep === 'deadBug' ? [8, 10] : [12, 15], rest: 60 });
   });
   return out;
 }
 
 // Étirements guidés en fin de séance (objectif « souplesse »), sur un tapis de sol, environ 6 minutes.
-const STRETCH = timed('Étirements', 'Tapis', [
+const STRETCH = timed('Étirements', 'Tapis de sol', [
   ['Avant de la cuisse · gauche', 30, 'cool', 'Debout, tenez-vous à un appui, attrapez le pied gauche derrière vous, genoux serrés, bassin droit.'],
   ['Avant de la cuisse · droite', 30, 'cool', 'Même chose avec le pied droit. Respirez lentement.'],
   ['Arrière de la cuisse · gauche', 40, 'cool', 'Assis, jambe gauche tendue : penchez-vous vers le pied en gardant le dos droit, sans forcer.'],
@@ -290,14 +295,14 @@ function planTemplates(p) {
   // Le dos passe d'abord : ses séances douces servent de base, les autres objectifs s'y ajoutent.
   let tpl = has(p, 'dos') ? BACK : isSplit(p) ? splitSessions(lvl) : PROGRAMS[lvl].sessions;
   const map = (fn) => { tpl = tpl.map((s) => ({ ...s, items: s.items.map(fn) })); };
-  const cardioEnd = (it) => it.type === 'timed' && !it.warm && it.machine !== 'Tapis'; // le gainage, sur tapis de sol, n'est pas du cardio
+  const cardioEnd = (it) => it.type === 'timed' && !it.warm && it.machine !== 'Tapis de sol'; // le gainage, sur tapis de sol, n'est pas du cardio
   // Prise de muscle seule : cardio de fin raccourci, l'énergie va à la musculation.
   if (has(p, 'muscle') && !has(p, 'dos') && !has(p, 'poids') && !has(p, 'souffle')) {
     map((it) => (cardioEnd(it) ? easyCardio(it.machine === 'Tapis de course' ? 'Vélo' : it.machine, 8) : it));
   }
   // Repos raccourcis : perte de poids (moins si on veut aussi du muscle, qui demande de vraies récupérations), raffermissement.
   const restK = has(p, 'poids') ? (has(p, 'muscle') ? 0.8 : 0.6) : has(p, 'tonus') ? 0.75 : 1;
-  if (restK < 1) map((it) => (it.type === 'force' ? { ...it, rest: Math.max(45, roundRest(it.rest * restK)) } : it));
+  if (restK < 1) map((it) => (it.type === 'force' ? { ...it, rest: Math.max(it.reps[1] <= 8 ? 120 : 45, roundRest(it.rest * restK)) } : it));
   // Raffermir sans prise de muscle : séries un peu plus longues.
   if (has(p, 'tonus') && !has(p, 'muscle')) map((it) => (it.type === 'force' && it.reps[1] < 15 && !CORE.has(it.ex) ? { ...it, reps: [it.reps[0] + 2, it.reps[1] + 3] } : it));
   // Plus de souffle (ou perte de poids avec le dos) : un cardio régulier de plus en fin de séance, sans choc.
@@ -310,13 +315,14 @@ function planTemplates(p) {
         : [...s.items, { ...easyCardio(['Elliptique', 'Vélo'][i % 2], add), extra: true }] };
     });
   }
+  // Avis médical demandé (cœur, tension, grossesse…) : pas de fractionné, allure régulière.
+  if (p.calm) map((it) => (cardioEnd(it) && it.phases.length > 1 ? easyCardio(it.machine === 'Tapis de course' ? 'Vélo' : it.machine, Math.round(blockSec(it) / 60)) : it));
   if (has(p, 'souple')) tpl = tpl.map((s) => ({ ...s, items: [...s.items, STRETCH] }));
   // Perte de poids : « Brûle-calories » (aussi « Brûle-calories doux » avec le dos).
   if (has(p, 'poids') && !has(p, 'muscle')) tpl = tpl.map((s) => ({ ...s, name: s.name.replace('Corps entier', 'Brûle-calories') }));
   return tpl;
 }
 
-const CORE = new Set(['crunch', 'releveGenoux', 'releveJambes', 'deadBug', 'roue', 'russianTwist', 'crunchPoulie']);
 const PLAN_CARDIO = ['k-tapis', 'k-rameur', 'k-velo', 'k-ellip'];
 const planLevel = (p) => (p.exp === 'regulier' ? 'intermediaire' : 'debutant');
 const planWeek = (n) => Math.floor(n / coach.plan.days);
@@ -340,7 +346,7 @@ function planSessionDef(key) {
   const swaps = [];
   // 4 séances par semaine (sauf prise de muscle) : la 4e est une séance de cardio.
   if (p.days === 4 && !isSplit(p) && slot === 3) {
-    const id = has(p, 'dos') || p.pain.includes('dos') ? 'k-ellip' : p.pain.includes('genoux') ? ['k-velo', 'k-ellip'][w % 2] : PLAN_CARDIO[w % 4];
+    const id = has(p, 'dos') || p.pain.includes('dos') || p.calm ? 'k-ellip' : p.pain.includes('genoux') ? ['k-velo', 'k-ellip'][w % 2] : PLAN_CARDIO[w % 4];
     const k = CARDIO.find((x) => x.id === id);
     const items = adaptForPain(k.items, p.pain, swaps);
     return { id: key, name: `Cardio · ${k.name}`, items, key, title: `${k.name} · Mon programme`, plan: true, cardio: true, sub, note: '', swaps };
@@ -351,13 +357,14 @@ function planSessionDef(key) {
   let items = adaptForPain(s.items, p.pain, swaps).map((it) => ({ ...it }));
   const force = () => items.filter((it) => it.type === 'force');
   // Phase de la semaine et ajustements du point hebdomadaire.
-  if (phase.id === 'learn' || phase.id === 'light') force().forEach((it) => { it.sets = Math.max(3, it.sets - 1); });
+  // 3 séries en temps normal ; 2 en apprentissage, en semaine légère ou après « trop dur » (conseil du coach, 09/12/2026).
+  if (phase.id === 'learn' || phase.id === 'light') force().forEach((it) => { it.sets = Math.max(2, it.sets - 1); it.kgK = phase.id === 'learn' ? 0.8 : 0.9; });
   if (phase.id === 'push' && has(p, 'muscle') && w >= p.weeks / 2) force().slice(0, 2).forEach((it) => { it.sets += 1; });
-  if (p.adjust < 0) force().forEach((it) => { it.sets = Math.max(3, it.sets + p.adjust); it.rest += 15; });
+  if (p.adjust < 0) force().forEach((it) => { it.sets = Math.max(2, it.sets + p.adjust); it.rest += 15; });
   if (p.adjust > 0 && phase.id !== 'learn') force().slice(0, 2).forEach((it) => { it.sets += 1; });
   // Durée de séance demandée : on retire d'abord les derniers exercices (les moins importants), 3 au minimum.
   // Les abdos restent : une séance « corps entier » doit vraiment faire tout le corps.
-  // Ordre : exercices de force jusqu'à 4, puis cardio de fin raccourci (allure régulière), puis force jusqu'à 3.
+  // Ordre : cardio de fin raccourci (allure régulière) puis force jusqu'à 4 (l'inverse si l'objectif est le poids ou le souffle), puis force jusqu'à 3.
   // Les étirements restent : c'est un objectif choisi.
   const over = () => estimate({ items }) - (p.minutes * 60 + 240);
   const cutForce = (min) => {
@@ -370,20 +377,19 @@ function planSessionDef(key) {
   const shrinkCardio = () => {
     for (let i = items.length - 1; i >= 0 && over() > 0; i--) {
       const it = items[i];
-      if (it.type !== 'timed' || it.warm || it.machine === 'Tapis') continue;
+      if (it.type !== 'timed' || it.warm || it.machine === 'Tapis de sol') continue;
       const cur = blockSec(it) / 60, want = Math.max(it.extra ? 5 : 8, Math.floor(cur - over() / 60));
       if (want < cur) items[i] = { ...easyCardio(it.machine === 'Tapis de course' ? 'Vélo' : it.machine, want), extra: it.extra };
     }
   };
-  cutForce(4);
-  shrinkCardio();
+  if (has(p, 'poids') || has(p, 'souffle')) { cutForce(4); shrinkCardio(); } else { shrinkCardio(); cutForce(4); }
   cutForce(3);
   // Deux cardios tranquilles qui se suivent : un seul bloc, sur la première machine.
   const calm = (it) => it?.type === 'timed' && !it.warm && it.phases.length === 1 && it.phases[0][2] === 'steady';
   for (let i = items.length - 1; i > 0; i--) {
     if (calm(items[i]) && calm(items[i - 1])) items.splice(i - 1, 2, easyCardio(items[i - 1].machine, (blockSec(items[i - 1]) + blockSec(items[i])) / 60));
   }
-  return { id: key, name: s.name, items, key, title: `${s.name} · Mon programme`, plan: true, sub, note: phase.note, swaps };
+  return { id: key, name: s.name, items, key, title: `${s.name} · Mon programme`, plan: true, sub, note: phase.note, swaps, learn: phase.id === 'learn' };
 }
 
 /* ================= Mon programme (écran Coaching) ================= */
@@ -398,7 +404,7 @@ function cleanPlan(p) {
   if (!goals.length) return null;
   return {
     goals, pain: (Array.isArray(p.pain) ? p.pain : []).filter((x) => Object.hasOwn(PAINS, x)),
-    exp: ['jamais', 'peu', 'regulier'].includes(p.exp) ? p.exp : 'jamais',
+    exp: ['jamais', 'peu', 'regulier'].includes(p.exp) ? p.exp : 'jamais', calm: p.calm === true,
     days: clamp(Math.round(+p.days) || 3, 2, 4), minutes: [45, 60, 75].includes(+p.minutes) ? +p.minutes : 60,
     weeks: [4, 8, 12].includes(+p.weeks) ? +p.weeks : 8, start: num(p.start, 0, 1e13),
     done: Math.round(num(p.done, 0, 200)), adjust: Math.round(num(p.adjust, -2, 1)),

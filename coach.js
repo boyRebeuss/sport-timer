@@ -5,10 +5,10 @@
 /* ================= Exercices ================= */
 // inc = progression proposée (kg) ; bw = poids du corps (la charge est un lest, 0 par défaut) ; side = par côté.
 const EX = {
-  presse:       { name: 'Presse à cuisses', what: 'Assis, pousser une plateforme avec les pieds : cuisses et fessiers.', equip: 'Machine', inc: 5, tip: 'Pliez les genoux pour descendre jusqu’à 90° aux genoux, poussez par les talons sans verrouiller les genoux en haut.' },
+  presse:       { name: 'Presse à cuisses', what: 'Installé dans le siège incliné, pousser un plateau avec les pieds : cuisses et fessiers.', equip: 'Machine', inc: 5, tip: 'Pliez les genoux pour descendre jusqu’à 90° aux genoux, pas plus bas que ce que permettent les fesses collées au siège. Poussez par les talons sans verrouiller les genoux en haut. La charge notée est celle des disques ajoutés, sans le chariot.' },
   pecMachine:   { name: 'Développé poitrine à la machine', what: 'Assis, pousser deux poignées devant soi : pectoraux (poitrine), épaules et triceps.', equip: 'Machine', inc: 5, tip: 'Dos collé au dossier, poignées à hauteur du milieu de la poitrine. Poussez en soufflant, revenez lentement sans laisser claquer les charges.' },
   tirageVert:   { name: 'Tirage vertical', what: 'Assis, tirer une barre suspendue vers le haut de la poitrine : dos (les grands muscles sous les bras) et biceps.', equip: 'Poulie haute, barre large', inc: 5, tip: 'Mains un peu plus larges que les épaules. Tirez la barre vers le haut de la poitrine, coudes vers le bas, sans balancer le buste.' },
-  legCurl:      { name: 'Leg curl', what: 'Plier les genoux contre un coussin : arrière des cuisses (ischio-jambiers).', equip: 'Machine (assis ou allongé)', inc: 5, tip: 'Genoux alignés avec l’axe de la machine. Ramenez les talons vers les fesses, remontez lentement.' },
+  legCurl:      { name: 'Leg curl', what: 'Plier les genoux contre un coussin : arrière des cuisses.', equip: 'Machine (assis ou allongé)', inc: 5, tip: 'Genoux alignés avec l’axe de la machine. Ramenez les talons vers les fesses, remontez lentement.' },
   elevLat:      { name: 'Élévations latérales', what: 'Monter les bras sur les côtés avec deux petits poids : côté des épaules.', equip: 'Haltères', inc: 1, tip: 'Bras presque tendus, montez les haltères sur les côtés jusqu’à hauteur d’épaules, sans hausser les épaules ni balancer.' },
   goblet:       { name: 'Squat goblet', what: 'S’accroupir puis se relever en tenant un poids contre la poitrine : cuisses et fessiers.', equip: 'Un haltère ou kettlebell', inc: 2, tip: 'Haltère tenu contre la poitrine. Descendez en poussant les fesses en arrière, dos droit, genoux dans l’axe des pieds.' },
   rowPoulie:    { name: 'Rowing assis à la poulie', what: 'Assis, tirer une poignée reliée à un câble vers le ventre : milieu du dos.', equip: 'Poulie basse, poignée serrée', inc: 5, tip: 'Buste droit, tirez la poignée vers le nombril en serrant les omoplates. Revenez sans arrondir le dos.' },
@@ -20,9 +20,9 @@ const EX = {
   pompes:       { name: 'Pompes', what: 'Allongé face au sol sur les mains, descendre puis pousser : pectoraux, épaules, triceps.', equip: 'Poids du corps', bw: true, inc: 0, tip: 'Mains sous les épaules, corps gainé en planche. Trop dur : posez les genoux. Trop facile : pieds surélevés.' },
   rowHaltere:   { name: 'Rowing un bras', what: 'Un genou sur un banc, tirer un haltère vers la hanche : dos. « Rowing » vient de l’aviron : on tire comme pour ramer.', equip: 'Haltère et banc', inc: 2, side: true, tip: 'Un genou et une main sur le banc, dos plat. Tirez l’haltère vers la hanche, coude près du corps.' },
   fentes:       { name: 'Fentes marchées', what: 'Faire un grand pas en avant et descendre le genou arrière vers le sol, en marchant : cuisses et fessiers.', equip: 'Haltères', inc: 2, side: true, tip: 'Grand pas en avant, le genou arrière frôle le sol, buste droit. Poussez sur le talon avant pour avancer.' },
-  crunch:       { name: 'Crunch', what: 'Allongé, enrouler le haut du dos vers les genoux : abdominaux (ventre).', equip: 'Tapis', bw: true, inc: 0, tip: 'Bas du dos au sol, enroulez le haut du dos en soufflant, sans tirer sur la nuque.' },
+  crunch:       { name: 'Crunch', what: 'Allongé, enrouler le haut du dos vers les genoux : abdominaux (ventre).', equip: 'Tapis de sol', bw: true, inc: 0, tip: 'Bas du dos au sol, enroulez le haut du dos en soufflant, sans tirer sur la nuque.' },
   squat:        { name: 'Squat à la barre', what: 'S’accroupir puis se relever avec une barre sur les épaules : cuisses et fessiers, le mouvement roi des jambes.', equip: 'Barre, cage à squat', inc: 5, tip: 'Barre sur le haut du dos, pieds largeur d’épaules. Descendez cuisses parallèles au sol, dos droit, genoux vers l’extérieur. Réglez les sécurités de la cage.' },
-  bench:        { name: 'Développé couché', what: 'Allongé sur un banc, descendre une barre sur la poitrine puis la pousser : pectoraux, épaules, triceps.', equip: 'Barre, banc', inc: 2.5, tip: 'Omoplates serrées, pieds au sol. Descendez la barre au bas de la poitrine, coudes à 45°, poussez en soufflant. Avec un partenaire ou des sécurités.' },
+  bench:        { name: 'Développé couché', what: 'Allongé sur un banc, descendre une barre sur la poitrine puis la pousser : pectoraux, épaules, triceps.', equip: 'Barre, banc', inc: 2.5, tip: 'Omoplates serrées, pieds au sol, pouces bien refermés autour de la barre. Descendez la barre au bas de la poitrine, coudes à 45°, poussez en soufflant. Avec un partenaire ou des sécurités.' },
   rowBarre:     { name: 'Rowing barre', what: 'Penché en avant, tirer une barre vers le ventre : épaisseur du dos.', equip: 'Barre', inc: 2.5, tip: 'Buste penché à 45°, dos plat. Tirez la barre vers le nombril, coudes le long du corps.' },
   epaulesHalt:  { name: 'Développé épaules haltères', what: 'Assis, pousser deux haltères au-dessus de la tête : épaules et triceps.', equip: 'Haltères, banc à dossier droit', inc: 2, tip: 'Assis, dos contre le dossier. Poussez les haltères au-dessus de la tête sans cambrer, redescendez à hauteur des oreilles.' },
   facePull:     { name: 'Face pull', what: 'Tirer une corde vers son visage en écartant les mains : arrière des épaules et haut du dos, bon pour la posture.', equip: 'Poulie haute, corde', inc: 2.5, tip: 'Tirez la corde vers le visage en écartant les mains, coudes hauts. Excellent pour la santé des épaules.' },
@@ -37,13 +37,13 @@ const EX = {
   crunchPoulie: { name: 'Crunch à la poulie', what: 'À genoux face à une poulie, enrouler le buste vers le sol en tirant une corde : abdominaux.', equip: 'Poulie haute, corde', inc: 2.5, tip: 'À genoux face à la poulie, corde derrière la tête. Enroulez le buste vers le sol en contractant les abdos, les hanches ne bougent pas.' },
   releveGenoux: { name: 'Relevés de genoux', what: 'Les bras en appui, monter les genoux vers la poitrine : bas du ventre.', equip: 'Chaise romaine (ou allongé au sol)', bw: true, inc: 0, tip: 'Dos collé au dossier, montez les genoux vers la poitrine en enroulant le bassin, redescendez lentement sans balancer.' },
   releveJambes: { name: 'Relevés de jambes suspendu', what: 'Suspendu à une barre, monter les jambes devant soi : abdominaux, surtout le bas du ventre.', equip: 'Barre fixe', bw: true, inc: 0, tip: 'Suspendu à la barre, montez les jambes (tendues ou genoux pliés) jusqu’à l’horizontale en enroulant le bassin. Sans élan.' },
-  deadBug:      { name: 'Dead bug', what: 'Allongé sur le dos, tendre un bras et la jambe opposée sans cambrer : gainage du ventre. Le nom veut dire « insecte sur le dos ».', equip: 'Tapis', bw: true, inc: 0, side: true, tip: 'Allongé sur le dos, bras vers le plafond, genoux à 90°. Tendez un bras et la jambe opposée sans décoller le bas du dos du sol.' },
+  deadBug:      { name: 'Dead bug', what: 'Allongé sur le dos, tendre un bras et la jambe opposée sans cambrer : gainage du ventre. Le nom veut dire « insecte sur le dos ».', equip: 'Tapis de sol', bw: true, inc: 0, side: true, tip: 'Allongé sur le dos, bras vers le plafond, genoux à 90°. Tendez un bras et la jambe opposée sans décoller le bas du dos du sol.' },
   roue:         { name: 'Roue abdominale', what: 'À genoux, faire rouler une petite roue loin devant soi puis revenir : abdominaux, très intense.', equip: 'Roue, tapis', bw: true, inc: 0, tip: 'À genoux, roulez vers l’avant le plus loin possible en gardant le dos plat et les abdos serrés, revenez en tirant avec le ventre.' },
   russianTwist: { name: 'Russian twist', what: 'Assis, buste penché en arrière, tourner les épaules d’un côté puis de l’autre : obliques (côtés du ventre).', equip: 'Disque ou haltère (facultatif)', bw: true, inc: 2.5, tip: 'Assis, buste incliné en arrière, pieds décollés si possible. Tournez les épaules d’un côté puis de l’autre (compter les deux côtés).' },
-  lombaires:    { name: 'Extensions lombaires', what: 'Sur un banc spécial, descendre le buste puis le remonter : bas du dos (lombaires).', equip: 'Banc à lombaires', bw: true, inc: 5, tip: 'Hanches calées sur le coussin, descendez dos plat puis remontez jusqu’à l’alignement du corps, sans cambrer au-delà.' },
+  lombaires:    { name: 'Extensions lombaires', what: 'Sur un banc spécial, descendre le buste puis le remonter : bas du dos (lombaires).', equip: 'Banc à lombaires', bw: true, inc: 5, tip: 'Hanches calées sur le coussin, descendez dos plat puis remontez jusqu’à l’alignement du corps, sans cambrer au-delà. Sans charge les premières semaines.' },
   pullover:     { name: 'Pull-over à la poulie', what: 'Debout, bras presque tendus, ramener une barre reliée à un câble vers les cuisses : dos (grands dorsaux).', equip: 'Poulie haute, barre droite', inc: 2.5, tip: 'Debout, bras presque tendus, buste penché. Ramenez la barre jusqu’aux cuisses en serrant les dorsaux, remontez lentement.' },
   pontFessier:  { name: 'Pont fessier', what: 'Allongé sur le dos, pieds au sol, monter le bassin : fessiers.', equip: 'Tapis (disque facultatif)', bw: true, inc: 5, tip: 'Allongé, pieds à plat près des fesses. Montez le bassin en serrant les fessiers, tenez 1 s en haut.' },
-  mollets:      { name: 'Mollets debout', what: 'Monter sur la pointe des pieds avec une charge : mollets.', equip: 'Machine à mollets (ou presse)', inc: 5, tip: 'Pointe des pieds sur la marche, talons dans le vide. Montez le plus haut possible, tenez 1 s, descendez en étirant.' },
+  mollets:      { name: 'Mollets debout', what: 'Monter sur la pointe des pieds avec une charge : mollets.', equip: 'Machine à mollets (ou presse)', inc: 5, tip: 'Pointe des pieds sur la marche, talons dans le vide. Montez le plus haut possible, tenez une seconde, descendez lentement en étirant.' },
   pecDeck:      { name: 'Pec deck (écarté machine)', what: 'Assis, rapprocher les bras devant soi comme pour faire un câlin : pectoraux.', equip: 'Machine', inc: 5, tip: 'Coudes légèrement fléchis à hauteur d’épaules. Rapprochez les bras devant vous en serrant les pectoraux, revenez lentement.' },
   ecartePoulie: { name: 'Écarté à la poulie', what: 'Debout entre deux câbles, rapprocher les mains devant soi : pectoraux.', equip: 'Deux poulies hautes', inc: 2.5, tip: 'Un pas en avant, buste légèrement penché. Rapprochez les poignées devant le bas de la poitrine, bras légèrement fléchis.' },
   oiseau:       { name: 'Oiseau (arrière d’épaules)', what: 'Penché en avant, écarter les bras sur les côtés comme des ailes : arrière des épaules.', equip: 'Haltères', inc: 1, tip: 'Buste penché presque à l’horizontale, dos plat. Écartez les haltères sur les côtés, coudes légèrement fléchis, sans hausser les épaules.' },
@@ -56,7 +56,7 @@ const EX = {
 /* ================= Bien se placer ================= */
 // Pour chaque exercice : [position de départ, erreur fréquente à éviter]. Le mouvement lui-même est dans EX[].tip.
 const GUIDE = {
-  presse:       ['Assis au fond du siège, bas du dos collé au dossier. Pieds à plat au milieu du plateau, écartés comme les épaules, pointes légèrement vers l’extérieur. Mains sur les poignées.', 'Décoller les fesses du siège en bas (le dos s’arrondit) ou verrouiller les genoux en haut.'],
+  presse:       ['Installé dans le siège incliné, dos et fesses collés au dossier. Pieds à plat au milieu du plateau, écartés comme les épaules, pointes légèrement vers l’extérieur. Mains sur les poignées : débloquez les sécurités sur les côtés pour commencer, remettez-les à la fin.', 'Décoller les fesses du siège en bas (le dos s’arrondit) ou verrouiller les genoux en haut.'],
   pecMachine:   ['Réglez le siège pour que les poignées arrivent au milieu de la poitrine. Dos et tête contre le dossier, pieds à plat au sol, épaules basses.', 'Décoller le dos du dossier pour pousser plus fort, ou laisser les épaules monter vers les oreilles.'],
   tirageVert:   ['Calez les cuisses sous les boudins. Mains sur la barre un peu plus larges que les épaules, bras tendus, buste droit à peine penché en arrière, poitrine sortie.', 'Tirer la barre derrière la nuque, ou se jeter en arrière pour la faire descendre.'],
   legCurl:      ['Réglez la machine pour que vos genoux soient en face de son axe de rotation (le point qui tourne). Le coussin repose juste au-dessus des talons. Tenez les poignées.', 'Décoller les hanches ou le bassin du siège pour aider le mouvement.'],
@@ -107,10 +107,13 @@ const GUIDE = {
 const photoSrc = (id, n) => `img/ex/${id}-${n}.jpg`;
 function photosHtml(id, small = false) {
   const name = EX[id]?.name || PHASE_PHOTO_NAME[id] || '';
-  return `<div class="ex-photos${small ? ' small' : ''}">${['Départ', 'Arrivée'].map((cap, n) => `
+  const caps = ONE_PHOTO.has(id) ? [null, 'La position'] : ['Départ', 'Arrivée'];
+  return `<div class="ex-photos${small ? ' small' : ''}${ONE_PHOTO.has(id) ? ' one' : ''}">${caps.map((cap, n) => cap && `
     <figure><img src="${photoSrc(id, n)}" alt="${esc(`${name} : position ${n ? 'd’arrivée' : 'de départ'}`)}" loading="lazy" decoding="async"
-      onerror="this.closest('.ex-photos').hidden=true"><figcaption>${cap}</figcaption></figure>`).join('')}</div>`;
+      onerror="this.closest('.ex-photos').hidden=true"><figcaption>${cap}</figcaption></figure>`).filter(Boolean).join('')}</div>`;
 }
+// Exercices dont seule la 2e photo est juste (sur la 1re, la personne se met encore en place).
+const ONE_PHOTO = new Set(['planche']);
 // Parties d'un bloc chronométré qui ont leur photo (gainage).
 const PHASE_PHOTO_NAME = { planche: 'Planche', gainageCote: 'Gainage sur le côté', mountain: 'Mountain climbers' };
 const phasePhoto = (name) => (/^Planche/.test(name) ? 'planche' : /^Gainage côté/.test(name) ? 'gainageCote' : /^Mountain/.test(name) ? 'mountain' : null);
@@ -141,7 +144,7 @@ const START = {
   legExt: [0.35, 'bas', 5], curl: [0.09, 'haut', 1], triceps: [0.2, 'haut', 2.5], rdl: [0.15, 'bas', 2],
   rowHaltere: [0.18, 'haut', 2], fentes: [0.08, 'bas', 2], squat: [0.75, 'bas', 5], bench: [0.6, 'haut', 2.5],
   rowBarre: [0.5, 'haut', 2.5], epaulesHalt: [0.14, 'haut', 2], facePull: [0.2, 'haut', 2.5], deadlift: [0.9, 'bas', 5],
-  inclineHalt: [0.2, 'haut', 2], bulgare: [0.1, 'bas', 2], hipThrust: [0.8, 'bas', 5], militaire: [0.4, 'haut', 2.5],
+  inclineHalt: [0.14, 'haut', 2], bulgare: [0.1, 'bas', 2], hipThrust: [0.5, 'bas', 5], militaire: [0.35, 'haut', 2.5],
   crunchPoulie: [0.3, 'haut', 2.5], pullover: [0.25, 'haut', 2.5], mollets: [0.6, 'bas', 5], pecDeck: [0.3, 'haut', 5],
   ecartePoulie: [0.1, 'haut', 2.5], oiseau: [0.05, 'haut', 1], shrugs: [0.2, 'haut', 2], curlMarteau: [0.1, 'haut', 1],
   extNuque: [0.12, 'haut', 2], curlBarre: [0.25, 'haut', 2.5],
@@ -152,12 +155,13 @@ function startKg(it) {
   const p = coach.profile, st = START[it.ex];
   if (!st) return null;
   const [ratio, zone, step] = st;
-  let kg = (p?.bw || (p?.sex === 'f' ? 60 : 72)) * ratio;
+  // Poids pris en compte plafonné : le surpoids n'est pas du muscle.
+  let kg = Math.min(p?.bw || (p?.sex === 'f' ? 60 : 72), p?.sex === 'f' ? 75 : 90) * ratio;
   if (p?.sex === 'f') kg *= zone === 'haut' ? 0.55 : 0.75;
   else if (!p?.sex) kg *= zone === 'haut' ? 0.75 : 0.85; // homme ou femme inconnu : entre les deux, côté léger
-  if (coach.level === 'intermediaire') kg *= 1.3;
+  if (coach.level === 'intermediaire') kg *= 1.15; // départ prudent : l'appli fait monter ensuite
   if (p?.age >= 65) kg *= 0.75; else if (p?.age >= 50) kg *= 0.85;
-  if (it.reps[1] <= 8) kg *= 1.15; else if (it.reps[0] >= 12) kg *= 0.85;
+  if (it.reps[0] >= 12) kg *= 0.85;
   return Math.max(step, Math.round(kg / step) * step);
 }
 
@@ -173,7 +177,13 @@ function setSec(it) {
   const s = it.reps[1] * tempo * (ex.side ? 2 : 1) + (ex.side ? 10 : 5);
   return clamp(Math.round(s / 5) * 5, 20, 120);
 }
-const PREP_SEC = 30; // pour s'installer sur la machine avant la 1re série (quand aucun repos ne la précède)
+const PREP_SEC = 60; // pour s'installer sur la machine avant la 1re série (quand aucun repos ne la précède)
+// Barres lourdes : séries de montée en charge avant la 1re série comptée.
+const RAMP = new Set(['squat', 'bench', 'deadlift', 'militaire', 'rowBarre', 'hipThrust']);
+// Abdos et gainage : gardés dans toutes les séances, repos courts.
+const CORE = new Set(['crunch', 'releveGenoux', 'releveJambes', 'deadBug', 'roue', 'russianTwist', 'crunchPoulie']);
+// Exercices au sol, sans réglage : moins de temps pour s'y mettre.
+const FLOOR = new Set([...CORE, 'pontFessier', 'pompes']);
 // Répétitions comptées quand on ne touche pas le nombre : le milieu de l'objectif, ou selon le ressenti.
 const autoReps = (it, feel) => (feel === 'easy' ? it.reps[1] : feel === 'hard' ? it.reps[0] : Math.round((it.reps[0] + it.reps[1]) / 2));
 
@@ -186,14 +196,14 @@ const COACH_COLOR = '#0ea5e9';
 const repeat = (n, ...phases) => Array.from({ length: n }, () => phases).flat();
 const timed = (name, machine, phases, extra = {}) => ({ type: 'timed', name, machine, phases, ...extra });
 const warmup = (machine, min, hint) => timed(`Échauffement · ${machine}`, machine, [['Échauffement', min * 60, 'warm', hint]], { warm: true });
-const plank = (n, sec) => timed('Gainage · planche', 'Tapis', [
+const plank = (n, sec) => timed('Gainage · planche', 'Tapis de sol', [
   ...repeat(n - 1, ['Planche', sec, 'hard', 'Sur les avant-bras, corps bien droit, fessiers et abdos serrés.'], ['Repos', 30, 'easy', 'Respirez.']),
   ['Planche', sec, 'hard', 'Sur les avant-bras, corps bien droit, fessiers et abdos serrés.'],
 ]);
 
-const ROW_EASY = 'Ramez souple, 18–20 coups par minute.';
-const ROW_HARD = 'Poussez fort avec les jambes, 26–28 coups par minute.';
-const BIKE_EASY = 'Résistance légère, 80–90 tours par minute.';
+const ROW_EASY = 'Ramez souple, 18 à 20 coups de rame par minute (affichés sur l’écran du rameur).';
+const ROW_HARD = 'Poussez fort avec les jambes, 26 à 28 coups de rame par minute.';
+const BIKE_EASY = 'Résistance légère, pédalez à un rythme facile (80 à 90 tours par minute, affichés sur l’écran).';
 const BIKE_HARD = 'Montez la résistance, pédalez vite : vous ne pouvez plus parler.';
 const ELLIP = 'Résistance moyenne, vous pouvez encore parler.';
 
@@ -203,7 +213,7 @@ const f = (ex, sets, min, max, rest) => ({ type: 'force', ex, sets, reps: [min, 
 
 const PROGRAMS = {
   debutant: {
-    name: 'Débutant', desc: 'Pour vous si vous débutez ou reprenez après une longue pause : machines guidées et mouvements simples, environ 50 min. Passez en Intermédiaire après 2 à 3 mois réguliers, quand les mouvements sont maîtrisés.',
+    name: 'Débutant', desc: 'Pour vous si vous débutez ou reprenez après une longue pause : machines guidées et mouvements simples, environ 1 h. Passez en Intermédiaire après 2 à 3 mois réguliers, quand les mouvements sont maîtrisés.',
     sessions: [
       { id: 'A', name: 'Corps entier A', items: [
         warmup('Vélo', 6, BIKE_EASY),
@@ -211,27 +221,27 @@ const PROGRAMS = {
         f('legCurl', 3, 12, 15, 60), f('elevLat', 3, 12, 15, 60), f('curl', 3, 10, 12, 60),
         plank(3, 30),
         timed('Cardio · rameur fractionné', 'Rameur', [['Facile', 120, 'warm', ROW_EASY],
-          ...repeat(5, ['Soutenu', 60, 'hard', ROW_HARD], ['Facile', 60, 'easy', ROW_EASY]), ['Retour au calme', 120, 'cool', ROW_EASY]]),
+          ...repeat(3, ['Soutenu', 60, 'hard', ROW_HARD], ['Facile', 60, 'easy', ROW_EASY]), ['Retour au calme', 120, 'cool', ROW_EASY]]),
       ] },
       { id: 'B', name: 'Corps entier B', items: [
         warmup('Rameur', 5, ROW_EASY),
         f('goblet', 3, 10, 12, 90), f('pecDeck', 3, 10, 12, 75), f('rowPoulie', 3, 10, 12, 90), f('epaulesMach', 3, 10, 12, 75),
         f('legCurl', 3, 12, 15, 60), f('triceps', 3, 10, 12, 60), f('releveGenoux', 3, 10, 12, 45),
         timed('Cardio · tapis, marche inclinée', 'Tapis de course', [['Marche', 120, 'warm', '5 km/h, inclinaison 2 %.'],
-          ...repeat(6, ['Côte', 60, 'hard', '6 km/h, inclinaison 8 à 10 %, sans tenir les barres.'], ['Plat', 60, 'easy', '5 km/h, inclinaison 2 %.']),
+          ...repeat(3, ['Côte', 60, 'hard', '6 km/h, inclinaison 8 à 10 %, sans tenir les barres.'], ['Plat', 60, 'easy', '5 km/h, inclinaison 2 %.']),
           ['Retour au calme', 120, 'cool', '4,5 km/h, à plat.']]),
       ] },
       { id: 'C', name: 'Corps entier C', items: [
         warmup('Elliptique', 6, ELLIP),
         f('rdl', 3, 10, 12, 90), f('pompes', 3, 8, 12, 90), f('rowHaltere', 3, 10, 12, 60),
-        f('fentes', 3, 10, 12, 90), f('elevLat', 3, 12, 15, 60), f('crunch', 3, 12, 15, 45),
-        timed('Cardio · vélo fractionné', 'Vélo', [['Facile', 180, 'warm', BIKE_EASY],
-          ...repeat(8, ['Rapide', 30, 'hard', BIKE_HARD], ['Facile', 60, 'easy', BIKE_EASY]), ['Retour au calme', 180, 'cool', BIKE_EASY]]),
+        f('fentes', 3, 8, 10, 90), f('elevLat', 3, 12, 15, 60), f('crunch', 3, 12, 15, 45),
+        timed('Cardio · vélo fractionné', 'Vélo', [['Facile', 120, 'warm', BIKE_EASY],
+          ...repeat(5, ['Rapide', 30, 'hard', BIKE_HARD], ['Facile', 60, 'easy', BIKE_EASY]), ['Retour au calme', 120, 'cool', BIKE_EASY]]),
       ] },
     ],
   },
   intermediaire: {
-    name: 'Intermédiaire', desc: 'Pour vous si vous vous entraînez régulièrement depuis plusieurs mois et maîtrisez le squat et le développé couché : barres et haltères, charges plus lourdes, environ 1 h 10.',
+    name: 'Intermédiaire', desc: 'Pour vous si vous vous entraînez régulièrement depuis plusieurs mois et maîtrisez le squat et le développé couché : barres et haltères, charges plus lourdes, environ 1 h 25.',
     sessions: [
       { id: 'A', name: 'Corps entier A', items: [
         warmup('Rameur', 6, 'Démarrez souple puis accélérez un peu chaque minute.'),
@@ -244,9 +254,10 @@ const PROGRAMS = {
         warmup('Vélo', 6, BIKE_EASY),
         f('deadlift', 4, 5, 6, 180), f('inclineHalt', 3, 8, 10, 120), f('tractions', 4, 6, 10, 120),
         f('bulgare', 3, 8, 10, 90), f('dips', 3, 8, 12, 90), f('elevLat', 3, 12, 15, 45), f('releveJambes', 3, 8, 12, 60),
-        timed('Cardio · tapis, sprints', 'Tapis de course', [['Footing', 180, 'warm', '7 à 8 km/h.'],
-          ...repeat(10, ['Sprint', 30, 'hard', '11 à 13 km/h, inclinaison 1 %.'], ['Marche', 60, 'easy', '5,5 km/h.']),
-          ['Retour au calme', 120, 'cool', 'Marche 5 km/h.']]),
+        // Vélo plutôt que course après le soulevé de terre : le bas du dos a déjà beaucoup travaillé.
+        timed('Cardio · vélo, sprints', 'Vélo', [['Facile', 180, 'warm', BIKE_EASY],
+          ...repeat(10, ['Sprint', 30, 'hard', BIKE_HARD], ['Facile', 60, 'easy', BIKE_EASY]),
+          ['Retour au calme', 120, 'cool', BIKE_EASY]]),
       ] },
       { id: 'C', name: 'Corps entier C', items: [
         warmup('Elliptique', 6, ELLIP),
@@ -262,7 +273,7 @@ const PROGRAMS = {
 };
 
 // Séances ciblées sur une partie du corps (en plus du corps entier ou un autre jour), une version par niveau.
-const coreCircuit = (rounds, sec) => timed('Circuit gainage', 'Tapis', repeat(rounds,
+const coreCircuit = (rounds, sec) => timed('Circuit gainage', 'Tapis de sol', repeat(rounds,
   ['Planche', sec, 'hard', 'Sur les avant-bras, corps bien droit, fessiers et abdos serrés.'], ['Repos', 15, 'easy', 'Respirez.'],
   ['Gainage côté gauche', Math.round(sec * 2 / 3), 'hard', 'Sur l’avant-bras gauche, bassin haut, corps aligné.'], ['Repos', 10, 'easy', 'Changez de côté.'],
   ['Gainage côté droit', Math.round(sec * 2 / 3), 'hard', 'Sur l’avant-bras droit, bassin haut, corps aligné.'], ['Repos', 10, 'easy', 'Préparez-vous.'],
@@ -359,8 +370,10 @@ function findSessionDef(id) {
 
 // Repos : court entre deux séries du même exercice, plus long avant un nouvel exercice (changer de machine,
 // régler la charge, regarder la photo). it.rest est le repos de référence du programme.
-const setRest = (it) => Math.max(30, Math.round((it.rest * 0.7) / 15) * 15);
-const exRest = (it) => clamp(it.rest + 60, 120, 210);
+// Séries lourdes (8 répétitions ou moins) : le repos de référence entier, 2 min au moins (le dos et les articulations en ont besoin).
+const heavy = (it) => it.reps[1] <= 8 && !EX[it.ex].bw;
+const setRest = (it) => (heavy(it) ? Math.max(120, it.rest) : Math.max(CORE.has(it.ex) ? 30 : 45, Math.round((it.rest * 0.7) / 15) * 15));
+const exRest = (it) => (FLOOR.has(it.ex) ? 90 : clamp(it.rest + 60, 120, 210));
 // Repos après l'étape i : entre deux séries, ou avant l'exercice suivant.
 function restAfter(i) {
   const st = cr.steps[i], nx = cr.steps[i + 1];
@@ -376,7 +389,7 @@ function estimate(def) {
 
 function lastOf(exId) { return coach.log[exId]?.at(-1) || null; }
 
-function advice(it) {
+function baseAdvice(it) {
   const ex = EX[it.ex], [min, max] = it.reps;
   let last = lastOf(it.ex);
   if (last && !ex.bw && !Math.max(...last.sets.map((s) => s.kg))) last = null; // charge jamais notée : on repart du conseil de départ
@@ -385,7 +398,7 @@ function advice(it) {
     return ex.bw
       ? { kg: 0, text: 'Première fois : au poids du corps.' }
       : kg
-        ? { kg, start: true, text: `Trop lourd ? Baissez avec −. Trop léger ? Montez avec +.${coach.profile.bw ? '' : ' Charge de départ moyenne : indiquez votre poids dans « Mon profil » pour l’adapter.'}` }
+        ? { kg, start: true, text: `Première fois : faites d’abord 8 répétitions très légères pour essayer, puis réglez la charge. Trop lourd ? Baissez avec −. Trop léger ? Montez avec +.${coach.profile.bw ? '' : ' Charge de départ moyenne : indiquez votre poids dans « Mon profil » pour l’adapter.'}` }
         : { kg: null, text: 'Première fois : choisissez une charge avec laquelle les 2 dernières répétitions sont dures mais propres.' };
   }
   const kg = Math.max(...last.sets.map((s) => s.kg));
@@ -398,6 +411,16 @@ function advice(it) {
   }
   if (failed && kg > 0) return { kg: Math.max(0, kg - ex.inc), text: `Plusieurs séries sous ${min} répétitions : redescendez à ${fkg(Math.max(0, kg - ex.inc))} et reconstruisez.` };
   return { kg, text: `Charge conseillée : ${ex.bw && !kg ? 'le poids du corps' : fkg(kg)}, comme la dernière fois. Visez ${max} répétitions à chaque série.` };
+}
+
+// Semaine d'apprentissage ou semaine légère de « Mon programme » (it.kgK) : charge conseillée allégée.
+function advice(it) {
+  const a = baseAdvice(it), ex = EX[it.ex];
+  if (it.kgK && a.kg && !ex.bw) {
+    const step = kgStep(it.ex), kg = Math.max(step, Math.round((a.kg * it.kgK) / step) * step);
+    if (kg < a.kg) return { ...a, kg, up: false, text: `${it.kgK <= 0.8 ? 'Semaine d’apprentissage' : 'Semaine légère'} : charge allégée à ${fkg(kg)}${ex.side ? ' par haltère' : ''}. Soignez le geste.` };
+  }
+  return a;
 }
 
 function lastText(exId) {
@@ -526,7 +549,7 @@ function openCoachDetail(key) {
   coachViewing = key;
   $('#coach-detail-title').textContent = def.cardio ? 'Cardio' : def.name;
   const sub = def.plan ? def.sub : def.cardio ? def.name : def.target ? PROGRAMS[def.level].name : PROGRAMS[key.split('-')[0]].name;
-  let html = `<p class="muted desc">${esc(sub)} · environ ${fmtTotal(Math.round(estimate(def) / 60) * 60)}</p>`;
+  let html = `<p class="muted desc">${esc(sub)} · environ ${fmtTotal(Math.round(estimate(def) / 300) * 300)}</p>`;
   if (def.note) html += `<p class="note plan-note">${esc(def.note)}</p>`;
   if (def.swaps?.length) html += `<p class="note plan-note">Adapté à vos douleurs : ${esc(def.swaps.join(' · '))}.</p>`;
   html += '<div class="list">';
@@ -658,6 +681,14 @@ function restoreRun() {
 }
 
 const crItem = () => cr.def.items[cr.steps[cr.i].item];
+// Chrono de série en marche : s'installer (prep) ou série (go). Pas en « wait » (on attend « C'est parti ») ni « fix ».
+const setTimed = () => cr.sp === 'prep' || cr.sp === 'go';
+// 1re série d'un exercice jamais fait, d'une barre lourde (montée en charge) ou en semaine d'apprentissage :
+// le chrono ne part pas tout seul, on prend le temps de régler la machine et de lire « Bien se placer ».
+function manualStart(i) {
+  const st = cr.steps[i], it = cr.def.items[st.item];
+  return it.type === 'force' && st.set === 1 && !cr.done[st.item].length && (!lastOf(it.ex) || RAMP.has(it.ex) || !!cr.def.learn);
+}
 const exCount = () => cr.def.items.length;
 
 // fromRest : la série suit un repos (on est déjà prêt, son chrono part tout de suite) ; sinon 30 s pour s'installer.
@@ -672,18 +703,19 @@ function enterStep(i, announce = true, fromRest = false, at) {
       cr.input = { kg: prev ? prev.kg : advice(it).kg ?? 0, reps: null };
     }
     cr.input.reps = null;
-    if (announce) speak(fromRest ? (st.set > 1 ? `Série ${st.set}, c’est parti` : `${ex.name}, c’est parti`) : `${ex.name}. Installez-vous`);
-    setView('set', at, fromRest ? 'go' : 'prep');
+    const manual = manualStart(i);
+    if (announce) speak(manual ? `${ex.name}. Touchez C’est parti quand vous êtes prêt` : fromRest ? (st.set > 1 ? `Série ${st.set}, c’est parti` : `${ex.name}, c’est parti`) : `${ex.name}. Installez-vous`);
+    setView('set', at, manual ? 'wait' : fromRest ? 'go' : 'prep');
   } else {
     setView('ready');
     if (announce) speak(it.name.replace('·', ','));
   }
 }
 
-// Peut-on reporter l'exercice en cours ? Seulement s'il reste un autre exercice de force après lui.
-function deferTarget() {
-  const item = cr.steps[cr.i].item;
-  let j = cr.i;
+// Peut-on reporter l'exercice de l'étape « from » ? Seulement s'il reste un autre exercice de force après lui.
+function deferTarget(from = cr.i) {
+  const item = cr.steps[from].item;
+  let j = from;
   while (j < cr.steps.length && cr.steps[j].item === item) j++;
   const others = cr.steps.slice(j);
   let k = others.length;
@@ -713,10 +745,10 @@ function setView(v, at, sp = 'go') {
     $('#cs-what').textContent = ex.what || '';
     $('#cs-what').hidden = !first; // expliqué à la 1re série, ensuite dans « Bien se placer et le geste »
     $('#cs-guide').innerHTML = guideHtml(it.ex);
-    $('#cs-target').textContent = `Objectif : ${repsText(it)} répétitions${ex.side ? ' par côté' : ''}`;
+    $('#cs-target').textContent = `Objectif : ${repsText(it)} répétitions${ex.side ? ' par côté' : ''}${it.ex === 'pompes' ? ' (sur les genoux si besoin)' : ''}`;
     $('#cs-last').textContent = last;
     $('#cs-last').hidden = !last || !first;
-    $('#cs-advice').textContent = first ? a.text : '';
+    $('#cs-advice').textContent = first ? a.text + (RAMP.has(it.ex) && a.kg ? ` Avant la 1re série : 2 séries légères non comptées (${fkg(Math.round(a.kg / 2 / 2.5) * 2.5)} × 8, puis ${fkg(Math.round((a.kg * 0.75) / 2.5) * 2.5)} × 4).` : '') : '';
     $('#cs-advice').hidden = !first;
     $('#cs-advice').classList.toggle('up', !!a.up);
     $('#cs-kg-label').innerHTML = ex.bw ? 'Poids ajouté <small>0 = sans poids</small>' : `Charge conseillée${ex.side ? ' <small>par haltère</small>' : ''}`;
@@ -728,7 +760,8 @@ function setView(v, at, sp = 'go') {
     $('#ca-later').hidden = deferTarget().k === 0 || sp === 'fix';
     $('#ca-skip-set').hidden = sp === 'fix';
     $('#ca-skip-set').textContent = 'Exercice suivant';
-    if (first) $('#cs-tipbox').open = false;
+    $('#cs-tipbox').open = first && !lastOf(it.ex) && !!cr.def.learn; // 1re fois en apprentissage : la fiche est ouverte
+    window.scrollTo(0, 0);
     startSetClock(sp, at);
   } else if (v === 'rest') {
     cr.t0 = at ?? clock(); cr.dur = restAfter(cr.i); cr.cues.clear();
@@ -741,8 +774,11 @@ function setView(v, at, sp = 'go') {
     $('#ct-label').textContent = 'Repos';
     $('#ct-hint').innerHTML = nEx && !same ? `<span class="ct-up">Exercice suivant</span><span class="ct-up-name">${esc(nEx.name)}</span>`
       + `${esc(nEx.what || '')}<span class="ct-up-equip">Matériel : ${esc(nEx.equip)}</span>` : '';
-    $('#ct-photo').innerHTML = nEx && !same ? photosHtml(nIt.ex) : '';
+    $('#ct-photo').innerHTML = nEx && !same ? photosHtml(nIt.ex, true) : '';
     $('#ca-next-ex').hidden = !same;
+    $('#ca-later-rest').hidden = same || !nEx || deferTarget(cr.i + 1).k === 0;
+    $('#ct-feel-msg').textContent = 'Dure mais propre ? C’est normal sur la dernière série.';
+    window.scrollTo(0, 0);
     $('#ca-next-ex').textContent = 'Exercice suivant';
     if (!same && nIt.type === 'force') {
       const prev = cr.done[nx.item].at(-1);
@@ -756,6 +792,8 @@ function setView(v, at, sp = 'go') {
     fixText();
     $('#ca-skip').textContent = 'Passer le repos';
     restNext();
+    // Avant un nouvel exercice, « Ensuite » est remplacé par la charge à préparer, sous le nom (visible sans défiler).
+    if (nEx && !same) $('#ct-hint').insertAdjacentHTML('beforeend', `<span class="ct-up-load">À préparer : ${nEx.bw ? (cr.input.kg ? `${fkg(cr.input.kg)} ajoutés` : 'poids du corps') : cr.input.kg ? fkg(cr.input.kg) + (nEx.side ? ' par haltère' : '') : 'charge à choisir'} · ${nIt.sets} séries de ${repsText(nIt)}${nEx.side ? ' par côté' : ''}</span>`);
     chainTrack();
   } else if (v === 'ready') {
     el.style.setProperty('--phase', KIND_COLOR[it.phases[0][2]]);
@@ -769,6 +807,8 @@ function setView(v, at, sp = 'go') {
   } else if (v === 'timer') {
     cr.blockStart = at ?? clock();
     $('#ca-next-ex').hidden = true;
+    $('#ca-later-rest').hidden = true;
+    window.scrollTo(0, 0);
     enterPhase(0, cr.blockStart, at == null);
     blockTrack();
   }
@@ -782,15 +822,16 @@ function startSetClock(sp, at) {
   cr.sp = sp;
   cr.t0 = at ?? clock(); cr.cues.clear();
   cr.dur = sp === 'prep' ? PREP_SEC : sp === 'go' ? setSec(it) : 0;
+  if (sp === 'wait') cr.pausedAt = null;
   const el = $('#coach-run');
   el.dataset.sp = sp;
   $('#cs-clock-hint').textContent = sp === 'prep'
     ? 'La série démarre toute seule à la fin du temps.'
     : `Au bout du temps, la série est notée et le repos démarre. Fini avant ? Touchez « Série faite ».`;
-  $('#cs-done-btn').textContent = sp === 'prep' ? 'C’est parti' : sp === 'fix' ? 'Enregistrer la correction' : 'Série faite';
+  $('#cs-done-btn').textContent = sp === 'prep' || sp === 'wait' ? 'C’est parti' : sp === 'fix' ? 'Enregistrer la correction' : 'Série faite';
   $('#cs-reps-label').innerHTML = sp === 'fix' ? 'Répétitions faites'
     : `Répétitions faites <small>facultatif : sans réponse, l’appli compte ${autoReps(it)}</small>`;
-  if (sp !== 'fix') chainTrack();
+  if (setTimed()) chainTrack();
 }
 
 // La série démarre (fin du temps d'installation ou « C’est parti »).
@@ -852,13 +893,13 @@ function coachTick() {
   // Rattrape tout ce qui s'est passé si l'appli a été quittée (série, repos, série…), sans annoncer le passé.
   for (let n = 0; n < 200 && cr && !cr.pausedAt; n++) if (!tickDue(now)) break;
   if (!cr || cr.pausedAt) return;
-  if (cr.view === 'rest' || cr.view === 'timer' || (cr.view === 'set' && cr.sp !== 'fix')) countdownCues(crElapsed(now));
+  if (cr.view === 'rest' || cr.view === 'timer' || (cr.view === 'set' && setTimed())) countdownCues(crElapsed(now));
   drawCoach();
 }
 
 // Fin du temps en cours ? On passe à la suite, à l'heure exacte où elle a commencé.
 function tickDue(now) {
-  const timed = cr.view === 'rest' || cr.view === 'timer' || (cr.view === 'set' && cr.sp !== 'fix');
+  const timed = cr.view === 'rest' || cr.view === 'timer' || (cr.view === 'set' && setTimed());
   if (!timed || crElapsed(now) < cr.dur) return false;
   const at = cr.t0 + cr.dur * 1000, live = now - at < 1500;
   if (cr.view === 'rest') endRest(live, at);
@@ -887,6 +928,14 @@ function drawCoach() {
   $('#coach-run').classList.toggle('paused', !!cr.pausedAt);
   if (cr.view === 'set') {
     if (cr.sp === 'fix') return;
+    if (cr.sp === 'wait') {
+      $('#cs-time').textContent = fmt(setSec(crItem()));
+      $('#cs-fill').style.width = '100%';
+      $('#cs-clock-label').textContent = 'Prêt ?';
+      $('#cs-clock-hint').textContent = 'Réglez la machine et la charge, regardez « Bien se placer », puis touchez « C’est parti » : le chrono de la série démarre à ce moment-là.';
+      document.title = `${$('#cs-name').textContent} · Sport Timer`;
+      return;
+    }
     const el = Math.min(crElapsed(), cr.dur), text = fmt(Math.ceil(cr.dur - el));
     $('#cs-time').textContent = text;
     $('#cs-fill').style.width = (1 - clamp(el / cr.dur, 0, 1)) * 100 + '%';
@@ -941,6 +990,7 @@ function playTrack(segs, offset, fanfare = true) {
 // Ce qui s'enchaîne sans toucher l'écran (installation, série, repos, série…) jusqu'au prochain bloc ou à la fin :
 // une seule piste, pour que les bips continuent téléphone en poche.
 function chainSegs() {
+  if (cr.view === 'set' && !setTimed()) return { segs: [], end: false };
   const segs = [{ kind: cr.view === 'set' && cr.sp === 'go' ? 'work' : 'rest', dur: cr.dur }];
   const itemAt = (i) => cr.def.items[cr.steps[i].item];
   let i = cr.i, view = cr.view, sp = cr.sp, end = false;
@@ -952,7 +1002,7 @@ function chainSegs() {
       if (itemAt(i + 1).type !== 'force') break;
       view = 'rest'; segs.push({ kind: 'rest', dur: restAfter(i) }); continue;
     }
-    if (view === 'rest') { i++; view = 'set'; sp = 'go'; segs.push({ kind: 'work', dur: setSec(itemAt(i)) }); continue; }
+    if (view === 'rest') { if (manualStart(i + 1)) break; i++; view = 'set'; sp = 'go'; segs.push({ kind: 'work', dur: setSec(itemAt(i)) }); continue; }
     break;
   }
   return { segs, end };
@@ -961,7 +1011,7 @@ function chainSegs() {
 function chainTrack() {
   stopTrack();
   const { segs, end } = chainSegs();
-  playTrack(segs, crElapsed(), end);
+  if (segs.length) playTrack(segs, crElapsed(), end);
 }
 
 function blockTrack() {
@@ -988,10 +1038,13 @@ function feel(v) {
   if (cr.autoReps) { last.reps = autoReps(it, v); fixText(); }
   const nx = cr.steps[cr.i + 1];
   if (nx?.item === st.item && !EX[it.ex].bw) {
+    // Un cran à la fois ; deux seulement si les répétitions notées dépassent nettement l'objectif.
     let kg = last.kg;
-    if (v === 'easy') kg += last.reps >= max ? 2 * step : step;
-    if (v === 'hard') kg -= last.reps < min ? 2 * step : step;
+    if (v === 'easy') kg += !cr.autoReps && last.reps > max ? 2 * step : step;
+    if (v === 'hard') kg -= !cr.autoReps && last.reps < min ? 2 * step : step;
     cr.input.kg = Math.max(0, Math.round(kg * 10) / 10);
+    $('#ct-feel-msg').textContent = cr.input.kg > last.kg ? `Série suivante un peu plus lourde : ${fkg(cr.input.kg)}.`
+      : cr.input.kg < last.kg ? `Série suivante un peu plus légère : ${fkg(cr.input.kg)}.` : 'On garde la même charge.';
   }
   cr.feel = v;
   $('#ct-feel').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.feel === v));
@@ -1057,7 +1110,7 @@ function endBlock(announce = true) {
   enterStep(cr.i + 1, announce);
 }
 
-const clockRuns = () => cr && (cr.view === 'rest' || cr.view === 'timer' || (cr.view === 'set' && cr.sp !== 'fix'));
+const clockRuns = () => cr && (cr.view === 'rest' || cr.view === 'timer' || (cr.view === 'set' && setTimed()));
 
 function pauseCoach() {
   if (!clockRuns() || cr.pausedAt) return;
@@ -1077,14 +1130,20 @@ function resumeCoach() {
 }
 
 // « Plus tard » : l'exercice (ses séries restantes) passe après les autres exercices, avant le cardio de fin.
+// Pendant le repos avant un nouvel exercice, c'est cet exercice-là (l'étape suivante) qui est reporté.
 function deferExercise() {
-  const { j, others, k } = deferTarget();
+  const from = cr.view === 'rest' ? cr.i + 1 : cr.i;
+  const { j, others, k } = deferTarget(from);
   if (!k) return;
-  const moved = cr.steps.slice(cr.i, j);
-  cr.steps = [...cr.steps.slice(0, cr.i), ...others.slice(0, k), ...moved, ...others.slice(k)];
+  const moved = cr.steps.slice(from, j);
+  cr.steps = [...cr.steps.slice(0, from), ...others.slice(0, k), ...moved, ...others.slice(k)];
   cr.preset = false;
   speak('Exercice reporté');
-  enterStep(cr.i);
+  if (cr.view !== 'rest') return enterStep(cr.i);
+  if (cr.pausedAt) resumeCoach();
+  const fixHidden = $('#ct-fix').hidden, feelHidden = $('#ct-feel').hidden;
+  setView('rest', cr.t0);
+  $('#ct-fix').hidden = fixHidden; $('#ct-feel').hidden = feelHidden;
 }
 
 function skipExercise() {
@@ -1095,8 +1154,8 @@ function skipExercise() {
   if (cr.view === 'timer') cr.done[item] += Math.min(crElapsed(), cr.dur) + crItem().phases.slice(0, cr.phase).reduce((a, p) => a + p[1], 0);
   stopTrack();
   if (j >= cr.steps.length) return finishCoach(false);
-  // Pendant le repos entre deux séries : on passe au repos avant l'exercice suivant (sa photo, le temps de s'installer).
-  if (cr.view === 'rest' && cr.def.items[cr.steps[j].item].type === 'force') {
+  // On passe au repos avant l'exercice suivant (sa photo, le temps de changer de machine).
+  if ((cr.view === 'rest' || cr.view === 'set') && cr.def.items[cr.steps[j].item].type === 'force') {
     cr.i = j - 1;
     cr.pausedAt = null;
     setView('rest');
@@ -1210,7 +1269,7 @@ Object.assign(actions, {
   'coach-set-done'() {
     if (cr?.view !== 'set') return;
     if (cr.pausedAt) resumeCoach();
-    if (cr.sp === 'prep') goSet(clock()); else setDone();
+    if (cr.sp === 'prep' || cr.sp === 'wait') goSet(clock()); else setDone();
   },
   'coach-reps'(el) {
     if (cr?.view !== 'set') return;
@@ -1252,10 +1311,10 @@ Object.assign(actions, {
     }
   },
   'coach-fix'() { if (cr?.view === 'rest') fixSet(); },
-  'coach-later'() { if (cr?.view === 'set') deferExercise(); },
+  'coach-later'() { if (cr?.view === 'set' || cr?.view === 'rest') deferExercise(); },
   'coach-skip-ex'(el) {
     if (!cr) return;
-    if (!confirmed(el, 'Appuyez encore pour passer')) return;
+    if (!confirmed(el, cr.view === 'ready' ? 'Appuyez encore pour passer' : 'Appuyez encore : séries restantes passées')) return;
     el.textContent = cr.view === 'ready' ? 'Passer ce bloc' : 'Exercice suivant';
     skipExercise();
   },
