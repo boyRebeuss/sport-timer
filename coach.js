@@ -677,10 +677,14 @@ function restoreRun() {
     done, input: { kg: num(r.input?.kg, 0, 1000), reps: null },
     start: num(r.start, 0, Date.now()) || Date.now(), pausedTotal: num(r.pausedTotal, 0, 864e5),
   });
-  // Appli fermée plus de 15 min : ce temps-là ne compte pas comme du temps d'entraînement.
-  const gap = Date.now() - num(r.saved, 0, Date.now());
-  if (gap > 15 * 60e3) cr.pausedTotal += gap;
   const step = Math.floor(num(r.step, 0, cr.steps.length));
+  // Appli fermée plus de 15 min après la fin prévue du repos ou du bloc en cours : ce temps-là ne compte pas
+  // comme du temps d'entraînement (un long cardio fait appli fermée, lui, compte).
+  const saved = num(r.saved, 0, Date.now()), stepIt = cr.def.items[cr.steps[step]?.item];
+  const endAt = Math.max(saved, r.rest ? num(r.rest.at, 0, Date.now()) + num(r.rest.dur, 0, 3600) * 1000
+    : r.block && stepIt?.type === 'timed' ? num(r.block.start, 0, Date.now()) + blockSec(stepIt) * 1000 : saved);
+  const idle = Date.now() - endAt;
+  if (idle > 15 * 60e3) cr.pausedTotal += idle;
   if (step >= cr.steps.length) return finishCoach(true);
   const now = Date.now();
   if (r.rest && step > 0 && num(r.rest.at, 0, now) + num(r.rest.dur, 0, 3600) * 1000 > now) {
