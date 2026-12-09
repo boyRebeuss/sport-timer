@@ -318,8 +318,8 @@ function planTemplates(p) {
   // Avis médical demandé (cœur, tension, grossesse…) : pas de fractionné, allure régulière.
   if (p.calm) map((it) => (cardioEnd(it) && it.phases.length > 1 ? easyCardio(it.machine === 'Tapis de course' ? 'Vélo' : it.machine, Math.round(blockSec(it) / 60)) : it));
   if (has(p, 'souple')) tpl = tpl.map((s) => ({ ...s, items: [...s.items, STRETCH] }));
-  // Perte de poids : « Brûle-calories » (aussi « Brûle-calories doux » avec le dos).
-  if (has(p, 'poids') && !has(p, 'muscle')) tpl = tpl.map((s) => ({ ...s, name: s.name.replace('Corps entier', 'Brûle-calories') }));
+  // Séances corps entier : « Séance 1, 2, 3 » (demande du propriétaire, 09/12/2026) ; le haut / bas garde son nom.
+  tpl = tpl.map((s, i) => (/^Corps entier/.test(s.name) ? { ...s, name: `Séance ${i + 1}` } : s));
   return tpl;
 }
 
@@ -389,6 +389,7 @@ function planSessionDef(key) {
   for (let i = items.length - 1; i > 0; i--) {
     if (calm(items[i]) && calm(items[i - 1])) items.splice(i - 1, 2, easyCardio(items[i - 1].machine, (blockSec(items[i - 1]) + blockSec(items[i])) / 60));
   }
+  items = groupMat(items);
   return { id: key, name: s.name, items, key, title: `${s.name} · Mon programme`, plan: true, sub, note: phase.note, swaps, learn: phase.id === 'learn' };
 }
 

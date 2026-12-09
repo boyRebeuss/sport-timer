@@ -184,6 +184,15 @@ const RAMP = new Set(['squat', 'bench', 'deadlift', 'militaire', 'rowBarre', 'hi
 const CORE = new Set(['crunch', 'releveGenoux', 'releveJambes', 'deadBug', 'roue', 'russianTwist', 'crunchPoulie']);
 // Exercices au sol, sans réglage : moins de temps pour s'y mettre.
 const FLOOR = new Set([...CORE, 'pontFessier', 'pompes']);
+// Exercices faits sur un tapis, souvent dans une autre salle : regroupés en fin de séance (demande du propriétaire, 09/12/2026).
+const MAT = new Set(['crunch', 'deadBug', 'roue', 'russianTwist', 'pontFessier', 'pompes']);
+const onMat = (it) => (it.type === 'force' ? MAT.has(it.ex) : it.machine === 'Tapis de sol');
+// Tout ce qui se fait sur tapis passe en dernier, dans le même ordre, étirements à la toute fin : un seul aller-retour.
+function groupMat(items) {
+  const mat = items.filter(onMat);
+  if (!mat.length) return items;
+  return [...items.filter((it) => !onMat(it)), ...mat.filter((it) => !it.stretch), ...mat.filter((it) => it.stretch)];
+}
 // Répétitions comptées quand on ne touche pas le nombre : le milieu de l'objectif, ou selon le ressenti.
 const autoReps = (it, feel) => (feel === 'easy' ? it.reps[1] : feel === 'hard' ? it.reps[0] : Math.round((it.reps[0] + it.reps[1]) / 2));
 
@@ -359,11 +368,11 @@ function findSessionDef(id) {
   if (/^p-\d+$/.test(id)) return typeof planSessionDef === 'function' ? planSessionDef(id) : null; // Mon programme (plan.js)
   for (const [lvl, p] of Object.entries(PROGRAMS)) {
     const s = p.sessions.find((x) => `${lvl}-${x.id}` === id);
-    if (s) return { ...s, key: id, title: `${s.name} · ${p.name}` };
+    if (s) return { ...s, items: groupMat(s.items), key: id, title: `${s.name} · ${p.name}` };
   }
   const t = /^c-(\w+)-(debutant|intermediaire)$/.exec(id);
   const tg = t && TARGETS.find((x) => x.id === t[1]);
-  if (tg) return { id, name: tg.name, items: tg.levels[t[2]], key: id, title: `${tg.name} · ${PROGRAMS[t[2]].name}`, target: true, level: t[2] };
+  if (tg) return { id, name: tg.name, items: groupMat(tg.levels[t[2]]), key: id, title: `${tg.name} · ${PROGRAMS[t[2]].name}`, target: true, level: t[2] };
   const k = CARDIO.find((x) => x.id === id);
   return k && { ...k, key: id, title: k.name, cardio: true };
 }
@@ -724,7 +733,10 @@ function deferTarget(from = cr.i) {
   while (j < cr.steps.length && cr.steps[j].item === item) j++;
   const others = cr.steps.slice(j);
   let k = others.length;
-  while (k > 0 && cr.def.items[others[k - 1].item].type === 'timed') k--;
+  // Un exercice reporté passe avant la fin de séance : avant le cardio et le tapis (un exercice sur tapis : juste avant les étirements).
+  const mat = onMat(cr.def.items[item]);
+  const atEnd = (it) => (mat ? !!it.stretch : it.type === 'timed' || onMat(it));
+  while (k > 0 && atEnd(cr.def.items[others[k - 1].item])) k--;
   return { j, others, k };
 }
 
