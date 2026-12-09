@@ -274,7 +274,7 @@ const PROGRAMS = {
         f('hipThrust', 3, 8, 12, 120), f('ecartePoulie', 3, 12, 15, 60), f('triceps', 3, 10, 12, 60),
         f('roue', 3, 8, 12, 60), plank(3, 45),
         timed('Cardio · vélo au seuil', 'Vélo', [['Facile', 180, 'warm', BIKE_EASY],
-          ...repeat(3, ['Soutenu', 240, 'steady', 'Résistance moyenne, vers le niveau 7 à 9 : vous ne pouvez dire que quelques mots.'], ['Facile', 120, 'easy', BIKE_EASY]),
+          ...repeat(3, ['Soutenu', 240, 'steady', 'Résistance moyenne (niveau 7 à 9 environ selon le vélo) : vous ne pouvez dire que quelques mots.'], ['Facile', 120, 'easy', BIKE_EASY]),
           ['Retour au calme', 120, 'cool', BIKE_EASY]]),
       ] },
     ],
@@ -427,7 +427,7 @@ function advice(it) {
   const a = baseAdvice(it), ex = EX[it.ex];
   if (it.kgK && a.kg && !ex.bw) {
     const step = kgStep(it.ex), kg = Math.max(step, Math.round((a.kg * it.kgK) / step) * step);
-    if (kg < a.kg) return { ...a, kg, up: false, text: `${it.kgK <= 0.8 ? 'Semaine d’apprentissage' : 'Semaine plus douce'} : charge allégée à ${fkg(kg)}${ex.side ? ' par haltère' : ''}. Soignez le geste.` };
+    if (kg < a.kg) return { ...a, kg, up: false, text: `${it.kgWhy === 'learn' ? 'Semaine d’apprentissage' : it.kgWhy === 'hard' ? 'Après votre point « trop dur »' : 'Semaine plus douce'} : charge allégée à ${fkg(kg)}${ex.side ? ' par haltère' : ''}. Soignez le geste.` };
   }
   return a;
 }
@@ -639,11 +639,14 @@ function startCoach(key, fresh = true) {
 // Séance en cours gardée sur l'appareil à chaque changement d'écran : si le téléphone recharge la page, on la reprend
 // au même endroit (repos ou bloc chronométré compris).
 const RUN_KEY = 'coachRun';
+const itemSig = (it) => it.ex || it.name;
+
 function saveRun() {
   if (!cr) return;
   const data = {
     key: cr.key, order: cr.steps.map((s) => [s.item, s.set || 0]), step: cr.view === 'rest' ? cr.i + 1 : cr.i,
     done: cr.done, input: cr.input, start: cr.start, pausedTotal: cr.pausedTotal, saved: Date.now(),
+    sig: cr.def.items.map(itemSig).join('|'), // l'ordre des exercices, pour reprendre juste si une mise à jour l'a changé
   };
   if (cr.view === 'rest') data.rest = { at: cr.t0, dur: cr.dur };
   if (cr.view === 'timer') data.block = { start: cr.blockStart };
@@ -655,6 +658,14 @@ function restoreRun() {
   if (!r) return;
   const def = findSessionDef(r.key);
   if (!def || Date.now() - r.saved > 4 * 3600e3) return localStorage.removeItem(RUN_KEY);
+  // Une mise à jour a changé l'ordre des exercices : on replace les séries notées sur les bons exercices.
+  const names = def.items.map(itemSig), old = typeof r.sig === 'string' ? r.sig.split('|') : null;
+  if (old && old.join('|') !== names.join('|')) {
+    const m = old.map((n) => names.indexOf(n));
+    if (old.length !== names.length || m.includes(-1) || new Set(m).size !== m.length) return localStorage.removeItem(RUN_KEY);
+    r.order = Array.isArray(r.order) ? r.order.map(([item, set]) => [m[item], set]) : r.order;
+    r.done = names.map((_, j) => r.done?.[m.indexOf(j)]);
+  }
   startCoach(r.key, false);
   // L'ordre des étapes n'est repris que s'il contient exactement les mêmes étapes.
   const ref = defaultSteps(def).map((s) => `${s.item}-${s.set || 0}`).sort().join();
@@ -666,6 +677,9 @@ function restoreRun() {
     done, input: { kg: num(r.input?.kg, 0, 1000), reps: null },
     start: num(r.start, 0, Date.now()) || Date.now(), pausedTotal: num(r.pausedTotal, 0, 864e5),
   });
+  // Appli fermée plus de 15 min : ce temps-là ne compte pas comme du temps d'entraînement.
+  const gap = Date.now() - num(r.saved, 0, Date.now());
+  if (gap > 15 * 60e3) cr.pausedTotal += gap;
   const step = Math.floor(num(r.step, 0, cr.steps.length));
   if (step >= cr.steps.length) return finishCoach(true);
   const now = Date.now();
@@ -817,7 +831,7 @@ function setView(v, at, sp = 'go') {
     $('#cr-name').textContent = it.name;
     // Le nom du bloc contient souvent déjà la machine (« Échauffement · Vélo ») : on ne la répète pas.
     $('#cr-machine').textContent = it.name.includes(it.machine) ? fmtTotal(blockSec(it)) : `${it.machine} · ${fmtTotal(blockSec(it))}`;
-    $('#cr-phases').innerHTML = it.phases.length > 1 ? esc(phaseSummary(it)) + '<br>' + esc(it.phases.find((p) => p[2] === 'hard' || p[2] === 'steady')?.[3] || '') : esc(it.phases[0][3] || '');
+    $('#cr-phases').innerHTML = it.phases.length > 1 ? esc(phaseSummary(it)) + [['easy', 'warm'], ['hard', 'steady']].map((kinds) => it.phases.find((p) => kinds.includes(p[2]) && p[3])).filter(Boolean).map((p) => `<br><b>${esc(p[0])}</b> : ${esc(p[3])}`).join('') : esc(it.phases[0][3] || '');
     const ph = it.phases.map((p) => phasePhoto(p[0])).find(Boolean);
     $('#cr-photo').innerHTML = ph ? photosHtml(ph) : '';
     document.title = `${it.name} · Sport Timer`;
@@ -861,7 +875,8 @@ function goSet(at, announce = true) {
 
 // « Série 2 notée : 25 kg × 11 » pendant le repos, avec « Corriger ».
 function fixText() {
-  const st = cr.steps[cr.i], it = crItem(), lastSet = cr.done[st.item].at(-1);
+  // Après un bloc chronométré (cardio), pas de série notée : cr.done de ce bloc est un nombre de secondes.
+  const st = cr.steps[cr.i], it = crItem(), lastSet = it.type === 'force' ? cr.done[st.item].at(-1) : null;
   $('#ct-fix-text').textContent = lastSet ? `Série ${st.set} notée : ${setText(lastSet, EX[it.ex])}${cr.autoReps ? ' (répétitions estimées)' : ''}` : '';
   $('#ct-fix').hidden = !lastSet;
 }
@@ -1124,6 +1139,15 @@ function endRest(announce = true, at) {
 function endBlock(announce = true) {
   stopTrack();
   if (cr.i + 1 >= cr.steps.length) return finishCoach(true);
+  // Après un cardio ou un gainage (pas l'échauffement) : repos avant l'exercice suivant, avec ses photos et la charge
+  // à préparer, le temps de changer de salle (aller au tapis, par exemple).
+  if (!crItem().warm && cr.def.items[cr.steps[cr.i + 1].item].type === 'force') {
+    if (announce) speak('Repos');
+    setView('rest');
+    $('#ct-fix').hidden = true;
+    $('#ct-feel').hidden = true;
+    return;
+  }
   enterStep(cr.i + 1, announce);
 }
 
@@ -1331,7 +1355,7 @@ Object.assign(actions, {
   'coach-later'() { if (cr?.view === 'set' || cr?.view === 'rest') deferExercise(); },
   'coach-skip-ex'(el) {
     if (!cr) return;
-    if (!confirmed(el, cr.view === 'ready' ? 'Appuyez encore pour passer' : 'Appuyez encore pour passer les séries restantes')) return;
+    if (!confirmed(el, cr.view === 'ready' ? 'Appuyez encore pour passer' : 'Appuyez encore pour passer')) return;
     el.textContent = cr.view === 'ready' ? 'Passer ce bloc' : cr.view === 'set' ? 'Passer cet exercice' : 'Exercice suivant';
     skipExercise();
   },

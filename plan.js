@@ -236,6 +236,8 @@ function adaptForPain(items, pain, swaps) {
     swaps.push(rep ? `${EX[it.ex].name} → ${EX[rep].name}` : `${EX[it.ex].name} retiré`);
     // Le remplaçant se fait en douceur : 3 séries légères de 12 à 15, repos d'1 min.
     if (rep) out.push({ ...it, ex: rep, sets: 3, reps: rep === 'deadBug' ? [8, 10] : [12, 15], rest: 60 });
+    // Un abdo retiré sans remplaçant : une planche courte à la place, pour garder deux exercices d'abdos.
+    else if (CORE.has(it.ex) && ![...items, ...out].some((x) => x.type === 'timed' && x.machine === 'Tapis de sol' && !x.stretch)) out.push(plank(3, 20));
   });
   return out;
 }
@@ -280,7 +282,7 @@ function splitSessions(lvl) {
   const t = (id) => TARGETS.find((x) => x.id === id).levels[lvl].filter((it) => it.type === 'force');
   const w = lvl === 'debutant' ? warmup('Rameur', 5, ROW_EASY) : warmup('Rameur', 6, ROW_EASY);
   return [
-    { id: 'H', name: 'Haut du corps', items: [w, ...t('pecs').slice(0, 2), ...t('dos').slice(0, 2), t('epaules')[1], ...t('bras').slice(0, 2), easyCardio('Vélo', 8)] },
+    { id: 'H', name: 'Haut du corps', items: [w, ...t('pecs').slice(0, 2), ...t('dos').slice(0, 2), t('epaules')[1], ...t('bras').slice(0, 2), plank(3, lvl === 'debutant' ? 30 : 45), easyCardio('Vélo', 8)] },
     { id: 'B', name: 'Bas du corps et abdos', items: [warmup('Vélo', 6, BIKE_EASY), ...t('jambes').slice(0, 5), ...t('abdos').slice(0, 2), easyCardio('Elliptique', 8)] },
   ];
 }
@@ -358,9 +360,9 @@ function planSessionDef(key) {
   const force = () => items.filter((it) => it.type === 'force');
   // Phase de la semaine et ajustements du point hebdomadaire.
   // 3 séries en temps normal ; 2 en apprentissage, en semaine légère ou après « trop dur » (conseil du coach, 09/12/2026).
-  if (phase.id === 'learn' || phase.id === 'light') force().forEach((it) => { it.sets = Math.max(2, it.sets - 1); it.kgK = phase.id === 'learn' ? 0.8 : 0.9; });
+  if (phase.id === 'learn' || phase.id === 'light') force().forEach((it) => { it.sets = Math.max(2, it.sets - 1); it.kgK = phase.id === 'learn' ? 0.8 : 0.9; it.kgWhy = phase.id; });
   if (phase.id === 'push' && has(p, 'muscle') && w >= p.weeks / 2) force().slice(0, 2).forEach((it) => { it.sets += 1; });
-  if (p.adjust < 0) force().forEach((it) => { it.sets = Math.max(2, it.sets + p.adjust); it.rest += 15; it.kgK = Math.min(it.kgK || 1, 0.9); });
+  if (p.adjust < 0) force().forEach((it) => { it.sets = Math.max(2, it.sets + p.adjust); it.rest += 15; it.kgK = Math.min(it.kgK || 1, 0.9); it.kgWhy ||= 'hard'; });
   if (p.adjust > 0 && phase.id !== 'learn') force().slice(0, 2).forEach((it) => { it.sets += 1; });
   // Durée de séance demandée : on retire d'abord les derniers exercices (les moins importants), 3 au minimum.
   // Les abdos restent : une séance « corps entier » doit vraiment faire tout le corps.

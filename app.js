@@ -144,7 +144,7 @@ const store = {
 /* ================= Journal des erreurs ================= */
 
 // Plantages envoyés au site d'information (page /admin de l'organisateur) : message, écran et type d'appareil seulement.
-const APP_VERSION = '2.8.2';
+const APP_VERSION = '2.8.3';
 const SITE = 'https://sport-timer-2iv.pages.dev';
 
 function deviceId() {
@@ -749,7 +749,7 @@ function openSession(id, from) {
 // Premier appui : demande de confirmation ; second appui dans les 4 s : on agit.
 function confirmed(el, text) {
   if (Date.now() < confirmUntil) { confirmUntil = 0; return true; }
-  confirmUntil = Date.now() + 4000;
+  confirmUntil = Date.now() + 6000; // 6 s : le temps de relire en pleine séance
   el.textContent = text;
   return false;
 }
