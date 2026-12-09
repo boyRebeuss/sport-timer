@@ -759,7 +759,7 @@ function setView(v, at, sp = 'go') {
     renderReps(it);
     $('#ca-later').hidden = deferTarget().k === 0 || sp === 'fix';
     $('#ca-skip-set').hidden = sp === 'fix';
-    $('#ca-skip-set').textContent = 'Exercice suivant';
+    $('#ca-skip-set').textContent = 'Passer cet exercice';
     $('#cs-tipbox').open = first && !lastOf(it.ex) && !!cr.def.learn; // 1re fois en apprentissage : la fiche est ouverte
     window.scrollTo(0, 0);
     startSetClock(sp, at);
@@ -773,7 +773,7 @@ function setView(v, at, sp = 'go') {
     const nEx = nIt.type === 'force' ? EX[nIt.ex] : null;
     $('#ct-label').textContent = 'Repos';
     $('#ct-hint').innerHTML = nEx && !same ? `<span class="ct-up">Exercice suivant</span><span class="ct-up-name">${esc(nEx.name)}</span>`
-      + `${esc(nEx.what || '')}<span class="ct-up-equip">Matériel : ${esc(nEx.equip)}</span>` : '';
+      + `<span class="ct-up-equip">Matériel : ${esc(nEx.equip)}</span>` : '';
     $('#ct-photo').innerHTML = nEx && !same ? photosHtml(nIt.ex, true) : '';
     $('#ca-next-ex').hidden = !same;
     $('#ca-later-rest').hidden = same || !nEx || deferTarget(cr.i + 1).k === 0;
@@ -1314,8 +1314,8 @@ Object.assign(actions, {
   'coach-later'() { if (cr?.view === 'set' || cr?.view === 'rest') deferExercise(); },
   'coach-skip-ex'(el) {
     if (!cr) return;
-    if (!confirmed(el, cr.view === 'ready' ? 'Appuyez encore pour passer' : 'Appuyez encore : séries restantes passées')) return;
-    el.textContent = cr.view === 'ready' ? 'Passer ce bloc' : 'Exercice suivant';
+    if (!confirmed(el, cr.view === 'ready' ? 'Appuyez encore pour passer' : 'Appuyez encore pour passer les séries restantes')) return;
+    el.textContent = cr.view === 'ready' ? 'Passer ce bloc' : cr.view === 'set' ? 'Passer cet exercice' : 'Exercice suivant';
     skipExercise();
   },
   'coach-toggle'() { if (!clockRuns()) return; cr.pausedAt ? resumeCoach() : pauseCoach(); },

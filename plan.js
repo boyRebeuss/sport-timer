@@ -36,7 +36,7 @@ const BILAN = [
     opts: [['non', 'Non', 'Une gêne connue, supportable, qui ne s’aggrave pas'], ['oui', 'Oui, au moins un de ces signes']] },
   { id: 'health', q: 'Êtes-vous dans l’un de ces cas ?',
     help: 'Problème de cœur ou de tension, essoufflement ou douleur dans la poitrine à l’effort, malaise récent, grossesse, ou plus de 45 ans sans sport depuis des années.',
-    opts: [['non', 'Non, aucun'], ['oui', 'Oui, au moins un', 'Demandez d’abord l’avis de votre médecin. Le programme évitera les efforts violents (pas de fractionné).']] },
+    opts: [['non', 'Non, aucun'], ['oui', 'Oui, au moins un', 'Demandez d’abord l’avis de votre médecin. Le programme évitera les efforts violents : pas d’accélérations sur les machines de cardio, une allure régulière.']] },
   { id: 'exp', q: 'Avez-vous déjà fait de la musculation ?',
     opts: [['jamais', 'Jamais ou presque'], ['peu', 'Un peu', 'Quelques mois, ou il y a longtemps'], ['regulier', 'Régulièrement', 'Depuis plus de 6 mois, je connais le squat et le développé couché']] },
   // Pour proposer une charge sur chaque machine. Seulement si « Mon profil » ne le dit pas déjà.
