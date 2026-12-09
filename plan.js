@@ -202,7 +202,7 @@ const SUBS = {
 };
 
 const MACHINE_HINT = {
-  'Vélo': { warm: BIKE_EASY, easy: BIKE_EASY, cool: BIKE_EASY, hard: BIKE_HARD, steady: 'Résistance moyenne, vers le niveau 7 à 9 : vous ne pouvez dire que quelques mots.' },
+  'Vélo': { warm: BIKE_EASY, easy: BIKE_EASY, cool: BIKE_EASY, hard: BIKE_HARD, steady: 'Résistance moyenne (niveau 5 à 7 environ) : allure régulière, vous pouvez encore parler.' },
   'Rameur': { warm: ROW_EASY, easy: ROW_EASY, cool: ROW_EASY, hard: ROW_HARD, steady: 'Allure régulière, 22 à 24 coups de rame par minute.' },
   'Elliptique': { warm: 'Résistance faible, allure tranquille.', easy: 'Résistance faible, allure tranquille.', cool: 'Résistance faible, ralentissez doucement.',
     hard: 'Montez la résistance et accélérez : vous ne pouvez plus parler.', steady: ELLIP },

@@ -212,8 +212,8 @@ const plank = (n, sec) => timed('Gainage · planche', 'Tapis de sol', [
 
 const ROW_EASY = 'Ramez souple, 18 à 20 coups de rame par minute (affichés sur l’écran du rameur).';
 const ROW_HARD = 'Poussez fort avec les jambes, 26 à 28 coups de rame par minute.';
-const BIKE_EASY = 'Résistance basse, vers le niveau 4 à 6 sur l’écran du vélo (boutons + et −). Pédalez tranquillement, 80 à 90 tours par minute : vous pouvez parler.';
-const BIKE_HARD = 'Appuyez sur + pour monter d’environ 5 niveaux (vers 10 à 12) et pédalez vite, plus de 100 tours par minute : vous ne pouvez plus parler. À la phase « Facile », redescendez.';
+const BIKE_EASY = 'Résistance basse (niveau 4 à 6 environ selon le vélo, boutons + et −). Pédalez tranquillement, 80 à 90 tours par minute : vous pouvez parler.';
+const BIKE_HARD = 'Montez d’environ 5 niveaux (bouton +) et pédalez vite : vous ne pouvez plus parler.';
 const ELLIP = 'Résistance moyenne, vous pouvez encore parler.';
 
 /* ================= Programmes ================= */
