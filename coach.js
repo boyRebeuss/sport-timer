@@ -5,7 +5,7 @@
 /* ================= Exercices ================= */
 // inc = progression proposée (kg) ; bw = poids du corps (la charge est un lest, 0 par défaut) ; side = par côté.
 const EX = {
-  presse:       { name: 'Presse à cuisses', what: 'Installé dans le siège incliné, pousser un plateau avec les pieds : cuisses et fessiers.', equip: 'Machine', inc: 5, tip: 'Pliez les genoux pour descendre jusqu’à 90° aux genoux, pas plus bas que ce que permettent les fesses collées au siège. Poussez par les talons sans verrouiller les genoux en haut. La charge notée est celle des disques ajoutés, sans le chariot.' },
+  presse:       { name: 'Presse à cuisses', what: 'Installé dans le siège incliné, pousser un plateau avec les pieds : cuisses et fessiers.', equip: 'Machine', inc: 5, tip: 'Pliez les genoux pour descendre jusqu’à 90° aux genoux, pas plus bas que ce que permettent les fesses collées au siège. Poussez par les talons sans verrouiller les genoux en haut.' },
   pecMachine:   { name: 'Développé poitrine à la machine', what: 'Assis, pousser deux poignées devant soi : pectoraux (poitrine), épaules et triceps.', equip: 'Machine', inc: 5, tip: 'Dos collé au dossier, poignées à hauteur du milieu de la poitrine. Poussez en soufflant, revenez lentement sans laisser claquer les charges.' },
   tirageVert:   { name: 'Tirage vertical', what: 'Assis, tirer une barre suspendue vers le haut de la poitrine : dos (les grands muscles sous les bras) et biceps.', equip: 'Poulie haute, barre large', inc: 5, tip: 'Mains un peu plus larges que les épaules. Tirez la barre vers le haut de la poitrine, coudes vers le bas, sans balancer le buste.' },
   legCurl:      { name: 'Leg curl', what: 'Plier les genoux contre un coussin : arrière des cuisses.', equip: 'Machine (assis ou allongé)', inc: 5, tip: 'Genoux alignés avec l’axe de la machine. Ramenez les talons vers les fesses, remontez lentement.' },
@@ -52,6 +52,26 @@ const EX = {
   extNuque:     { name: 'Extension triceps au-dessus de la tête', what: 'Assis, tendre les bras au-dessus de la tête en tenant un haltère : triceps (arrière du bras).', equip: 'Un haltère', inc: 2, tip: 'Assis, haltère tenu à deux mains derrière la tête. Tendez les bras vers le plafond, coudes serrés et pointés vers l’avant.' },
   curlBarre:    { name: 'Curl à la barre', what: 'Debout, plier les coudes pour monter une barre vers les épaules : biceps.', equip: 'Barre droite ou EZ', inc: 2.5, tip: 'Debout, coudes fixes le long du corps. Montez la barre sans élan du buste, redescendez en 2 secondes.' },
 };
+
+// Ce que veut dire la charge affichée (note du propriétaire : « 30 kg, c’est par bras ou au total ? »).
+// load = texte court mis après la charge ; loadHelp = explication dans « Bien se placer ».
+const LOAD_KINDS = {
+  total:  ['au total', 'le chiffre réglé sur la machine, pour les deux bras (ou les deux jambes) ensemble, pas par côté. Machine à disques : additionnez les disques des deux côtés.'],
+  bar:    ['barre comprise', 'le poids total : la barre plus les disques des deux côtés. Une grande barre pèse en général 20 kg, une barre courte ou EZ autour de 10 kg. Si la charge conseillée est plus légère que la barre, prenez une barre plus légère.'],
+  pair:   ['par haltère', 'le poids d’UN haltère. Prenez-en un dans chaque main : 2 × la charge en tout.'],
+  one:    ['un seul haltère', 'le poids de l’haltère (on n’en prend qu’un).'],
+  pulley: ['par poulie', 'le chiffre réglé sur chaque poulie, le même des deux côtés.'],
+  sled:   ['sans le chariot', 'le poids des disques ajoutés des deux côtés, sans compter le chariot (le plateau qui bouge). Presse à pile de poids : le chiffre de la machine.'],
+};
+for (const [kind, ids] of Object.entries({
+  total: ['pecMachine', 'tirageVert', 'legCurl', 'rowPoulie', 'epaulesMach', 'legExt', 'triceps', 'facePull', 'crunchPoulie', 'pullover', 'mollets', 'pecDeck'],
+  bar: ['squat', 'bench', 'rowBarre', 'deadlift', 'hipThrust', 'militaire', 'curlBarre'],
+  pair: ['elevLat', 'curl', 'rdl', 'fentes', 'epaulesHalt', 'inclineHalt', 'bulgare', 'oiseau', 'shrugs', 'curlMarteau'],
+  one: ['goblet', 'rowHaltere', 'extNuque'],
+  pulley: ['ecartePoulie'],
+  sled: ['presse'],
+})) for (const id of ids) [EX[id].load, EX[id].loadHelp] = LOAD_KINDS[kind];
+const kgUnit = (ex) => (ex.load && !ex.bw ? ` ${ex.load}` : '');
 
 /* ================= Bien se placer ================= */
 // Pour chaque exercice : [position de départ, erreur fréquente à éviter]. Le mouvement lui-même est dans EX[].tip.
@@ -130,6 +150,7 @@ function guideHtml(id, noWhat) {
     ${start ? `<h4>1. Se placer</h4><p>${esc(start)}</p>` : ''}
     <h4>${start ? '2. ' : ''}Le mouvement</h4><p>${esc(ex.tip)}</p>
     ${avoid ? `<h4 class="avoid">À éviter</h4><p>${esc(avoid)}</p>` : ''}
+    ${ex.loadHelp && !ex.bw ? `<h4>La charge</h4><p>${esc(`La charge indiquée (« ${ex.load} ») est ${ex.loadHelp}`)}</p>` : ''}
     <p class="muted">Soufflez pendant l’effort (en poussant ou en tirant), inspirez en revenant. Matériel : ${esc(ex.equip)}.</p>
     <a class="video-link" href="${videoUrl(id)}" target="_blank" rel="noopener noreferrer">Voir des démonstrations en vidéo</a>
     <p class="muted small">Ouvre une recherche YouTube. Pour apprendre le geste, commencez léger.</p>`;
@@ -416,10 +437,10 @@ function baseAdvice(it) {
   const failed = last.sets.filter((s) => s.reps < min).length >= 2;
   if (allTop) {
     if (ex.bw && !ex.inc) return { kg: 0, up: true, text: `Toutes vos séries ont atteint ${max} : descendez plus lentement (3 secondes) ou passez à une version plus dure.` };
-    return { kg: kg + ex.inc, up: true, text: `Toutes vos séries ont atteint ${max} répétitions : passez à ${fkg(kg + ex.inc)}${ex.side ? ' par haltère' : ''}.` };
+    return { kg: kg + ex.inc, up: true, text: `Toutes vos séries ont atteint ${max} répétitions : passez à ${fkg(kg + ex.inc)}${kgUnit(ex)}.` };
   }
-  if (failed && kg > 0) return { kg: Math.max(0, kg - ex.inc), text: `Plusieurs séries sous ${min} répétitions : redescendez à ${fkg(Math.max(0, kg - ex.inc))} et reconstruisez.` };
-  return { kg, text: `Charge conseillée : ${ex.bw && !kg ? 'le poids du corps' : fkg(kg)}, comme la dernière fois. Visez ${max} répétitions à chaque série.` };
+  if (failed && kg > 0) return { kg: Math.max(0, kg - ex.inc), text: `Plusieurs séries sous ${min} répétitions : redescendez à ${fkg(Math.max(0, kg - ex.inc))}${kgUnit(ex)} et reconstruisez.` };
+  return { kg, text: `Charge conseillée : ${ex.bw && !kg ? 'le poids du corps' : fkg(kg) + kgUnit(ex)}, comme la dernière fois. Visez ${max} répétitions à chaque série.` };
 }
 
 // Semaine d'apprentissage ou semaine légère de « Mon programme » (it.kgK) : charge conseillée allégée.
@@ -427,7 +448,7 @@ function advice(it) {
   const a = baseAdvice(it), ex = EX[it.ex];
   if (it.kgK && a.kg && !ex.bw) {
     const step = kgStep(it.ex), kg = Math.max(step, Math.round((a.kg * it.kgK) / step) * step);
-    if (kg < a.kg) return { ...a, kg, up: false, text: `${it.kgWhy === 'learn' ? 'Semaine d’apprentissage' : it.kgWhy === 'hard' ? 'Après votre point « trop dur »' : 'Semaine plus douce'} : charge allégée à ${fkg(kg)}${ex.side ? ' par haltère' : ''}. Soignez le geste.` };
+    if (kg < a.kg) return { ...a, kg, up: false, text: `${it.kgWhy === 'learn' ? 'Semaine d’apprentissage' : it.kgWhy === 'hard' ? 'Après votre point « trop dur »' : 'Semaine plus douce'} : charge allégée à ${fkg(kg)}${kgUnit(ex)}. Soignez le geste.` };
   }
   return a;
 }
@@ -572,7 +593,7 @@ function openCoachDetail(key) {
           ${photosHtml(it.ex, true)}
           <span class="item-sub what">${esc(ex.what || '')}</span>
           <span class="item-sub">${it.sets} séries × ${repsText(it)} rép.${ex.side ? ' par côté' : ''} · repos ${fmtDur(setRest(it))} entre les séries · ${ex.equip}</span>
-          ${a.kg ? `<span class="item-sub kg-advice${a.up ? ' up' : ''}">${a.up ? '↑ ' : ''}Charge conseillée : ${fkg(a.kg)}${ex.side ? ' par haltère' : ''}</span>`
+          ${a.kg ? `<span class="item-sub kg-advice${a.up ? ' up' : ''}">${a.up ? '↑ ' : ''}Charge conseillée : ${fkg(a.kg)}${kgUnit(ex)}</span>`
             : lastOf(it.ex) ? `<span class="item-sub">${esc(lastText(it.ex))}</span>` : ''}
           <details class="ex-guide"><summary>Comment le faire</summary>${guideHtml(it.ex, true)}</details>
         </span></div>`;
@@ -786,7 +807,7 @@ function setView(v, at, sp = 'go') {
     $('#cs-advice').textContent = first ? a.text + (RAMP.has(it.ex) && a.kg ? ` Avant la 1re série : 2 séries légères non comptées (${fkg(Math.round(a.kg / 2 / 2.5) * 2.5)} × 8, puis ${fkg(Math.round((a.kg * 0.75) / 2.5) * 2.5)} × 4).` : '') : '';
     $('#cs-advice').hidden = !first;
     $('#cs-advice').classList.toggle('up', !!a.up);
-    $('#cs-kg-label').innerHTML = ex.bw ? 'Poids ajouté <small>0 = sans poids</small>' : `Charge conseillée${ex.side ? ' <small>par haltère</small>' : ''}`;
+    $('#cs-kg-label').innerHTML = ex.bw ? 'Poids ajouté <small>0 = sans poids</small>' : `Charge conseillée${ex.load ? ` <small>${ex.load}</small>` : ''}`;
     showKg(cr.input.kg);
     $('#cs-kg').placeholder = ex.bw ? '0' : '—';
     $('#cs-kg-box').classList.remove('missing');
@@ -830,7 +851,7 @@ function setView(v, at, sp = 'go') {
     // Avant un nouvel exercice, « Ensuite » est remplacé par la charge à préparer, sous le nom (visible sans défiler).
     // « machine occupée » n'a pas de sens avant un exercice au sol : « place occupée ».
     if (nEx) $('#ca-later-rest small').textContent = MAT.has(nIt.ex) ? 'place occupée' : 'machine occupée';
-    if (nEx && !same) $('#ct-hint').insertAdjacentHTML('beforeend', `<span class="ct-up-load">À préparer : ${nEx.bw ? (cr.input.kg ? `${fkg(cr.input.kg)} ajoutés` : 'poids du corps') : cr.input.kg ? fkg(cr.input.kg) + (nEx.side ? ' par haltère' : '') : 'charge à choisir'} · ${nIt.sets} séries de ${repsText(nIt)}${nEx.side ? ' par côté' : ''}</span>`);
+    if (nEx && !same) $('#ct-hint').insertAdjacentHTML('beforeend', `<span class="ct-up-load">À préparer : ${nEx.bw ? (cr.input.kg ? `${fkg(cr.input.kg)} ajoutés` : 'poids du corps') : cr.input.kg ? fkg(cr.input.kg) + kgUnit(nEx) : 'charge à choisir'} · ${nIt.sets} séries de ${repsText(nIt)}${nEx.side ? ' par côté' : ''}</span>`);
     chainTrack();
   } else if (v === 'ready') {
     el.style.setProperty('--phase', KIND_COLOR[it.phases[0][2]]);
