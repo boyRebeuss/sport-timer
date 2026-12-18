@@ -747,6 +747,11 @@ button.item { width: 100%; }
 .plan-head b { font-family: var(--title); font-size: var(--fs-6b); font-weight: 800; text-transform: uppercase; line-height: 1.05; display: block; }
 .plan-wk { display: block; font-size: var(--fs-3); color: var(--text-soft); margin-top: 2px; }
 .plan-phase { color: var(--text-soft); }
+/* À la salle / À la maison : posé sur la carte, donc fond plus clair que la carte. */
+.plan-place { margin: 0; background: var(--bg); }
+.plan-place button { min-height: 48px; font-size: var(--fs-3); }
+.plan-place-note { margin: -4px 0 0; }
+#coach-detail-body .plan-place { margin: 0 0 12px; background: var(--card); }
 .plan-weeks { display: flex; gap: 4px; }
 .plan-weeks span { flex: 1; height: 8px; border-radius: 2px; background: var(--btn-hi); }
 .plan-weeks span.light { height: 4px; align-self: center; }

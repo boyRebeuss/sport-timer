@@ -46,3 +46,16 @@ curlBarre Barbell_Curl
 planche Plank
 gainageCote Side_Bridge
 mountain Mountain_Climbers
+squatPdc Bodyweight_Squat
+fentesPdc Split_Squats
+squatSaute Freehand_Jump_Squat
+pontUneJambe Single_Leg_Glute_Bridge
+molletsMarche Standing_Dumbbell_Calf_Raise
+pompesInclinees Incline_Push-Up
+pompesPieds Push-Ups_With_Feet_Elevated
+dipsChaise Bench_Dips
+superman Superman
+releveSol Reverse_Crunch
+rowSac Bent_Over_Two-Dumbbell_Row
+curlBouteilles (copie de curl)
+elevBouteilles (copie de elevLat)

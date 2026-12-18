@@ -51,6 +51,20 @@ const EX = {
   curlMarteau:  { name: 'Curl marteau', what: 'Comme le curl mais pouces vers le haut, comme on tient un marteau : biceps et avant-bras.', equip: 'Haltères', inc: 1, tip: 'Pouces vers le haut, coudes collés au corps. Montez les haltères sans balancer, redescendez lentement.' },
   extNuque:     { name: 'Extension triceps au-dessus de la tête', what: 'Assis, tendre les bras au-dessus de la tête en tenant un haltère : triceps (arrière du bras).', equip: 'Un haltère', inc: 2, tip: 'Assis, haltère tenu à deux mains derrière la tête. Tendez les bras vers le plafond, coudes serrés et pointés vers l’avant.' },
   curlBarre:    { name: 'Curl à la barre', what: 'Debout, plier les coudes pour monter une barre vers les épaules : biceps.', equip: 'Barre droite ou EZ', inc: 2.5, tip: 'Debout, coudes fixes le long du corps. Montez la barre sans élan du buste, redescendez en 2 secondes.' },
+  // À la maison, sans matériel (choix « À la maison » de Mon programme, 18/12/2026) : chaise, bouteilles d'eau, tapis ou serviette.
+  squatPdc:     { name: 'Squat au poids du corps', what: 'S’accroupir puis se relever, sans charge : cuisses et fessiers.', equip: 'Aucun matériel', bw: true, inc: 0, home: true, tip: 'Pieds écartés comme les épaules, bras tendus devant pour l’équilibre. Descendez en poussant les fesses en arrière, comme pour vous asseoir, puis remontez en poussant sur les talons. Trop facile : descendez en 3 secondes.' },
+  fentesPdc:    { name: 'Fentes sur place', what: 'Un grand pas d’écart entre les pieds, descendre le genou arrière vers le sol puis remonter : cuisses et fessiers.', equip: 'Rien (une chaise pour l’équilibre)', bw: true, inc: 0, side: true, home: true, tip: 'Les pieds ne bougent pas : descendez droit, le genou arrière frôle le sol, puis remontez. Faites toutes les répétitions d’un côté, puis changez de jambe.' },
+  squatSaute:   { name: 'Squat sauté', what: 'Un squat suivi d’un saut vers le haut : cuisses, fessiers et cœur.', equip: 'Rien (pas sur un parquet qui résonne chez les voisins)', bw: true, inc: 0, home: true, tip: 'Descendez en squat, puis poussez fort pour sauter. Atterrissez sur l’avant des pieds, genoux souples, et enchaînez la descente.' },
+  pontUneJambe: { name: 'Pont fessier sur une jambe', what: 'Allongé sur le dos, une jambe tendue en l’air, monter le bassin : fessiers et arrière des cuisses.', equip: 'Tapis ou serviette', bw: true, inc: 0, side: true, home: true, tip: 'Un pied à plat près des fesses, l’autre jambe tendue vers le plafond. Montez le bassin en poussant sur le talon, tenez 1 s, redescendez. Toutes les répétitions d’un côté, puis l’autre.' },
+  molletsMarche:{ name: 'Mollets sur une marche', what: 'Monter sur la pointe des pieds, talons dans le vide : mollets.', equip: 'Une marche d’escalier (ou le sol)', bw: true, inc: 0, home: true, tip: 'Pointe des pieds sur la marche, une main au mur ou à la rampe. Montez le plus haut possible, tenez 1 s, descendez lentement sous le niveau de la marche. Trop facile : sur un seul pied.' },
+  pompesInclinees: { name: 'Pompes inclinées', what: 'Des pompes les mains posées sur une table ou un canapé : plus faciles qu’au sol. Pectoraux, épaules, triceps.', equip: 'Table solide, plan de travail ou canapé', bw: true, inc: 0, home: true, tip: 'Mains sur le bord, un peu plus larges que les épaules, corps droit. Descendez la poitrine vers le bord, poussez en soufflant. Plus le support est bas, plus c’est dur.' },
+  pompesPieds:  { name: 'Pompes pieds surélevés', what: 'Des pompes les pieds posés sur une chaise : plus dures qu’au sol. Haut des pectoraux, épaules, triceps.', equip: 'Une chaise solide', bw: true, inc: 0, home: true, tip: 'Mains au sol sous les épaules, pieds sur la chaise, corps droit. Descendez le visage vers le sol, poussez en soufflant.' },
+  dipsChaise:   { name: 'Dips sur une chaise', what: 'Dos à une chaise, mains sur le bord, descendre en pliant les bras puis remonter : triceps (arrière du bras).', equip: 'Une chaise solide calée contre le mur', bw: true, inc: 0, home: true, tip: 'Mains sur le bord de la chaise, doigts vers l’avant, fesses juste devant. Pliez les coudes vers l’arrière jusqu’à 90°, remontez en poussant. Plus facile : pieds près de la chaise, genoux pliés.' },
+  superman:     { name: 'Superman', what: 'Allongé sur le ventre, décoller en même temps bras et jambes : bas et haut du dos, fessiers. Bon pour la posture.', equip: 'Tapis ou serviette', bw: true, inc: 0, home: true, tip: 'Bras tendus devant, regard vers le sol. Décollez bras, poitrine et jambes de quelques centimètres, tenez 2 s, redescendez lentement. Pas besoin de monter haut.' },
+  releveSol:    { name: 'Relevés de jambes au sol', what: 'Allongé sur le dos, monter les genoux vers la poitrine en décollant un peu les fesses : bas du ventre.', equip: 'Tapis ou serviette', bw: true, inc: 0, home: true, tip: 'Mains à plat le long du corps, genoux pliés. Ramenez les genoux vers la poitrine en enroulant le bassin, les fesses décollent à peine. Redescendez lentement sans poser les pieds.' },
+  rowSac:       { name: 'Rowing avec un sac à dos', what: 'Penché en avant, tirer un sac à dos chargé vers le ventre : dos. Avec deux bouteilles d’eau, c’est le même geste.', equip: 'Sac à dos chargé (livres, bouteilles) ou deux bouteilles d’eau', bw: true, inc: 0, home: true, tip: 'Genoux pliés, buste penché à 45°, dos plat. Tirez le sac vers le nombril en serrant les omoplates, redescendez lentement. Trop facile : chargez le sac.' },
+  curlBouteilles: { name: 'Curl avec des bouteilles d’eau', what: 'Plier les coudes en montant deux bouteilles d’eau vers les épaules : biceps.', equip: 'Deux bouteilles d’eau pleines (1,5 L)', bw: true, inc: 0, home: true, tip: 'Une bouteille dans chaque main, coudes collés au corps. Montez sans balancer le buste, redescendez en 3 secondes.' },
+  elevBouteilles: { name: 'Élévations latérales avec des bouteilles', what: 'Monter les bras sur les côtés en tenant deux bouteilles d’eau : côté des épaules.', equip: 'Deux bouteilles d’eau pleines (0,5 à 1,5 L)', bw: true, inc: 0, home: true, tip: 'Bras presque tendus, montez les bouteilles sur les côtés jusqu’à hauteur d’épaules, sans hausser les épaules. Redescendez lentement.' },
 };
 
 // Ce que veut dire la charge affichée (note du propriétaire : « 30 kg, c’est par bras ou au total ? »).
@@ -121,6 +135,19 @@ const GUIDE = {
   curlMarteau:  ['Debout, haltères le long du corps, paumes tournées vers les cuisses (pouces vers l’avant), coudes collés au corps.', 'Balancer le buste ou laisser les coudes avancer.'],
   extNuque:     ['Assis sur un banc à dossier, dos droit. L’haltère tenu à deux mains au-dessus de la tête, bras tendus, coudes près des oreilles.', 'Écarter les coudes vers l’extérieur ou cambrer le dos.'],
   curlBarre:    ['Debout, pieds écartés comme le bassin. Barre tenue paumes vers l’avant, mains écartées comme les épaules, bras tendus, coudes contre le corps.', 'Donner un coup de reins pour monter la barre.'],
+  squatPdc:     ['Debout, pieds écartés comme les épaules, pointes légèrement vers l’extérieur, bras tendus devant vous.', 'Laisser les genoux rentrer vers l’intérieur ou les talons décoller du sol.'],
+  fentesPdc:    ['Debout, faites un grand pas en avant : pied avant à plat, talon arrière décollé. Buste droit, mains sur les hanches ou sur le dossier d’une chaise.', 'Pencher le buste en avant ou laisser le genou avant rentrer vers l’intérieur.'],
+  squatSaute:   ['Debout, pieds écartés comme les épaules, bras le long du corps. Vérifiez que rien ne traîne autour de vous.', 'Atterrir jambes tendues sur les talons : les genoux restent souples pour amortir.'],
+  pontUneJambe: ['Allongé sur le dos, un pied à plat près des fesses, l’autre jambe tendue vers le plafond. Bras le long du corps.', 'Laisser le bassin pencher d’un côté : il reste bien horizontal.'],
+  molletsMarche:['Debout sur la première marche, seule la pointe des pieds posée, talons dans le vide. Une main sur la rampe ou au mur.', 'Faire de petits rebonds rapides : montez et descendez en entier, lentement.'],
+  pompesInclinees: ['Mains posées sur le bord d’une table solide (ou du canapé), un peu plus larges que les épaules. Reculez les pieds : corps droit de la tête aux talons.', 'Laisser le bassin s’affaisser, ou utiliser une table qui glisse.'],
+  pompesPieds:  ['Mains au sol sous les épaules, bras tendus. Posez les pieds sur le siège d’une chaise calée contre le mur. Corps droit, ventre serré.', 'Laisser le dos se creuser. Si c’est trop dur, faites des pompes normales.'],
+  dipsChaise:   ['Chaise calée contre le mur. Assis sur le bord, mains de chaque côté des fesses, doigts vers l’avant. Avancez les fesses dans le vide, genoux pliés, pieds au sol.', 'Écarter les coudes sur les côtés ou descendre si bas que l’avant de l’épaule tire.'],
+  superman:     ['Allongé sur le ventre sur un tapis, bras tendus devant vous, jambes tendues, front vers le sol.', 'Lever la tête pour regarder devant : la nuque reste dans l’alignement du dos.'],
+  releveSol:    ['Allongé sur le dos, bras le long du corps, mains à plat. Genoux pliés, pieds légèrement décollés du sol.', 'Donner de l’élan avec les jambes, ou laisser le bas du dos se creuser en redescendant.'],
+  rowSac:       ['Debout, pieds écartés comme le bassin, genoux pliés. Penchez le buste en avant, dos plat. Le sac tenu à deux mains par les bretelles, bras tendus sous les épaules.', 'Arrondir le dos ou se redresser à chaque répétition.'],
+  curlBouteilles: ['Debout, pieds écartés comme le bassin. Une bouteille dans chaque main, bras tendus le long du corps, paumes vers l’avant.', 'Balancer le buste ou avancer les coudes.'],
+  elevBouteilles: ['Debout, pieds écartés comme le bassin, genoux souples. Une bouteille dans chaque main le long des cuisses.', 'Monter plus haut que les épaules ou donner de l’élan avec le corps.'],
 };
 /* ================= Photos ================= */
 // Deux photos par exercice dans img/ex : <id>-0.jpg (départ), <id>-1.jpg (arrivée). Source : img/ex/SOURCE.md.
@@ -204,7 +231,7 @@ const RAMP = new Set(['squat', 'bench', 'deadlift', 'militaire', 'rowBarre', 'hi
 // Abdos et gainage : gardés dans toutes les séances, repos courts.
 const CORE = new Set(['crunch', 'releveGenoux', 'releveJambes', 'deadBug', 'roue', 'russianTwist', 'crunchPoulie']);
 // Exercices au sol, sans réglage : moins de temps pour s'y mettre.
-const FLOOR = new Set([...CORE, 'pontFessier', 'pompes']);
+const FLOOR = new Set([...CORE, 'pontFessier', 'pompes', ...Object.keys(EX).filter((id) => EX[id].home)]);
 // Exercices faits sur un tapis, souvent dans une autre salle : regroupés en fin de séance (demande du propriétaire, 09/12/2026).
 const MAT = new Set(['crunch', 'deadBug', 'roue', 'russianTwist', 'pontFessier', 'pompes']);
 const onMat = (it) => (it.type === 'force' ? MAT.has(it.ex) : it.machine === 'Tapis de sol');
@@ -482,7 +509,7 @@ function renderCoachCard() {
     const p = coach.plan, over = p.done >= p.weeks * p.days;
     if (over) return fill('Coaching salle · mon programme', 'Programme terminé', 'Refaites le bilan pour la suite', null);
     const def = findSessionDef(`p-${p.done}`);
-    return fill(`Coaching salle · semaine ${Math.floor(p.done / p.days) + 1} sur ${p.weeks}`, def.name, meta(def), def.key);
+    return fill(`Coaching${p.place === 'maison' ? ' maison' : ' salle'} · semaine ${Math.floor(p.done / p.days) + 1} sur ${p.weeks}`, def.name, meta(def), def.key);
   }
   const def = findSessionDef(`${coach.level}-${PROGRAMS[coach.level].sessions[coach.next[coach.level] % 3].id}`);
   fill(`Coaching salle · ${PROGRAMS[coach.level].name.toLowerCase()}`, def.name, meta(def), def.key);
@@ -580,6 +607,7 @@ function openCoachDetail(key) {
   $('#coach-detail-title').textContent = def.cardio ? 'Cardio' : def.name;
   const sub = def.plan ? def.sub : def.cardio ? def.name : def.target ? PROGRAMS[def.level].name : PROGRAMS[key.split('-')[0]].name;
   let html = `<p class="muted desc">${esc(sub)} · environ ${fmtTotal(Math.round(estimate(def) / 300) * 300)}</p>`;
+  if (def.plan && coach.plan) html += placeHtml(coach.plan, false); // À la salle / À la maison (plan.js)
   if (def.note) html += `<p class="note plan-note">${esc(def.note)}</p>`;
   if (def.swaps?.length) html += `<p class="note plan-note">Adapté à vos douleurs : ${esc(def.swaps.join(' · '))}.</p>`;
   html += '<div class="list">';
@@ -617,8 +645,10 @@ function phaseSummary(it) {
   if (it.warm || !hard.length) return it.phases[0][3] || it.machine;
   const easy = it.phases.find((p) => p[2] === 'easy');
   const same = hard.every((p) => p[1] === hard[0][1]);
+  // Cardio sur place (maison) : les mouvements changent à chaque effort, on ne nomme pas le premier.
+  const effort = it.machine === 'Sur place' ? 'd’effort' : hard[0][0].toLowerCase();
   return same && hard.length > 1 && easy
-    ? `${hard.length} × (${fmtDur(hard[0][1])} ${hard[0][0].toLowerCase()} / ${fmtDur(easy[1])} ${easy[0].toLowerCase()})`
+    ? `${hard.length} × (${fmtDur(hard[0][1])} ${effort} / ${fmtDur(easy[1])} ${easy[0].toLowerCase()})`
     : hard.length > 1 ? `${hard.length} efforts` : 'en continu';
 }
 
@@ -850,8 +880,8 @@ function setView(v, at, sp = 'go') {
     restNext();
     // Avant un nouvel exercice, « Ensuite » est remplacé par la charge à préparer, sous le nom (visible sans défiler).
     // « machine occupée » n'a pas de sens avant un exercice au sol : « place occupée ».
-    if (nEx) $('#ca-later-rest small').textContent = MAT.has(nIt.ex) ? 'place occupée' : 'machine occupée';
-    if (nEx && !same) $('#ct-hint').insertAdjacentHTML('beforeend', `<span class="ct-up-load">À préparer : ${nEx.bw ? (cr.input.kg ? `${fkg(cr.input.kg)} ajoutés` : 'poids du corps') : cr.input.kg ? fkg(cr.input.kg) + kgUnit(nEx) : 'charge à choisir'} · ${nIt.sets} séries de ${repsText(nIt)}${nEx.side ? ' par côté' : ''}</span>`);
+    if (nEx) $('#ca-later-rest small').textContent = cr.def.home ? '' : MAT.has(nIt.ex) ? 'place occupée' : 'machine occupée';
+    if (nEx && !same) $('#ct-hint').insertAdjacentHTML('beforeend', `<span class="ct-up-load">${nEx.home ? '' : `À préparer : ${nEx.bw ? (cr.input.kg ? `${fkg(cr.input.kg)} ajoutés` : 'poids du corps') : cr.input.kg ? fkg(cr.input.kg) + kgUnit(nEx) : 'charge à choisir'} · `}${nIt.sets} séries de ${repsText(nIt)}${nEx.side ? ' par côté' : ''}</span>`);
     chainTrack();
   } else if (v === 'ready') {
     el.style.setProperty('--phase', KIND_COLOR[it.phases[0][2]]);
@@ -991,7 +1021,7 @@ function drawCoach() {
       $('#cs-time').textContent = fmt(setSec(crItem()));
       $('#cs-fill').style.width = '100%';
       $('#cs-clock-label').textContent = 'Prêt ?';
-      $('#cs-clock-hint').textContent = 'Réglez la machine et la charge, regardez « Bien se placer », puis touchez « C’est parti » : le chrono de la série démarre à ce moment-là.';
+      $('#cs-clock-hint').textContent = (cr.def.home ? 'Installez-vous' : 'Réglez la machine et la charge') + ', regardez « Bien se placer », puis touchez « C’est parti » : le chrono de la série démarre à ce moment-là.';
       document.title = `${$('#cs-name').textContent} · Sport Timer`;
       return;
     }

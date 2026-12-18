@@ -44,7 +44,7 @@ const BILAN = [
     opts: [['h', 'Un homme'], ['f', 'Une femme']] },
   { id: 'bw', when: () => !coach.profile.bw, q: 'Combien pesez-vous, à peu près ?', help: 'Pour proposer la bonne charge de départ. Vous pourrez donner votre poids exact dans « Mon profil » (onglet Coaching, « Mon suivi »).',
     opts: [['55', 'Moins de 60 kg'], ['67', 'De 60 à 75 kg'], ['82', 'De 75 à 90 kg'], ['97', 'Plus de 90 kg']] },
-  { id: 'days', q: 'Combien de fois par semaine pouvez-vous venir à la salle ?',
+  { id: 'days', q: 'Combien de fois par semaine pouvez-vous vous entraîner ?', help: 'À la salle ou à la maison : vous choisirez à chaque séance.',
     opts: [['2', '2 fois'], ['3', '3 fois', 'Le meilleur rythme pour progresser'], ['4', '4 fois']] },
   { id: 'minutes', q: 'Combien de temps par séance ?', help: 'Échauffement et cardio compris.',
     opts: [['45', '45 minutes'], ['60', '1 heure'], ['75', '1 h 15']] },
@@ -176,6 +176,7 @@ function planSummaryHtml(a) {
     a.calm ? '<b>Sans effort violent</b> : le cardio se fait à allure régulière, sans fractionné. Demandez l’avis de votre médecin avant de commencer.' : '',
     has(a, 'poids') ? 'La perte de poids dépend surtout de l’alimentation : le sport aide, il ne suffit pas seul. Visez une perte lente, 0,5 kg par semaine au plus.' : '',
     has(a, 'muscle') ? 'Pour prendre du muscle, mangez assez de protéines (viande, poisson, œufs, laitages, légumineuses) et dormez bien.' : '',
+    '<b>Pas de salle ce jour-là ?</b> Choisissez « À la maison » sur la carte du programme : la même séance, sans matériel (une chaise, deux bouteilles d’eau, un tapis ou une serviette).',
     'Chaque semaine, un point rapide : trop facile, trop dur, une douleur ? Le programme s’ajuste.',
   ].filter(Boolean);
   return `<ul class="plan-list">${rows.map((r) => `<li>${r}</li>`).join('')}</ul>`;
@@ -277,6 +278,120 @@ const BACK = [
   ] },
 ];
 
+/* ---------- À la maison (demande du propriétaire, 18/12/2026) ----------
+   Même programme, même progression : chaque exercice de salle est remplacé par son équivalent sans matériel
+   (chaise, bouteilles d'eau, sac à dos, tapis ou serviette) et le cardio se fait sur place. */
+const HOME_OK = new Set(['pompes', 'crunch', 'deadBug', 'russianTwist', 'pontFessier', ...Object.keys(EX).filter((id) => EX[id].home)]);
+// Équivalents à la maison, du meilleur au moins bon ; [débutant, intermédiaire] quand le niveau change le choix.
+const HOME_LEGS = [['squatPdc', 'fentesPdc', 'pontFessier', 'pontUneJambe', 'superman'], ['squatSaute', 'squatPdc', 'fentesPdc', 'pontUneJambe', 'pontFessier', 'superman']];
+const HOME_LUNGE = [['fentesPdc', 'squatPdc', 'pontUneJambe', 'pontFessier'], ['fentesPdc', 'squatPdc', 'pontUneJambe', 'pontFessier']];
+const HOME_HAMS = [['pontFessier', 'pontUneJambe', 'superman'], ['pontUneJambe', 'pontFessier', 'superman']];
+const HOME_CHEST = [['pompesInclinees', 'pompes'], ['pompesPieds', 'pompes', 'pompesInclinees']];
+const HOME_BACK = [['rowSac', 'superman'], ['rowSac', 'superman']];
+const HOME_ABS = [['releveSol', 'crunch', 'deadBug'], ['releveSol', 'crunch', 'deadBug']];
+const HOME = {
+  ...Object.fromEntries(['presse', 'goblet', 'squat', 'legExt'].map((k) => [k, HOME_LEGS])),
+  ...Object.fromEntries(['fentes', 'bulgare'].map((k) => [k, HOME_LUNGE])),
+  ...Object.fromEntries(['legCurl', 'rdl', 'deadlift', 'hipThrust'].map((k) => [k, HOME_HAMS])),
+  ...Object.fromEntries(['pecMachine', 'pecDeck', 'bench', 'inclineHalt', 'ecartePoulie'].map((k) => [k, HOME_CHEST])),
+  ...Object.fromEntries(['tirageVert', 'rowPoulie', 'rowHaltere', 'rowBarre', 'pullover', 'tractions'].map((k) => [k, HOME_BACK])),
+  ...Object.fromEntries(['facePull', 'oiseau', 'lombaires'].map((k) => [k, [['superman', 'rowSac'], ['superman', 'rowSac']]])),
+  ...Object.fromEntries(['elevLat', 'epaulesMach', 'epaulesHalt', 'militaire', 'shrugs'].map((k) => [k, [['elevBouteilles'], ['elevBouteilles']]])),
+  ...Object.fromEntries(['curl', 'curlMarteau', 'curlBarre'].map((k) => [k, [['curlBouteilles'], ['curlBouteilles']]])),
+  ...Object.fromEntries(['triceps', 'extNuque', 'dips'].map((k) => [k, [['dipsChaise', 'pompesInclinees'], ['dipsChaise', 'pompesInclinees']]])),
+  mollets: [['molletsMarche'], ['molletsMarche']],
+  crunchPoulie: [['crunch', 'releveSol', 'deadBug'], ['crunch', 'releveSol', 'deadBug']],
+  ...Object.fromEntries(['releveGenoux', 'releveJambes', 'roue'].map((k) => [k, HOME_ABS])),
+};
+// Exercices maison à éviter selon la douleur (en plus de ceux de SUBS) ; « calm » : avis médical, pas de sauts.
+const HOME_PAIN = {
+  genoux: ['squatPdc', 'fentesPdc', 'squatSaute'], hanches: ['fentesPdc', 'squatSaute', 'releveSol'], dos: ['squatSaute', 'releveSol'],
+  poignets: ['pompesInclinees', 'pompesPieds', 'dipsChaise'], epaules: ['pompesPieds', 'dipsChaise'], calm: ['squatSaute'],
+};
+// Répétitions à la maison (sans charge, il en faut plus) : [débutant, intermédiaire].
+const HOME_REPS = {
+  squatPdc: [[15, 20], [20, 25]], fentesPdc: [[10, 12], [12, 15]], squatSaute: [[8, 10], [10, 12]], pontFessier: [[15, 20], [20, 25]],
+  pontUneJambe: [[10, 12], [12, 15]], molletsMarche: [[15, 20], [20, 25]], pompesInclinees: [[10, 12], [12, 15]], pompes: [[6, 10], [12, 20]],
+  pompesPieds: [[6, 10], [8, 12]], dipsChaise: [[8, 12], [12, 15]], superman: [[10, 12], [12, 15]], releveSol: [[10, 12], [12, 15]],
+  rowSac: [[12, 15], [15, 20]], curlBouteilles: [[15, 20], [15, 20]], elevBouteilles: [[12, 15], [15, 20]], crunch: [[15, 20], [20, 25]],
+};
+const HOME_STUFF = 'Sans matériel : une chaise solide, deux bouteilles d’eau pleines (ou un sac à dos chargé), un tapis ou une serviette, une marche d’escalier.';
+
+// Cardio sur place. Sauts et appuis sur les mains seulement si rien ne l'interdit.
+const HC_JUMP = [
+  ['Jumping jacks', 'Sautez en écartant bras et jambes, puis revenez pieds joints. Sans sauter : écartez une jambe après l’autre.'],
+  ['Montées de genoux', 'Sur place, montez les genoux vers les hanches, vite, en vous aidant des bras.'],
+  ['Mountain climbers', 'En appui sur les mains, ramenez les genoux vers la poitrine l’un après l’autre, vite.'],
+  ['Talons-fesses', 'Sur place, ramenez les talons vers les fesses, vite, en restant sur l’avant des pieds.'],
+];
+const HC_SOFT = [
+  ['Marche rapide sur place', 'Montez bien les genoux et balancez les bras, sans sauter.'],
+  ['Boxe dans le vide', 'Pieds écartés, genoux souples : enchaînez des coups de poing devant vous, en soufflant à chaque coup.'],
+  ['Pas chassés', 'Deux pas sur le côté, puis deux de l’autre, genoux souples, bras qui bougent.'],
+];
+const HC_EASY = 'Marchez sur place, tranquillement : reprenez votre souffle.';
+const HC_STEADY = 'Allure régulière, vous pouvez encore parler : changez de mouvement toutes les minutes (marche rapide sur place, pas chassés, boxe dans le vide, montées de marche).';
+const homeWarm = (sec) => timed('Échauffement · sur place', 'Sur place', [['Échauffement', sec, 'warm',
+  'Marchez sur place en montant doucement les genoux, faites des cercles avec les bras et les épaules, puis quelques squats lents.']], { warm: true });
+
+// Un bloc de cardio sur machine refait sur place : mêmes durées, mêmes efforts.
+function homeCardio(it, p) {
+  const soft = p.calm || ['genoux', 'hanches', 'dos'].some((x) => p.pain.includes(x));
+  const moves = soft ? HC_SOFT : HC_JUMP.filter((m) => !(p.pain.includes('poignets') && /^Mountain/.test(m[0])));
+  let k = 0;
+  const phases = it.phases.map(([, sec, kind]) => {
+    if (kind === 'hard' && sec <= 60) { const [n, h] = moves[k++ % moves.length]; return [n, sec, kind, h]; }
+    if (kind === 'hard' || kind === 'steady') return ['Allure soutenue', sec, kind, HC_STEADY];
+    if (kind === 'warm') return ['Échauffement', sec, kind, 'Marchez sur place, puis montez peu à peu les genoux.'];
+    return [kind === 'cool' ? 'Retour au calme' : 'Récupération', sec, kind, HC_EASY];
+  });
+  return { ...it, name: 'Cardio sur place', machine: 'Sur place', phases };
+}
+
+function toHome(items, p) {
+  const lvl = p.exp === 'regulier' ? 1 : 0;
+  const banned = new Set([...p.pain.flatMap((x) => [...Object.keys(SUBS[x]), ...(HOME_PAIN[x] || [])]), ...(p.calm ? HOME_PAIN.calm : [])]);
+  const out = [];
+  items.forEach((it) => {
+    if (it.type !== 'force') {
+      if (it.warm) out.push(homeWarm(blockSec(it)));
+      else if (it.machine === 'Tapis de sol') out.push(it); // gainage, étirements : déjà faisables à la maison
+      else out.push(homeCardio(it, p));
+      return;
+    }
+    const used = new Set(out.filter((x) => x.type === 'force').map((x) => x.ex));
+    const cands = [...(HOME_OK.has(it.ex) ? [it.ex] : []), ...(HOME[it.ex]?.[lvl] || [])];
+    const rep = cands.find((c) => !banned.has(c) && !used.has(c));
+    if (!rep) {
+      // Un abdo sans équivalent possible : une planche courte, pour garder le travail du ventre.
+      if (CORE.has(it.ex) && !out.some((x) => x.type === 'timed' && x.machine === 'Tapis de sol' && !x.stretch)) out.push(plank(3, 20));
+      return;
+    }
+    const reps = HOME_REPS[rep]?.[lvl] || it.reps;
+    out.push({ ...it, ex: rep, reps: [...reps], rest: clamp(roundRest(it.rest * 0.75), CORE.has(rep) ? 30 : 45, 75), kgK: undefined, kgWhy: undefined });
+  });
+  // Douleurs qui retirent beaucoup d'exercices : on complète jusqu'à 3, avec des exercices doux encore possibles (avant les abdos).
+  const extra = ['superman', 'pontFessier', 'rowSac', 'elevBouteilles', 'molletsMarche', 'curlBouteilles', 'pontUneJambe'];
+  for (const id of extra) {
+    const force = out.filter((x) => x.type === 'force');
+    if (force.length >= 3) break;
+    if (banned.has(id) || force.some((x) => x.ex === id)) continue;
+    const at = out.findIndex((x) => (x.type === 'force' && CORE.has(x.ex)) || (x.type === 'timed' && !x.warm));
+    const add = { type: 'force', ex: id, sets: 3, reps: [...HOME_REPS[id][lvl]], rest: 60 };
+    if (at < 0) out.push(add); else out.splice(at, 0, add);
+  }
+  return out;
+}
+
+// Séance de cardio seule (4e séance de la semaine) à la maison : environ 30 minutes.
+function homeCardioDay(p, w) {
+  const soft = p.calm || ['genoux', 'hanches', 'dos'].some((x) => p.pain.includes(x));
+  const base = soft || w % 2
+    ? [['Échauffement', 300, 'warm'], ['Soutenu', 600, 'steady'], ['Facile', 120, 'easy'], ['Soutenu', 600, 'steady'], ['Retour au calme', 240, 'cool']]
+    : [['Échauffement', 300, 'warm'], ...repeat(12, ['Fort', 40, 'hard'], ['Facile', 50, 'easy']), ['Retour au calme', 240, 'cool']];
+  return homeCardio(timed('Cardio sur place', 'Sur place', base), p);
+}
+
 // Séances « haut / bas » pour prendre du muscle 4 fois par semaine.
 function splitSessions(lvl) {
   const t = (id) => TARGETS.find((x) => x.id === id).levels[lvl].filter((it) => it.type === 'force');
@@ -339,6 +454,14 @@ function weekPhase(p, w) {
   return { id: 'push', name: 'Progression', note: 'Semaine de progression : augmentez la charge dès que l’appli vous le propose.' };
 }
 
+// À la maison, pas de charge : la consigne de la semaine parle du geste et des répétitions.
+const HOME_NOTE = {
+  learn: 'Semaine d’apprentissage : soignez le geste, sans vous presser. Une série de moins que d’habitude.',
+  light: 'Semaine légère : une série de moins. Le corps récupère et progresse.',
+  push: 'Semaine de progression : quand toutes vos séries atteignent le haut de l’objectif, descendez plus lentement (3 secondes) ou passez à la version plus dure.',
+};
+const phaseNote = (p, phase) => (p.place === 'maison' && HOME_NOTE[phase.id]) || phase.note;
+
 // Séance n° n du programme (0 = première) : clé « p-n ».
 function planSessionDef(key) {
   const p = coach.plan, n = +key.slice(2);
@@ -350,13 +473,20 @@ function planSessionDef(key) {
   if (p.days === 4 && !isSplit(p) && slot === 3) {
     const id = has(p, 'dos') || p.pain.includes('dos') || p.calm ? 'k-ellip' : p.pain.includes('genoux') ? ['k-velo', 'k-ellip'][w % 2] : PLAN_CARDIO[w % 4];
     const k = CARDIO.find((x) => x.id === id);
+    if (p.place === 'maison') {
+      const name = 'Cardio sur place';
+      return { id: key, name, items: [homeCardioDay(p, w)], key, title: `${name} · Mon programme`, plan: true, cardio: true, home: true, sub: `${sub} · à la maison`, note: 'À la maison, sans matériel : de la place pour bouger et de bonnes chaussures.', swaps };
+    }
     const items = adaptForPain(k.items, p.pain, swaps);
     return { id: key, name: `Cardio · ${k.name}`, items, key, title: `${k.name} · Mon programme`, plan: true, cardio: true, sub, note: '', swaps };
   }
   const tpl = planTemplates(p);
   const strengthIdx = p.days === 4 && !isSplit(p) ? w * 3 + slot : n;
   const s = tpl[strengthIdx % tpl.length];
-  let items = adaptForPain(s.items, p.pain, swaps).map((it) => ({ ...it }));
+  const home = p.place === 'maison';
+  // À la maison, la séance est convertie d'abord : la coupe à la durée voulue se fait sur la vraie séance.
+  let items = (home ? toHome(s.items, p) : adaptForPain(s.items, p.pain, swaps)).map((it) => ({ ...it }));
+  const steadyBlock = (machine, min) => (home ? homeCardio(easyCardio('Vélo', min), p) : easyCardio(machine, min));
   const force = () => items.filter((it) => it.type === 'force');
   // Phase de la semaine et ajustements du point hebdomadaire.
   // 3 séries en temps normal ; 2 en apprentissage, en semaine légère ou après « trop dur » (conseil du coach, 09/12/2026).
@@ -381,7 +511,7 @@ function planSessionDef(key) {
       const it = items[i];
       if (it.type !== 'timed' || it.warm || it.machine === 'Tapis de sol') continue;
       const cur = blockSec(it) / 60, want = Math.max(it.extra ? 5 : 8, Math.floor(cur - over() / 60));
-      if (want < cur) items[i] = { ...easyCardio(it.machine === 'Tapis de course' ? 'Vélo' : it.machine, want), extra: it.extra };
+      if (want < cur) items[i] = { ...steadyBlock(it.machine === 'Tapis de course' ? 'Vélo' : it.machine, want), extra: it.extra };
     }
   };
   if (has(p, 'poids') || has(p, 'souffle')) { cutForce(4); shrinkCardio(); } else { shrinkCardio(); cutForce(4); }
@@ -389,7 +519,12 @@ function planSessionDef(key) {
   // Deux cardios tranquilles qui se suivent : un seul bloc, sur la première machine.
   const calm = (it) => it?.type === 'timed' && !it.warm && it.phases.length === 1 && it.phases[0][2] === 'steady';
   for (let i = items.length - 1; i > 0; i--) {
-    if (calm(items[i]) && calm(items[i - 1])) items.splice(i - 1, 2, easyCardio(items[i - 1].machine, (blockSec(items[i - 1]) + blockSec(items[i])) / 60));
+    if (calm(items[i]) && calm(items[i - 1])) items.splice(i - 1, 2, steadyBlock(items[i - 1].machine, (blockSec(items[i - 1]) + blockSec(items[i])) / 60));
+  }
+  // À la maison : même séance, sans matériel (pas de regroupement « tapis » : tout se fait au même endroit).
+  if (home) {
+    const name = `${s.name} · maison`;
+    return { id: key, name, items, key, title: `${name} · Mon programme`, plan: true, home: true, sub: `${sub} · à la maison`, note: `${phaseNote(p, phase)} ${HOME_STUFF}`, swaps: [], learn: phase.id === 'learn' };
   }
   items = groupMat(items);
   return { id: key, name: s.name, items, key, title: `${s.name} · Mon programme`, plan: true, sub, note: phase.note, swaps, learn: phase.id === 'learn' };
@@ -410,6 +545,7 @@ function cleanPlan(p) {
     exp: ['jamais', 'peu', 'regulier'].includes(p.exp) ? p.exp : 'jamais', calm: p.calm === true,
     days: clamp(Math.round(+p.days) || 3, 2, 4), minutes: [45, 60, 75].includes(+p.minutes) ? +p.minutes : 60,
     weeks: [4, 8, 12].includes(+p.weeks) ? +p.weeks : 8, start: num(p.start, 0, 1e13),
+    place: p.place === 'maison' ? 'maison' : 'salle',
     done: Math.round(num(p.done, 0, 200)), adjust: Math.round(num(p.adjust, -2, 1)),
     checks: Object.fromEntries(Object.entries(p.checks && typeof p.checks === 'object' ? p.checks : {}).filter(([k]) => /^\d+$/.test(k)).map(([k, v]) => [k, { feel: String(v?.feel ?? ''), pain: String(v?.pain ?? '') }])),
   };
@@ -449,7 +585,8 @@ function renderPlan() {
     <div class="card plan-card">
       <p class="plan-head"><b>${esc(goalsTitle(p.goals))}</b><span class="plan-wk">Semaine ${w + 1} sur ${p.weeks} · ${esc(phase.name.toLowerCase())}</span></p>
       <div class="plan-weeks" aria-hidden="true">${Array.from({ length: p.weeks }, (_, i) => `<span class="${i < w ? 'past' : i === w ? 'now' : ''}${weekPhase(p, i).id === 'light' ? ' light' : ''}"></span>`).join('')}</div>
-      <p class="plan-phase">${esc(phase.note)}</p>
+      <p class="plan-phase">${esc(phaseNote(p, phase))}</p>
+      ${placeHtml(p)}
       <button class="primary" data-coach-open="${next.key}">Séance à faire : ${esc(next.name)}</button>
     </div>
     <h4 class="plan-sub">Cette semaine · semaine ${w + 1}</h4>
@@ -457,6 +594,14 @@ function renderPlan() {
     <button class="ghost plan-all-btn" data-action="plan-all" aria-expanded="${planAllOpen}">${planAllOpen ? 'Masquer les autres semaines' : `Voir tout le programme (${p.weeks} semaines)`}</button>
     ${all}
     <p class="note">${p.pain.length ? `Adapté à ${andList(p.pain.map((x) => YOUR_PAIN[x]))}. Si un exercice fait mal, passez-le ; si la douleur dure ou augmente, consultez. ` : ''}Seule la séance « à faire » fait avancer le programme. <button class="link-btn" data-action="bilan">Refaire mon bilan</button></p>`;
+}
+
+// Salle ou maison : vaut pour les séances suivantes, jusqu'au prochain changement. Pas pendant une séance en cours.
+function placeHtml(p, withNote = true) {
+  if (cr) return '';
+  const b = (v, label) => `<button role="radio" aria-checked="${p.place === v}" class="${p.place === v ? 'on' : ''}" data-action="plan-place" data-v="${v}">${label}</button>`;
+  return `<div class="seg wide plan-place" role="radiogroup" aria-label="Où faites-vous la séance ?">${b('salle', 'À la salle')}${b('maison', 'À la maison')}</div>
+    ${p.place === 'maison' && withNote ? `<p class="note plan-place-note">${esc(HOME_STUFF)}</p>` : ''}`;
 }
 
 function checkHtml(w) {
@@ -514,7 +659,7 @@ Object.assign(actions, {
   'plan-create'() {
     if (!bilan) return;
     const a = bilanAnswers();
-    coach.plan = { ...a, start: Date.now(), done: 0, adjust: 0, checks: {} };
+    coach.plan = { ...a, place: coach.plan?.place || 'salle', start: Date.now(), done: 0, adjust: 0, checks: {} };
     // Réponses « homme / femme » et poids : vont dans « Mon profil » (qui ne les avait pas), pour les charges conseillées.
     if (!coach.profile.sex && ['h', 'f'].includes(bilan.a.sex)) coach.profile.sex = bilan.a.sex;
     if (!coach.profile.bw && [55, 67, 82, 97].includes(+bilan.a.bw)) coach.profile.bw = +bilan.a.bw;
@@ -531,6 +676,16 @@ Object.assign(actions, {
       planCheck.pain = v === 'non' ? (cur.includes('non') ? [] : ['non']) : cur.includes(v) ? cur.filter((x) => x !== v) : [...cur.filter((x) => x !== 'non'), v];
     } else planCheck[k] = v;
     renderPlan();
+  },
+  'plan-place'(el) {
+    if (!coach.plan || cr || !['salle', 'maison'].includes(el.dataset.v)) return;
+    coach.plan.place = el.dataset.v;
+    saveCoach();
+    renderCoachCard();
+    if (coachViewing && /^p-\d+$/.test(coachViewing) && !$('#coach-detail').hidden) openCoachDetail(coachViewing);
+    else renderPlan();
+    // Le contenu est redessiné : le focus revient sur le choix fait (clavier, lecteur d'écran).
+    document.querySelector(`${$('#coach-detail').hidden ? '#coach-plan' : '#coach-detail'} .plan-place [data-v="${el.dataset.v}"]`)?.focus({ preventScroll: true });
   },
   'plan-all'() { planAllOpen = !planAllOpen; renderPlan(); },
   'plan-check-ok'() { if (planCheck.feel && planCheck.pain?.length) validateCheck(); },
