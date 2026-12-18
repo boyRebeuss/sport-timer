@@ -332,7 +332,7 @@ const HC_SOFT = [
 const HC_EASY = 'Marchez sur place, tranquillement : reprenez votre souffle.';
 const HC_STEADY = 'Allure régulière, vous pouvez encore parler : changez de mouvement toutes les minutes (marche rapide sur place, pas chassés, boxe dans le vide, montées de marche).';
 const homeWarm = (sec) => timed('Échauffement · sur place', 'Sur place', [['Échauffement', sec, 'warm',
-  'Marchez sur place en montant doucement les genoux, faites des cercles avec les bras et les épaules, puis quelques squats lents.']], { warm: true });
+  'Marchez sur place en montant doucement les genoux, faites des cercles avec les bras et les épaules, puis balancez doucement chaque jambe d’avant en arrière.']], { warm: true });
 
 // Un bloc de cardio sur machine refait sur place : mêmes durées, mêmes efforts.
 function homeCardio(it, p) {

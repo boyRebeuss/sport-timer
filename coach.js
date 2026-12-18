@@ -844,6 +844,7 @@ function setView(v, at, sp = 'go') {
     $('#cs-missing').hidden = true;
     renderReps(it);
     $('#ca-later').hidden = deferTarget().k === 0 || sp === 'fix';
+    $('#ca-later small').textContent = cr.def.home ? '' : 'machine occupée';
     $('#ca-skip-set').hidden = sp === 'fix';
     $('#ca-skip-set').textContent = 'Passer cet exercice';
     $('#cs-tipbox').open = first && !lastOf(it.ex) && !!cr.def.learn; // 1re fois en apprentissage : la fiche est ouverte
